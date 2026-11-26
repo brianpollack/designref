@@ -43,6 +43,7 @@ window.SOURCES = {
     'wcag':     { name: 'WCAG 2.2 Understanding', short: 'WCAG 2.2', url: 'https://www.w3.org/WAI/WCAG22/Understanding/', kind: 'platform' },
     'nngroup':  { name: 'Nielsen Norman Group', short: 'NN/g', url: 'https://www.nngroup.com/articles/', kind: 'writing' },
     'chrome':   { name: 'Chrome for Developers', url: 'https://developer.chrome.com/', kind: 'platform' },
+    'codefronts': { name: 'CodeFronts', url: 'https://codefronts.com/', kind: 'product', note: 'MIT-licensed CSS demos; the liquid glass collection.' },
     'mdn':      { name: 'MDN', url: 'https://developer.mozilla.org/en-US/', kind: 'platform' },
     'web-dev':  { name: 'web.dev', url: 'https://web.dev/', kind: 'platform' },
     'apg':      { name: 'WAI-ARIA Authoring Practices', short: 'WAI-ARIA APG', url: 'https://www.w3.org/WAI/ARIA/apg/', kind: 'platform' },
@@ -197,6 +198,7 @@ window.SOURCES = {
     // Chrome for Developers
     'chrome-menu':            { site: 'chrome', title: 'Build a popup menu', url: 'https://developer.chrome.com/docs/modern-web-guidance/guides/ui-components/menu' },
     'chrome-light-dismiss': { site: 'chrome', title: 'Light-dismiss a dialog', url: 'https://developer.chrome.com/docs/modern-web-guidance/guides/ui-behaviors/light-dismiss-a-dialog' },
+    'codefronts-glass-modal': { site: 'codefronts', title: 'Liquid Glass Modal / Dialog Window', url: 'https://codefronts.com/design-styles/css-liquid-glass-effects/liquid-glass-modal-dialog-window/' },
     'chrome-sibling-styling': { site: 'chrome', title: 'Styling siblings based on count and index', url: 'https://developer.chrome.com/docs/modern-web-guidance/guides/css/dynamic-sibling-styling' },
 
     // MDN

@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Modal Wizard</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/dialogs/modal-wizard">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<div class="surface">
+  <header class="bar">
+    <span class="title">Workspaces</span>
+    <button class="btn" type="button" data-open>New workspace</button>
+  </header>
+  <p class="note">Set up a workspace in three steps. Nothing is created until the last one.</p>
+
+  <!-- One dialog, three steps. Only the current step is shown; the others are hidden. -->
+  <dialog class="wiz" id="wizard" closedby="any" aria-labelledby="wiz-title">
+    <form class="wiz-form" novalidate>
+      <header class="wiz-head">
+        <!-- Progress: aria-current marks the step the user is on. -->
+        <ol class="steps" aria-label="Progress">
+          <li aria-current="step">Name</li>
+          <li>Members</li>
+          <li>Review</li>
+        </ol>
+        <h2 id="wiz-title" class="wiz-title">New workspace</h2>
+      </header>
+
+      <section class="wiz-body">
+        <!-- Step 1: name. Next stays disabled until the name is filled in. -->
+        <div data-step>
+          <h3 class="step-title" tabindex="-1">Name your workspace</h3>
+          <label class="field">
+            <span>Workspace name</span>
+            <input name="name" placeholder="Design research" autocomplete="off" required>
+          </label>
+        </div>
+
+        <!-- Step 2: members, as native checkboxes. -->
+        <div data-step hidden>
+          <h3 class="step-title" tabindex="-1">Add members</h3>
+          <fieldset class="group">
+            <legend>Who can open it</legend>
+            <label><input type="checkbox" name="m" value="ana" checked> Ana Ruiz</label>
+            <label><input type="checkbox" name="m" value="sam"> Sam Okafor</label>
+            <label><input type="checkbox" name="m" value="lee"> Lee Park</label>
+          </fieldset>
+        </div>
+
+        <!-- Step 3: review what will be created. -->
+        <div data-step hidden>
+          <h3 class="step-title" tabindex="-1">Review and create</h3>
+          <dl class="summary">
+            <dt>Name</dt><dd data-review="name"></dd>
+            <dt>Members</dt><dd data-review="members"></dd>
+          </dl>
+        </div>
+      </section>
+
+      <!-- Carbon's progress footer: Cancel on the far left, Back and Next together on the right. -->
+      <footer class="wiz-foot">
+        <button class="btn" type="button" data-cancel>Cancel</button>
+        <span class="spacer"></span>
+        <button class="btn" type="button" data-back>Back</button>
+        <button class="btn primary" type="button" data-next aria-disabled="true">Next</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <p class="status" role="status" aria-live="polite">Nothing run yet.</p>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Container */
+  --mw-bg: light-dark(#ffffff, #26272b);                      /* Dialog surface */
+  --mw-fg: light-dark(#1c1d21, #ececef);                      /* Titles and labels */
+  --mw-muted: light-dark(#5d6169, #a0a4ae);                   /* Step names not yet reached, legends, notes */
+  --mw-width: 480px;                                          /* Preferred width; 16px side margins on a phone */
+  --mw-radius: 14px;                                          /* Corner of the dialog */
+  --mw-pad: 24px;                                             /* Padding inside */
+  --mw-rule: light-dark(#dfe3ea, #3a3d45);                    /* Divider above the footer */
+
+  /* @group Progress */
+  --mw-step-done: light-dark(#2b59e0, #8ea6ff);               /* Reached steps */
+  --mw-step-todo: light-dark(#9aa1ad, #6c707b);               /* Steps not yet reached */
+
+  /* @group Controls */
+  --mw-accent: light-dark(#2b59e0, #8ea6ff);                  /* Primary fill and focus ring */
+  --mw-on-accent: light-dark(#ffffff, #101218);               /* Label on primary */
+  --mw-rule-btn: light-dark(#c9ced8, #444853);                /* Secondary button outline */
+  --mw-scrim: light-dark(rgb(20 22 28 / .42), rgb(0 0 0 / .6)); /* Behind the dialog */
+
+  /* @group Motion (ours) */
+  --mw-dur: 200ms;                                            /* Enter and exit */
+}
+
+/* ---- Component ---- */
+.wiz {
+  width: min(var(--mw-width), calc(100% - 32px));
+  max-width: none;
+  padding: 0;
+  border: 0;
+  border-radius: var(--mw-radius);
+  background: var(--mw-bg);
+  color: var(--mw-fg);
+  box-shadow: 0 24px 60px rgb(0 0 0 / .28);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity var(--mw-dur), transform var(--mw-dur), overlay var(--mw-dur) allow-discrete, display var(--mw-dur) allow-discrete;
+}
+.wiz[open] { opacity: 1; transform: none; }
+@starting-style { .wiz[open] { opacity: 0; transform: translateY(8px); } }
+.wiz::backdrop { background: transparent; transition: background var(--mw-dur); }
+.wiz[open]::backdrop { background: var(--mw-scrim); }
+@starting-style { .wiz[open]::backdrop { background: transparent; } }
+
+.wiz-form { display: grid; grid-template-rows: auto 1fr auto; margin: 0; }
+.wiz-head { display: grid; gap: 12px; padding: var(--mw-pad) var(--mw-pad) 0; }
+.wiz-title { margin: 0; font: 600 18px/24px system-ui, sans-serif; }
+
+/* Steps: a row of names. The reached ones take the accent; the current one is marked and bold. */
+.steps { display: flex; gap: 16px; margin: 0; padding: 0; list-style: none; font: 500 13px/18px system-ui, sans-serif; color: var(--mw-step-todo); }
+.steps li { display: flex; align-items: center; gap: 6px; }
+.steps li::before {
+  content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor;
+}
+.steps li:has(~ li[aria-current])::before, .steps li[aria-current]::before { background: var(--mw-step-done); }
+.steps li:has(~ li[aria-current]) { color: var(--mw-step-done); }
+.steps li[aria-current] { color: var(--mw-fg); font-weight: 600; }
+
+/* The body is the only part that scrolls, so the footer stays in place at any height. */
+.wiz-body { padding: 20px var(--mw-pad); min-height: 200px; overflow: auto; }
+.wiz-body [hidden] { display: none; }
+.step-title { margin: 0 0 14px; font: 600 16px/22px system-ui, sans-serif; }
+.step-title:focus { outline: none; }
+.step-title:focus-visible { outline: 2px solid var(--mw-accent); outline-offset: 4px; border-radius: 4px; }
+.field { display: grid; gap: 6px; font: 500 13px/18px system-ui, sans-serif; }
+.field input {
+  height: 40px; padding: 0 12px; border: 1px solid var(--mw-rule-btn); border-radius: 8px;
+  background: var(--mw-bg); color: var(--mw-fg); font: 14px/20px system-ui, sans-serif;
+}
+.field input:focus-visible { outline: 2px solid var(--mw-accent); outline-offset: 1px; }
+.group { margin: 0; padding: 0; border: 0; display: grid; gap: 10px; }
+.group legend { padding: 0; margin-bottom: 8px; font: 600 13px/18px system-ui, sans-serif; color: var(--mw-muted); }
+.group label { display: flex; align-items: center; gap: 10px; min-height: 40px; font: 14px/20px system-ui, sans-serif; }
+.group input { width: 20px; height: 20px; accent-color: var(--mw-accent); }
+.summary { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 0; font: 14px/20px system-ui, sans-serif; }
+.summary dt { color: var(--mw-muted); }
+.summary dd { margin: 0; }
+
+/* Footer: Cancel alone on the left; Back and Next grouped on the right. */
+.wiz-foot { display: flex; align-items: center; gap: 8px; padding: 14px var(--mw-pad); border-top: 1px solid var(--mw-rule); }
+.spacer { flex: 1; }
+.btn {
+  min-height: 44px; min-width: 88px; padding: 0 16px; border: 1px solid var(--mw-rule-btn); border-radius: 999px;
+  background: transparent; color: var(--mw-fg); font: 500 14px/20px system-ui, sans-serif; cursor: pointer;
+}
+.btn:hover { background: color-mix(in oklab, var(--mw-bg), light-dark(#000, #fff) 6%); }
+.btn.primary { background: var(--mw-accent); border-color: transparent; color: var(--mw-on-accent); }
+.btn.primary:hover { background: color-mix(in oklab, var(--mw-accent), light-dark(#000, #fff) 10%); }
+/* Disabled Next: aria-disabled keeps it focusable and announced; the look says it is off. */
+.btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+.btn:focus-visible { outline: 2px solid var(--mw-accent); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wiz, .wiz::backdrop { transition: none; }
+}
+@media (forced-colors: active) {
+  .wiz { border: 1px solid CanvasText; }
+  .btn, .field input { border-color: ButtonText; }
+  .steps li[aria-current] { text-decoration: underline; }
+}
+
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; background: light-dark(#f3f4f6, #141518); color: light-dark(#1c1d21, #ececef); font: 14px/20px system-ui, sans-serif; }
+.surface { min-height: 380px; padding: 16px; display: grid; gap: 12px; align-content: start; }
+.bar { display: flex; align-items: center; justify-content: space-between; }
+.title { font: 600 16px/22px system-ui, sans-serif; }
+.note, .status { margin: 0; font-size: 13px; color: light-dark(#5d6169, #a0a4ae); }
+</style>
+
+<script type="text/plain" data-demo="js">
+// The wizard needs script for what HTML can't do: move between steps, enable Next when the
+// name is filled, and read the answers for the review. Each step is a plain <div hidden>.
+const dlg = document.getElementById('wizard');
+const steps = [...dlg.querySelectorAll('[data-step]')];
+const names = [...dlg.querySelectorAll('.steps li')];
+const next = dlg.querySelector('[data-next]');
+const back = dlg.querySelector('[data-back]');
+const nameInput = dlg.querySelector('input[name="name"]');
+const status = document.querySelector('.status');
+let current = 0;
+
+// Show one step, mark it in the progress row, and move focus to its heading so a screen reader
+// announces the new step. preventScroll keeps the page from jumping.
+function show(n) {
+  current = n;
+  steps.forEach((s, i) => s.hidden = i !== n);
+  names.forEach((li, i) => {
+    if (i === n) li.setAttribute('aria-current', 'step');
+    else li.removeAttribute('aria-current');
+  });
+  back.hidden = n === 0;
+  next.textContent = n === steps.length - 1 ? 'Create' : 'Next';
+  // On the review step, fill in the answers from the earlier steps.
+  if (n === steps.length - 1) {
+    dlg.querySelector('[data-review="name"]').textContent = nameInput.value.trim();
+    const picked = [...dlg.querySelectorAll('input[name="m"]:checked')].map(c => c.parentElement.textContent.trim());
+    dlg.querySelector('[data-review="members"]').textContent = picked.length ? picked.join(', ') : 'Only you';
+  }
+  refreshNext();
+  steps[n].querySelector('.step-title').focus({ preventScroll: true });
+}
+
+// Next is off until the name is filled in on step one. aria-disabled, not disabled, so the
+// button stays focusable and a screen reader can still find it.
+function refreshNext() {
+  const blocked = current === 0 && nameInput.value.trim() === '';
+  next.setAttribute('aria-disabled', String(blocked));
+}
+nameInput.addEventListener('input', refreshNext);
+
+next.addEventListener('click', () => {
+  if (next.getAttribute('aria-disabled') === 'true') return;
+  if (current === steps.length - 1) return dlg.close('create');
+  show(current + 1);
+});
+back.addEventListener('click', () => show(current - 1));
+dlg.querySelector('[data-cancel]').addEventListener('click', () => dlg.close('cancel'));
+
+document.querySelector('[data-open]').addEventListener('click', () => {
+  nameInput.value = '';
+  show(0);
+  dlg.showModal();
+});
+dlg.addEventListener('close', () => {
+  status.textContent = dlg.returnValue === 'create'
+    ? `Created “${dlg.querySelector('[data-review="name"]').textContent}”.`
+    : 'Closed before creating a workspace.';
+});
+</script>
+
+<script type="text/plain" data-demo="pin">
+// Rest state: the wizard open on its first step.
+{
+  document.querySelector('[data-open]').click();
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="460" data-hint="Fill in the name to enable Next. Back returns to the step before; the last step creates the workspace."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Progress</th><td>A row of step names with a dot each. The current step is marked with <code>aria-current="step"</code> and in bold; steps already reached take the accent.</td></tr>
+        <tr><th>Title</th><td>Names the whole task, not the step: “New workspace”. The step has its own heading below.</td></tr>
+        <tr><th>Body</th><td>One step at a time. Only the current step is visible; the body is the one area that scrolls, so the footer stays put.</td></tr>
+        <tr><th>Footer</th><td>Cancel on the far left. Back and Next together on the right. The last step’s button says what happens: “Create”, not “Done”.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">The footer arrangement follows Carbon’s progress modal: Cancel on the far left, Back and Next together on the right. Widths, the dot progress and the accent are ours.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>When to use</th><td>A task with a few ordered steps, where each one depends on the last and the result only exists at the end. Use a single form when the fields are few and independent.</td></tr>
+        <tr><th>Next</th><td>Disabled until the step is valid. It stays focusable with <code>aria-disabled="true"</code>, so a screen reader can find it and hear why it does nothing.</td></tr>
+        <tr><th>Back</th><td>Keeps the answers. Going back never clears what was typed.</td></tr>
+        <tr><th>Focus</th><td>On each step change, focus moves to that step’s heading, so the change is announced. Without that, focus would stay on a button that has just been replaced.</td></tr>
+        <tr><th>Review</th><td>The last step repeats what the user entered. It is the place to catch a mistake before anything is created.</td></tr>
+        <tr><th>Cancel</th><td>Closes the wizard and discards the answers. Escape and the backdrop do the same, so the wizard never keeps partial work silently.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves through the step’s fields, then the footer. Focus stays in the dialog.</td></tr>
+          <tr><th><kbd>Enter</kbd></th><td>Activates the focused button. It does not advance on its own, so a click or Enter is always deliberate.</td></tr>
+          <tr><th><kbd>Esc</kbd></th><td>Closes the wizard and discards the answers.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>The dialog is named by its title; each step is named by its own heading when focus lands on it.</li>
+          <li>The progress list is a real <code>ol</code>, so its length and position are announced.</li>
+          <li>The status line is a polite live region that reports the outcome.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

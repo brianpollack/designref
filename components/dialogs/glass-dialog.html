@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Glass Dialog</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/dialogs/glass-dialog">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<div class="surface">
+  <header class="bar">
+    <span class="title">Now playing</span>
+    <div class="row">
+      <button class="btn" type="button" data-open="glass">Glass</button>
+      <button class="btn" type="button" data-open="solid">Solid</button>
+    </div>
+  </header>
+  <ul class="cards" aria-label="Playlist">
+    <li>Late night drive</li>
+    <li>Morning focus</li>
+    <li>Slow sunday</li>
+  </ul>
+
+  <!-- The glass and solid dialogs share markup. Only the data-look attribute differs. -->
+  <dialog class="dlg" id="glass" data-look="glass" closedby="any" aria-labelledby="glass-title">
+    <form method="dialog" class="dlg-form">
+      <h2 id="glass-title" class="dlg-title">Add to queue</h2>
+      <p class="dlg-body">Songs play after the current one. You can reorder them later.</p>
+      <footer class="dlg-actions">
+        <button class="btn" value="cancel" type="submit">Cancel</button>
+        <button class="btn primary" value="add" type="submit">Add</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="dlg" id="solid" data-look="solid" closedby="any" aria-labelledby="solid-title">
+    <form method="dialog" class="dlg-form">
+      <h2 id="solid-title" class="dlg-title">Add to queue</h2>
+      <p class="dlg-body">Songs play after the current one. You can reorder them later.</p>
+      <footer class="dlg-actions">
+        <button class="btn" value="cancel" type="submit">Cancel</button>
+        <button class="btn primary" value="add" type="submit">Add</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <p class="status" role="status" aria-live="polite">Nothing run yet.</p>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Glass surface */
+  --gd-glass: light-dark(rgb(255 255 255 / .62), rgb(30 31 36 / .58)); /* Translucent tint over the blurred page */
+  --gd-solid: light-dark(#ffffff, #26272b);                   /* Opaque surface for the solid look and for fallbacks */
+  --gd-fg: light-dark(#14151a, #f2f2f5);                      /* Text on the tint; contrast holds over the blur */
+  --gd-muted: light-dark(#3d414b, #c3c6cf);                   /* Body text on the tint */
+  --gd-edge: light-dark(rgb(255 255 255 / .7), rgb(255 255 255 / .16)); /* 1px highlight that makes the edge read as glass */
+  --gd-blur: 24px;                                            /* Backdrop blur behind the glass */
+  --gd-saturate: 180%;                                        /* Colors behind the glass pick up more saturation (CodeFronts uses 180%) */
+  --gd-radius: 22px;                                          /* Corner of the dialog */
+  --gd-pad: 24px;                                             /* Padding inside */
+  --gd-width: 380px;                                          /* Preferred width; 16px side margins on a phone */
+  --gd-shadow: 0 30px 70px rgb(0 0 0 / .3);                   /* Lift over the page */
+
+  /* @group Scrim */
+  --gd-scrim: rgb(0 0 0 / .12);                               /* Light scrim: the blur does the separating, not darkness */
+
+  /* @group Controls */
+  --gd-accent: light-dark(#2b59e0, #8ea6ff);                  /* Primary fill and focus ring */
+  --gd-on-accent: light-dark(#ffffff, #101218);               /* Label on primary */
+  --gd-rule: light-dark(rgb(20 22 28 / .3), rgb(255 255 255 / .3)); /* Secondary button outline on the tint */
+
+  /* @group Motion (ours) */
+  --gd-dur: 260ms;                                            /* Enter and exit */
+}
+
+/* ---- Component ---- */
+.dlg {
+  width: min(var(--gd-width), calc(100% - 32px));
+  max-width: none;
+  padding: 0;
+  border: 1px solid var(--gd-edge);
+  border-radius: var(--gd-radius);
+  background: var(--gd-solid);
+  color: var(--gd-fg);
+  box-shadow: var(--gd-shadow), inset 0 1px 0 var(--gd-edge);
+  opacity: 0;
+  transform: translateY(10px) scale(.98);
+  transition: opacity var(--gd-dur), transform var(--gd-dur), overlay var(--gd-dur) allow-discrete, display var(--gd-dur) allow-discrete;
+}
+.dlg[open] { opacity: 1; transform: none; }
+@starting-style { .dlg[open] { opacity: 0; transform: translateY(10px) scale(.98); } }
+
+/* Glass: the tint is translucent and the backdrop behind it is blurred. Solid skips both. */
+.dlg[data-look="glass"] {
+  background: var(--gd-glass);
+  -webkit-backdrop-filter: blur(var(--gd-blur)) saturate(var(--gd-saturate));
+  backdrop-filter: blur(var(--gd-blur)) saturate(var(--gd-saturate));
+}
+
+/* The scrim is light, so the blur carries the separation. The solid one is darker, as a plain modal would be. */
+.dlg::backdrop { background: transparent; transition: background var(--gd-dur); }
+.dlg[open]::backdrop { background: var(--gd-scrim); }
+/* Glass also blurs the page under the scrim, so the dialog sits over a soft background, not a sharp one. */
+.dlg[data-look="glass"][open]::backdrop { backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%); }
+.dlg[data-look="solid"][open]::backdrop { background: rgb(0 0 0 / .4); }
+@starting-style { .dlg[open]::backdrop { background: transparent; } }
+
+.dlg-form { display: grid; gap: 14px; padding: var(--gd-pad); margin: 0; }
+.dlg-title { margin: 0; font: 600 20px/26px system-ui, sans-serif; }
+.dlg-body { margin: 0; font: 14px/20px system-ui, sans-serif; color: var(--gd-muted); }
+.dlg-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+
+.btn {
+  min-height: 44px; min-width: 88px; padding: 0 18px; border: 1px solid var(--gd-rule); border-radius: 999px;
+  background: transparent; color: var(--gd-fg); font: 500 14px/20px system-ui, sans-serif; cursor: pointer;
+}
+.btn:hover { background: light-dark(rgb(255 255 255 / .4), rgb(255 255 255 / .1)); }
+.btn.primary { background: var(--gd-accent); border-color: transparent; color: var(--gd-on-accent); }
+.btn.primary:hover { background: color-mix(in oklab, var(--gd-accent), light-dark(#000, #fff) 10%); }
+.btn:focus-visible { outline: 2px solid var(--gd-accent); outline-offset: 2px; }
+
+/* Fallbacks. No backdrop-filter: the tint is opaque, so text stays readable. Reduced transparency: same. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .dlg[data-look="glass"] { background: var(--gd-solid); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .dlg[data-look="glass"] { background: var(--gd-solid); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dlg, .dlg::backdrop { transition: none; }
+}
+@media (forced-colors: active) {
+  .dlg { border: 1px solid CanvasText; background: Canvas; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .btn { border-color: ButtonText; }
+}
+
+/* ---- Demo surface (not part of the component) ---- */
+/* Bright shapes behind the surface, so the blur has something to show. The glass is only visible over color. */
+body {
+  margin: 0; color: light-dark(#14151a, #f2f2f5); font: 14px/20px system-ui, sans-serif;
+  background:
+    radial-gradient(circle at 18% 22%, light-dark(#ff9ecf, #7a2f5a) 0 22%, transparent 23%),
+    radial-gradient(circle at 82% 30%, light-dark(#8fd3ff, #1d4a7a) 0 26%, transparent 27%),
+    radial-gradient(circle at 60% 88%, light-dark(#ffd98a, #6b4a1a) 0 24%, transparent 25%),
+    light-dark(#eef2f7, #0f1116);
+}
+.surface { min-height: 380px; padding: 16px; display: grid; gap: 12px; align-content: start; }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.title { font: 600 16px/22px system-ui, sans-serif; }
+.row { display: flex; gap: 8px; }
+.cards { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.cards li { padding: 12px 14px; border-radius: 12px; background: light-dark(rgb(255 255 255 / .55), rgb(255 255 255 / .1)); }
+/* Trigger buttons in the page bar only; scoped so it can't override the dialog's primary button. */
+.bar .btn { min-height: 40px; padding: 0 14px; background: light-dark(rgb(255 255 255 / .6), rgb(255 255 255 / .12)); }
+.status { margin: 0; font-size: 13px; color: light-dark(#3d414b, #c3c6cf); }
+</style>
+
+<script type="text/plain" data-demo="js">
+// Opens the glass or solid dialog from its trigger and reports the result.
+const status = document.querySelector('.status');
+document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => {
+  document.getElementById(b.dataset.open).showModal();
+}));
+document.querySelectorAll('dialog').forEach(d => d.addEventListener('close', () => {
+  status.textContent = d.returnValue === 'add' ? 'Added to the queue.' : 'Closed without adding.';
+}));
+</script>
+
+<script type="text/plain" data-demo="pin">
+// Rest state: the glass dialog open, so the blur is the first thing seen.
+{
+  document.querySelector('[data-open="glass"]').click();
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="460" data-hint="Open Glass and Solid to compare. The glass needs color behind it: the demo page has shapes for that."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Surface</th><td>A translucent tint over the blurred page, with a 1px highlight on the top edge that makes the edge read as glass.</td></tr>
+        <tr><th>Backdrop</th><td>The page behind is blurred and slightly saturated. Nothing is drawn over it except a light scrim, so the blur does the separating.</td></tr>
+        <tr><th>Text</th><td>Set on the tint, not on the blur. The tint is dense enough that the text keeps contrast wherever the page behind it is bright or busy.</td></tr>
+        <tr><th>Solid</th><td>The same markup with an opaque surface and a darker scrim. Used for fallbacks and for reduced transparency.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">The blur and saturation on the panel (24px, 180%) and on the backdrop (14px, 140%) match CodeFronts’ MIT-licensed glass modal. The tint, edge highlight, radius and motion are ours; no design system on this site publishes a glass token.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>In the wild</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>CodeFronts: Liquid Glass Modal</th><td>A native <code>&lt;dialog&gt;</code> with <code>backdrop-filter: blur(24px) saturate(180%)</code> on the panel and <code>blur(14px) saturate(140%)</code> on <code>::backdrop</code>, a translucent tint, and an inset top highlight. Its own limitation: keep dialog text on a solid-ish tint, because pure glass over arbitrary content can fail contrast. Read in full; MIT-licensed.</td></tr>
+        <tr><th>SVG distortion (liquid refraction)</th><td>Not verified. CodePen and Medium examples of <code>feDisplacementMap</code> refraction turned up in search, but those pages returned 403 when read, so this page doesn’t use or describe their code. Whether the approach works on a whole dialog panel is an open question.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>When to use</th><td>A dialog that sits over rich content such as media, maps or artwork, where the blur keeps the page visible but quiet. Use a solid dialog for forms and dense data, where the page behind should not compete.</td></tr>
+        <tr><th>Blur</th><td><code>backdrop-filter: blur(24px) saturate(160%)</code> on the dialog itself. Text on it is never blurred.</td></tr>
+        <tr><th>Fallback</th><td>Where <code>backdrop-filter</code> is missing, or the user asks for reduced transparency, the surface becomes opaque. The text stays the same, so nothing else in the layout changes.</td></tr>
+        <tr><th>Motion</th><td>260ms opacity, a 10px rise and a slight scale on enter. Reduced motion removes all of it.</td></tr>
+        <tr><th>Performance</th><td>The blur is costly on long lists and low-end phones. Keep the glass dialog to one at a time and do not animate the blur.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves through the buttons; focus stays in the dialog.</td></tr>
+          <tr><th><kbd>Esc</kbd></th><td>Closes without adding.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>Reduced transparency is honored with <code>prefers-reduced-transparency</code>, which switches the glass to the opaque surface.</li>
+          <li>The glass must not be the only cue. The dialog still has a title, a visible edge and buttons that read without the blur.</li>
+          <li>Forced-colors mode drops the blur and uses system colors.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>
