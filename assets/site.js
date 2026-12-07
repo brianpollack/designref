@@ -162,7 +162,7 @@
     const libs = Object.entries(IL.libraries).filter(([, lib]) => match(lib.name) || match('Icon libraries'));
     if (libs.length) {
       const open = here.id === 'icons' || q ? ' open' : '';
-      const links = [['compare', 'Side by side'], ...libs.map(([id, lib]) => [id, lib.name])];
+      const links = [...(IL.COLLECTIONS ?? []).map(c => [c.id, c.name]), ['compare', 'Side by side'], ...libs.map(([id, lib]) => [id, lib.name])];
       out += `
         <details class="nav-fold section"${open}>
           <summary>${Icons.svg('chevron-right', 'icon chev')}Icon libraries <span class="count">${Object.keys(IL.libraries).length}</span></summary>

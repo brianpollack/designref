@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Validation and Errors</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/forms/validation-errors">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<!-- The form uses novalidate, so the browser's own bubbles do not appear; script reads the platform's validity
+     state and writes the messages. On a failed submit it shows a summary, moves focus to it, and links each item
+     to its field. Each field's message is tied to it with aria-describedby, and aria-invalid marks it. -->
+<div class="app">
+
+  <section class="group">
+    <h2 class="cap">Submit with the fields empty, or enter a bad value</h2>
+    <form class="vf" id="vf" action="#" novalidate>
+
+      <div class="vf-summary" id="vf-summary" role="alert" tabindex="-1" hidden>
+        <h3 class="vf-summary-title">There is a problem</h3>
+        <ul class="vf-summary-list" id="vf-summary-list"></ul>
+      </div>
+
+      <div class="vf-field">
+        <label class="vf-label" for="vf-name">Full name</label>
+        <p class="vf-error" id="vf-name-error" hidden></p>
+        <input id="vf-name" class="vf-input" name="name" autocomplete="name" required aria-describedby="vf-name-error">
+      </div>
+
+      <div class="vf-field">
+        <label class="vf-label" for="vf-email">Email address</label>
+        <p class="vf-hint" id="vf-email-hint">We send your confirmation here.</p>
+        <p class="vf-error" id="vf-email-error" hidden></p>
+        <input id="vf-email" class="vf-input" type="email" name="email" autocomplete="email" inputmode="email" required aria-describedby="vf-email-hint vf-email-error">
+      </div>
+
+      <div class="vf-field">
+        <label class="vf-label" for="vf-guests">Number of guests</label>
+        <p class="vf-hint" id="vf-guests-hint">From 1 to 8.</p>
+        <p class="vf-error" id="vf-guests-error" hidden></p>
+        <input id="vf-guests" class="vf-input vf-input--short" type="number" name="guests" inputmode="numeric" min="1" max="8" required aria-describedby="vf-guests-hint vf-guests-error">
+      </div>
+
+      <button class="vf-button" type="submit">Send booking</button>
+    </form>
+  </section>
+
+  <section class="group">
+    <h2 class="cap">The error state on its own</h2>
+    <div class="vf">
+      <div class="vf-field">
+        <label class="vf-label" for="st-email">Email address</label>
+        <p class="vf-error" id="st-error"><svg class="icon" aria-hidden="true"><use href="#i-alert-circle"/></svg><span><span class="vf-sr">Error: </span>Enter an email address in the correct format, like name@example.com</span></p>
+        <input id="st-email" class="vf-input" type="email" value="name@" aria-invalid="true" aria-describedby="st-error">
+      </div>
+    </div>
+  </section>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Size */
+  --vf-w: 28rem;                                            /* Form width */
+  --vf-h: 44px;                                             /* Input and button height */
+  --vf-radius: 8px;                                         /* Input and button corner */
+  --vf-pad: 12px;                                           /* Input side padding */
+  --vf-gap: 20px;                                           /* Space between fields */
+  --vf-error-bar: 4px;                                      /* Width of the error summary’s edge bar */
+  --vf-short: 8rem;                                         /* A narrow input, for a short answer such as a count */
+
+  /* @group Color */
+  --vf-field: light-dark(#ffffff, #1f2126);                 /* Input fill */
+  --vf-line: light-dark(#8a8f99, #6b7280);                  /* Input outline: 3.2:1 on white, 3.3:1 on the dark fill */
+  --vf-line-hover: light-dark(#4a4f5c, #a0a4ae);            /* Input outline on hover */
+  --vf-text: light-dark(#1c1d21, #ececef);                  /* Labels and entered text */
+  --vf-muted: light-dark(#5d6169, #a0a4ae);                 /* Hints */
+  --vf-accent: light-dark(#2b59e0, #8ea6ff);                /* Focus ring and links */
+  --vf-invalid: light-dark(#b42318, #ff8a80);               /* Error text and outline: 6.6:1 on white, 7.8:1 on the dark page */
+  --vf-invalid-wash: light-dark(#fdecea, #3a1f1e);          /* Error summary fill */
+  --vf-button-bg: light-dark(#2b59e0, #8ea6ff);             /* Button fill */
+  --vf-button-ink: light-dark(#ffffff, #1b2a63);            /* Button label: 5.8:1 in both themes */
+
+  /* @group Motion */
+  --vf-dur: .15s;                                           /* Outline change */
+}
+
+/* ---- Component ---- */
+.vf { display: grid; gap: var(--vf-gap); max-inline-size: var(--vf-w); }
+.vf-field { display: grid; gap: 0; }
+.vf-label { margin-block-end: 6px; font: 600 14px/20px var(--vf-font); color: var(--vf-text); }
+.vf-hint { margin: -2px 0 8px; font: 400 14px/20px var(--vf-font); color: var(--vf-muted); }
+
+/* Error message: after the label and hint, before the input, red, with an icon and a hidden "Error:" for screen readers */
+.vf-error { display: flex; gap: 6px; align-items: flex-start; margin: 0 0 8px; font: 600 14px/20px var(--vf-font); color: var(--vf-invalid); }
+.vf-error[hidden] { display: none; }
+.vf-error svg { flex: none; inline-size: 18px; block-size: 18px; margin-block-start: 1px; fill: none; stroke: currentColor; stroke-width: 2; }
+.vf-sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.vf-input {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: var(--vf-h);
+  padding: 0 var(--vf-pad);
+  border: 1px solid var(--vf-line);
+  border-radius: var(--vf-radius);
+  background: var(--vf-field);
+  color: var(--vf-text);
+  font: 400 16px/24px var(--vf-font);
+  transition: border-color var(--vf-dur);
+}
+.vf-input--short { max-inline-size: var(--vf-short); }
+.vf-input:hover { border-color: var(--vf-line-hover); }
+.vf-input:focus-visible { outline: 2px solid var(--vf-accent); outline-offset: 1px; border-color: var(--vf-accent); }
+
+/* Two ways in to the same look. :user-invalid fires for the platform's own check once the person has acted; aria-invalid is
+   set by script, which owns the message. The outline thickens from 1px to 2px so the state is not only a color change. */
+.vf-input:user-invalid,
+.vf-input[aria-invalid="true"] { border-color: var(--vf-invalid); border-width: 2px; padding-inline: calc(var(--vf-pad) - 1px); }
+
+/* Error summary: a heading and a list of links to the fields, with an edge bar */
+.vf-summary {
+  padding: 16px 16px 16px 20px;
+  border-inline-start: var(--vf-error-bar) solid var(--vf-invalid);
+  background: var(--vf-invalid-wash);
+  color: var(--vf-text);
+}
+.vf-summary[hidden] { display: none; }
+.vf-summary:focus-visible { outline: 2px solid var(--vf-accent); outline-offset: 2px; }
+.vf-summary-title { margin: 0 0 8px; font: 700 18px/24px var(--vf-font); color: var(--vf-invalid); }
+.vf-summary-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.vf-summary-list a { color: var(--vf-invalid); font: 600 15px/22px var(--vf-font); text-underline-offset: 3px; }
+.vf-summary-list a:focus-visible { outline: 2px solid var(--vf-accent); outline-offset: 2px; }
+
+.vf-button {
+  appearance: none;
+  justify-self: start;
+  block-size: var(--vf-h);
+  padding: 0 24px;
+  border: 0;
+  border-radius: var(--vf-radius);
+  background: var(--vf-button-bg);
+  color: var(--vf-button-ink);
+  font: 600 15px/20px var(--vf-font);
+  cursor: pointer;
+}
+.vf-button:focus-visible { outline: 2px solid var(--vf-accent); outline-offset: 2px; }
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .vf-input { transition: none; }
+}
+
+/* Forced colors: the thick border and the edge bar use Mark, the system color for flagged text */
+@media (forced-colors: active) {
+  .vf-input { border-color: ButtonText; }
+  .vf-input:focus-visible { outline-color: Highlight; }
+  .vf-input:user-invalid, .vf-input[aria-invalid="true"] { border-color: Mark; }
+  .vf-summary { border-inline-start-color: Mark; border: 1px solid CanvasText; background: Canvas; }
+  .vf-error, .vf-summary-title, .vf-summary-list a { color: LinkText; }
+}
+
+/* ---- Demo surface (not part of the component) ---- */
+:root { --vf-font: system-ui, sans-serif; }
+body {
+  margin: 0;
+  background: light-dark(#ffffff, #17181c);
+  color: var(--vf-text);
+  font: 400 15px/20px var(--vf-font);
+}
+.app { max-width: 640px; margin: 0 auto; padding: 20px 24px 32px; }
+.group { margin-top: 32px; }
+.group:first-child { margin-top: 0; }
+.cap {
+  margin: 0 0 14px;
+  font: 600 12px/16px var(--vf-font);
+  color: light-dark(#5d6169, #a0a4ae);
+}
+</style>
+
+<script type="text/plain" data-demo="js">
+// The browser decides what is invalid; this script only says it in words. novalidate stops the browser's own
+// bubbles, so one message, in the page, does the job. Messages follow the platform's own validity flags.
+(() => {
+  const form = document.getElementById('vf');
+  const summary = document.getElementById('vf-summary');
+  const list = document.getElementById('vf-summary-list');
+  const ICON = '<svg class="icon" aria-hidden="true"><use href="#i-alert-circle"/></svg>';
+
+  // What went wrong and how to fix it, for each field and each way it can fail
+  const MESSAGES = {
+    'vf-name':   { valueMissing: 'Enter your full name' },
+    'vf-email':  { valueMissing: 'Enter your email address',
+                   typeMismatch: 'Enter an email address in the correct format, like name@example.com' },
+    'vf-guests': { valueMissing: 'Enter the number of guests',
+                   badInput: 'Enter the number of guests as a number, like 4',
+                   rangeUnderflow: 'The number of guests must be 1 or more',
+                   rangeOverflow: 'The number of guests must be 8 or fewer' },
+  };
+
+  const messageFor = input => {
+    const table = MESSAGES[input.id] ?? {};
+    const reason = Object.keys(table).find(flag => input.validity[flag]);
+    return reason ? table[reason] : '';
+  };
+
+  // Show or clear one field's message, and mark the field. Returns the message, if any.
+  const check = input => {
+    const box = document.getElementById(input.id + '-error');
+    const msg = input.validity.valid ? '' : messageFor(input);
+    box.hidden = !msg;
+    box.innerHTML = msg ? `${ICON}<span><span class="vf-sr">Error: </span>${msg}</span>` : '';
+    if (msg) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
+    return msg;
+  };
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const inputs = [...form.querySelectorAll('.vf-input')];
+    const problems = inputs.map(i => [i, check(i)]).filter(([, m]) => m);
+    summary.hidden = problems.length === 0;
+    list.innerHTML = '';
+    for (const [input, msg] of problems) {
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = '#' + input.id;
+      a.textContent = msg;
+      // A link to a field must put focus in the field, and show its label
+      a.addEventListener('click', ev => { ev.preventDefault(); input.focus(); input.scrollIntoView({ block: 'center' }); });
+      li.append(a);
+      list.append(li);
+    }
+    // Focus moves to the summary, so a screen reader hears it first; preventScroll keeps the host page still on load
+    if (problems.length) summary.focus({ preventScroll: true });
+  });
+
+  // Once a field has an error, re-check it as the person edits, so the message goes as soon as it is fixed
+  form.addEventListener('input', e => {
+    if (e.target.matches('.vf-input[aria-invalid="true"]')) check(e.target);
+  });
+})();
+</script>
+
+<script type="text/plain" data-demo="pin">
+{
+  // Submit the empty form so the summary and every message are showing.
+  document.getElementById('vf').requestSubmit();
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="780" data-hint="Press Send booking with the fields empty. Fix a field and its message goes. Follow a summary link."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Error summary</th><td>Shown at the top after a failed submit: a heading “There is a problem” and a list of links, one per error, in red on a pale wash with an edge bar. Focus moves to it.</td></tr>
+        <tr><th>Error message</th><td>Beside each field in error, after its label and hint and before the input, in red with an icon. A hidden “Error:” opens it for screen readers.</td></tr>
+        <tr><th>Field</th><td>A 2px red outline in place of 1px, so the change is not only color. The entered value is kept.</td></tr>
+        <tr><th>Message text</th><td>Says what went wrong and how to fix it, in plain words: “Enter an email address in the correct format, like name@example.com”.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Our own values. The error red is 6.6:1 on white and 7.8:1 on the dark page, and the summary heading and links use it on their wash. The outline widens from 1px to 2px with the padding trimmed, so the text does not move.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>When</th><td>Wait for the submit. GOV.UK says not to validate when the person leaves a field, but when they try to move on. Chrome’s <code>:user-invalid</code> goes further: it matches once a changed field is left, and a field left empty and required matches only after a submit attempt. Test it before you rely on it for a visible message. Apple differs: check an email when people move to another field, and a username or password before they move on. The right moment depends on the field.</td></tr>
+        <tr><th>Two layers</th><td>CSS can restyle by <code>:user-invalid</code>, but it cannot write a message or set <code>aria-invalid</code>. Script reads <code>field.validity</code> and does both, so the message is in text and the field is marked.</td></tr>
+        <tr><th>novalidate</th><td>Turns off the browser’s own bubbles, so there is one message and it is ours. The constraints (<code>required</code>, <code>type</code>, <code>min</code>, <code>max</code>) still run; <code>checkValidity</code> and <code>validity</code> still report.</td></tr>
+        <tr><th>Summary and message</th><td>Both, as GOV.UK requires: the summary gets the person to the problem, the message sits where they fix it.</td></tr>
+        <tr><th>Fixing</th><td>After a field has an error, it is re-checked on each edit, so the message goes the moment the value is right.</td></tr>
+        <tr><th>Suggest the fix</th><td>The email message gives an example format. WCAG asks for a suggestion where one is known.</td></tr>
+        <tr><th>Server too</th><td>Always validate on the server as well. Client-side checks are help, not security.</td></tr>
+        <tr><th>Reduced motion</th><td>No motion beyond the outline change.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Enter</kbd></th><td>Submits the form from a field. On a failed submit, focus moves to the error summary.</td></tr>
+          <tr><th><kbd>Tab</kbd></th><td>From the summary, to each linked error in turn.</td></tr>
+          <tr><th><kbd>Enter</kbd></th><td>On a summary link, puts focus in that field.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>The summary has <code>role="alert"</code> and takes focus (<code>tabindex="-1"</code>), so it is read first.</li>
+          <li>Each message is linked to its input with <code>aria-describedby</code>, so it is read with the field, and the field has <code>aria-invalid="true"</code>.</li>
+          <li>The error is described in text with an icon and a thicker outline: color is never the only cue.</li>
+          <li>Each summary link focuses its field, because a plain jump does not reliably move focus into an input.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

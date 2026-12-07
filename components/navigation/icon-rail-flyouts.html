@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Icon Rail with Flyouts</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/navigation/icon-rail-flyouts">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<div class="app">
+  <nav class="rail" aria-label="Sections">
+    <!-- Top-level items. Ones with a flyout are a button that opens a popover on hover, focus or click. -->
+    <a class="rail-btn" href="#" aria-current="page" aria-label="Home"><svg class="icon"><use href="#i-house"/></svg></a>
+
+    <button class="rail-btn" type="button" aria-label="Work" aria-haspopup="true" interestfor="fly-work" popovertarget="fly-work"><svg class="icon"><use href="#i-inbox"/></svg></button>
+    <div class="flyout" id="fly-work" popover="auto" role="group" aria-label="Work">
+      <p class="fly-head">Work</p>
+      <a class="fly-link" href="#"><svg class="icon"><use href="#i-inbox"/></svg>Inbox <span class="count">4</span></a>
+      <a class="fly-link" href="#"><svg class="icon"><use href="#i-calendar"/></svg>Calendar</a>
+    </div>
+
+    <button class="rail-btn" type="button" aria-label="Projects" aria-haspopup="true" interestfor="fly-projects" popovertarget="fly-projects"><svg class="icon"><use href="#i-folder"/></svg></button>
+    <div class="flyout" id="fly-projects" popover="auto" role="group" aria-label="Projects">
+      <p class="fly-head">Projects</p>
+      <a class="fly-link" href="#"><svg class="icon"><use href="#i-folder-open"/></svg>Q3 launch</a>
+      <a class="fly-link" href="#"><svg class="icon"><use href="#i-folder"/></svg>Research</a>
+    </div>
+
+    <button class="rail-btn rail-foot" type="button" aria-label="Team" aria-haspopup="true" interestfor="fly-team" popovertarget="fly-team"><svg class="icon"><use href="#i-users"/></svg></button>
+    <div class="flyout" id="fly-team" popover="auto" role="group" aria-label="Team">
+      <p class="fly-head">Team</p>
+      <a class="fly-link" href="#"><svg class="icon"><use href="#i-users"/></svg>People</a>
+      <a class="fly-link" href="#"><svg class="icon"><use href="#i-settings"/></svg>Settings</a>
+    </div>
+  </nav>
+  <main class="content">
+    <p class="note">Hover or focus an icon to open its flyout. Escape or a click outside closes it.</p>
+    <p class="status" role="status" aria-live="polite">Nothing run yet.</p>
+  </main>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Rail */
+  --ir-width: 64px;                                           /* Rail width: icon centered in a 48px target */
+  --ir-target: 48px;                                          /* Each rail button is 48 × 48px */
+  --ir-bg: light-dark(#f7f8fa, #1b1c20);                      /* Rail surface */
+  --ir-fg: light-dark(#1c1d21, #ececef);                      /* Icon color */
+  --ir-active-bg: light-dark(#dfe5fb, #2e3560);               /* Current page fill */
+  --ir-active-fg: light-dark(#1b2a63, #dfe5ff);               /* Current page icon */
+  --ir-hover: light-dark(#e9ebf0, #2a2c33);                   /* Hover fill */
+
+  /* @group Flyout */
+  --ir-flyout-bg: light-dark(#ffffff, #25262b);               /* Flyout surface */
+  --ir-flyout-fg: light-dark(#1c1d21, #ececef);               /* Flyout text */
+  --ir-flyout-muted: light-dark(#5d6169, #a0a4ae);            /* Flyout heading and counts */
+  --ir-flyout-rule: light-dark(#dfe3ea, #3a3d45);             /* Flyout border */
+  --ir-flyout-w: 220px;                                       /* Flyout width */
+  --ir-radius: 12px;                                          /* Flyout corner */
+  --ir-shadow: 0 10px 30px rgb(0 0 0 / .18);                  /* Flyout lift; shadow is ours */
+
+  /* @group Motion (ours) */
+  --ir-dur: 160ms;                                            /* Flyout fade */
+}
+
+/* ---- Component ---- */
+.rail {
+  width: var(--ir-width);
+  box-sizing: border-box;
+  padding: 12px 8px;
+  display: flex; flex-direction: column; gap: 6px;
+  background: var(--ir-bg);
+  color: var(--ir-fg);
+  border-right: 1px solid light-dark(#e1e4ea, #2f3138);
+}
+.rail-btn {
+  width: var(--ir-target); height: var(--ir-target); padding: 0; border: 0; border-radius: 12px;
+  display: grid; place-items: center; background: transparent; color: inherit; cursor: pointer; text-decoration: none;
+}
+.rail-btn:hover { background: var(--ir-hover); }
+.rail-btn[aria-current="page"] { background: var(--ir-active-bg); color: var(--ir-active-fg); }
+.rail-btn[aria-expanded="true"] { background: var(--ir-hover); }
+.rail-foot { margin-top: auto; }
+.rail-btn:focus-visible { outline: 2px solid light-dark(#2b59e0, #8ea6ff); outline-offset: 2px; }
+.icon { width: 22px; height: 22px; }
+
+/* Flyout: a popover placed beside its invoker. Popovers anchor to their invoker implicitly. */
+.flyout {
+  inset: auto;
+  margin: 0;
+  width: var(--ir-flyout-w);
+  padding: 8px;
+  border: 1px solid var(--ir-flyout-rule);
+  border-radius: var(--ir-radius);
+  background: var(--ir-flyout-bg);
+  color: var(--ir-flyout-fg);
+  box-shadow: var(--ir-shadow);
+  position-area: right span-bottom;
+  position-try-fallbacks: flip-inline;
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity var(--ir-dur), transform var(--ir-dur), overlay var(--ir-dur) allow-discrete, display var(--ir-dur) allow-discrete;
+}
+.flyout:popover-open { opacity: 1; transform: none; }
+@starting-style { .flyout:popover-open { opacity: 0; transform: translateX(-6px); } }
+
+.fly-head { margin: 4px 8px 8px; font: 600 12px/16px system-ui, sans-serif; color: var(--ir-flyout-muted); }
+.fly-link {
+  display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px;
+  border-radius: 8px; color: inherit; text-decoration: none; font: 500 14px/20px system-ui, sans-serif;
+}
+.fly-link:hover { background: var(--ir-hover); }
+.fly-link:focus-visible { outline: 2px solid light-dark(#2b59e0, #8ea6ff); outline-offset: -2px; }
+.fly-link .icon { width: 18px; height: 18px; }
+.count { margin-left: auto; font: 500 12px/16px system-ui, sans-serif; color: var(--ir-flyout-muted); }
+
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; background: light-dark(#ffffff, #101114); color: light-dark(#1c1d21, #ececef); font: 14px/20px system-ui, sans-serif; }
+.app { display: flex; min-height: 420px; }
+.content { flex: 1; padding: 16px; display: grid; gap: 12px; align-content: start; }
+.note, .status { margin: 0; font-size: 13px; color: light-dark(#5d6169, #a0a4ae); }
+@media (prefers-reduced-motion: reduce) { .flyout { transition: none; } }
+@media (forced-colors: active) { .flyout { border: 1px solid CanvasText; } }
+</style>
+
+<script type="text/plain" data-demo="js">
+// The flyouts need no script to open: interestfor and popovertarget do it. The script only reports
+// which section was used last, so the demo is not silent.
+const status = document.querySelector('.status');
+document.querySelectorAll('.fly-link').forEach(a => a.addEventListener('click', e => {
+  e.preventDefault();
+  status.textContent = `Opened ${a.textContent.trim()}.`;
+}));
+</script>
+
+<script type="text/plain" data-demo="pin">
+// Rest state: the Work flyout open, so the layout and the flyout placement are visible at once.
+{
+  document.querySelector('[popovertarget="fly-work"]').click();
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="440" data-hint="Hover or focus a rail icon. Its flyout opens beside it. Escape closes it."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Rail</th><td>A 64px column of 48px targets, each holding one icon.</td></tr>
+        <tr><th>Current page</th><td>The item with <code>aria-current="page"</code> is filled; the rest are plain.</td></tr>
+        <tr><th>Flyout</th><td>A popover of links for one section, placed to the right of its icon and flipped inline if there is no room.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">The 64px rail, 48px targets and 220px flyout are our defaults. The colors and shadow are ours too.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Open on hover</th><td><code>interestfor</code> opens the flyout after a short pause on hover, and on keyboard focus, with no script.</td></tr>
+        <tr><th>Open on click</th><td><code>popovertarget</code> opens the same flyout on click or Enter, for touch and for a user who does not hover.</td></tr>
+        <tr><th>Close</th><td>Escape, an outside click, or moving to another rail item. Light dismiss comes with <code>popover="auto"</code>.</td></tr>
+        <tr><th>Placement</th><td><code>position-area: right</code> places the flyout beside the rail; <code>flip-inline</code> moves it to the other side at the edge.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves through the rail; focus on a flyout button shows its flyout.</td></tr>
+          <tr><th><kbd>Enter</kbd> <kbd>Space</kbd></th><td>Opens a flyout from its rail button.</td></tr>
+          <tr><th><kbd>Esc</kbd></th><td>Closes the flyout and returns focus to its rail button.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>Every rail button has an <code>aria-label</code>, because the icon alone is not a name.</li>
+          <li>Each flyout is a labelled group, and <code>aria-haspopup</code> on its button says a flyout will open.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

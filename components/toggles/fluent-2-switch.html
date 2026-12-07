@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fluent 2 Switch</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/toggles/fluent-2-switch">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<!-- A native checkbox with role="switch" covers the whole label; CSS draws the track and thumb from :checked. -->
+<div class="app">
+
+  <section class="group">
+    <h2 class="cap">Label beside the track</h2>
+    <div class="stack">
+      <label class="fs">
+        <input type="checkbox" role="switch">
+        <span class="fs-track"><span class="fs-thumb"></span></span>
+        <span class="fs-text">Wi-Fi</span>
+      </label>
+      <label class="fs">
+        <input type="checkbox" role="switch" checked>
+        <span class="fs-track"><span class="fs-thumb"></span></span>
+        <span class="fs-text">Bluetooth</span>
+      </label>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2 class="cap">Small size, and a label above</h2>
+    <div class="row">
+      <label class="fs is-small">
+        <input type="checkbox" role="switch">
+        <span class="fs-track"><span class="fs-thumb"></span></span>
+        <span class="fs-text">Airplane mode</span>
+      </label>
+      <label class="fs is-top">
+        <span class="fs-text">Auto-save</span>
+        <input type="checkbox" role="switch" checked>
+        <span class="fs-track"><span class="fs-thumb"></span></span>
+      </label>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2 class="cap">States, off and on, forced so they read side by side</h2>
+    <div class="states">
+      <span></span><span class="cap">Off</span><span class="cap">On</span>
+
+      <span class="state-name">Rest</span>
+      <label class="fs"><input type="checkbox" role="switch" aria-label="Rest, off"><span class="fs-track"><span class="fs-thumb"></span></span></label>
+      <label class="fs"><input type="checkbox" role="switch" checked aria-label="Rest, on"><span class="fs-track"><span class="fs-thumb"></span></span></label>
+
+      <span class="state-name">Hover</span>
+      <label class="fs is-hover"><input type="checkbox" role="switch" aria-label="Hover, off"><span class="fs-track"><span class="fs-thumb"></span></span></label>
+      <label class="fs is-hover"><input type="checkbox" role="switch" checked aria-label="Hover, on"><span class="fs-track"><span class="fs-thumb"></span></span></label>
+
+      <span class="state-name">Pressed</span>
+      <label class="fs is-pressed"><input type="checkbox" role="switch" aria-label="Pressed, off"><span class="fs-track"><span class="fs-thumb"></span></span></label>
+      <label class="fs is-pressed"><input type="checkbox" role="switch" checked aria-label="Pressed, on"><span class="fs-track"><span class="fs-thumb"></span></span></label>
+
+      <span class="state-name">Focus</span>
+      <label class="fs is-focus"><input type="checkbox" role="switch" aria-label="Focus, off"><span class="fs-track"><span class="fs-thumb"></span></span></label>
+      <label class="fs is-focus"><input type="checkbox" role="switch" checked aria-label="Focus, on"><span class="fs-track"><span class="fs-thumb"></span></span></label>
+
+      <span class="state-name">Disabled</span>
+      <label class="fs"><input type="checkbox" role="switch" disabled aria-label="Disabled, off"><span class="fs-track"><span class="fs-thumb"></span></span></label>
+      <label class="fs"><input type="checkbox" role="switch" checked disabled aria-label="Disabled, on"><span class="fs-track"><span class="fs-thumb"></span></span></label>
+    </div>
+  </section>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Size */
+  --fs-track-w: 40px;                                       /* Track width, medium (track sizes from useSwitchStyles) */
+  --fs-track-h: 20px;                                       /* Track height, medium */
+  --fs-track-w-sm: 32px;                                    /* Track width, small */
+  --fs-track-h-sm: 16px;                                    /* Track height, small */
+  --fs-stroke: 1px;                                         /* Track outline width when off or disabled */
+  --fs-gap: 2px;                                            /* Space between the thumb and the track edge (spaceBetweenThumbAndTrack) */
+  --fs-thumb: 14px;                                         /* Thumb, medium: ours, the track less 6px. Fluent sets its glyph size from the track */
+  --fs-thumb-sm: 10px;                                      /* Thumb, small: ours, the small track less 6px */
+
+  /* @group Color: on */
+  --fs-on-track: light-dark(#0f6cbd, #479ef5);              /* Track when on (colorCompoundBrandBackground: brand 80 light, 100 dark) */
+  --fs-on-hover: light-dark(#115ea3, #62abf5);              /* Track when on and hovered (colorCompoundBrandBackgroundHover: brand 70, 110) */
+  --fs-on-thumb: light-dark(#ffffff, #242424);              /* Thumb when on (colorNeutralForegroundInverted: white, grey 14) */
+
+  /* @group Color: off */
+  --fs-stroke-c: light-dark(#616161, #adadad);              /* Track outline and thumb when off (colorNeutralStrokeAccessible: grey 38, 68) */
+  --fs-stroke-hover: light-dark(#575757, #bdbdbd);          /* Outline and thumb when off, hovered (colorNeutralStrokeAccessibleHover: grey 34, 74) */
+  --fs-stroke-press: light-dark(#4d4d4d, #b3b3b3);          /* Outline and thumb when off, pressed (colorNeutralStrokeAccessiblePressed: grey 30, 70) */
+
+  /* @group Color: text and focus */
+  --fs-surface: light-dark(#ffffff, #292929);               /* Page surface (colorNeutralBackground1: white, grey 16) */
+  --fs-text: light-dark(#242424, #ffffff);                  /* Label (colorNeutralForeground1: grey 14, white) */
+  --fs-text-dis: light-dark(#bdbdbd, #5c5c5c);              /* Disabled label (colorNeutralForegroundDisabled: grey 74, 36) */
+  --fs-focus: light-dark(#000000, #ffffff);                 /* Focus outline (colorStrokeFocus2: black, white) */
+
+  /* @group Color: disabled */
+  --fs-dis-track: light-dark(#f0f0f0, #141414);             /* Track when on and disabled (colorNeutralBackgroundDisabled: grey 94, 8) */
+  --fs-dis-stroke: light-dark(#e0e0e0, #424242);            /* Outline and thumb when off and disabled (colorNeutralStrokeDisabled: grey 88, 26) */
+
+  /* @group Motion */
+  --fs-dur: .2s;                                            /* Track and thumb transition (durationNormal) */
+}
+
+/* ---- Component ---- */
+.fs {
+  --fs-thumb-size: var(--fs-thumb);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 32px;
+  cursor: pointer;
+  color: var(--fs-text);
+  font: 400 14px/20px var(--fs-font);
+}
+.fs.is-small { --fs-thumb-size: var(--fs-thumb-sm); }
+.fs input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.fs-track {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  inline-size: var(--fs-track-w);
+  block-size: var(--fs-track-h);
+  border: var(--fs-stroke) solid var(--fs-stroke-c);
+  border-radius: 999px;
+  background: transparent;
+  transition: background-color var(--fs-dur), border-color var(--fs-dur);
+}
+.fs.is-small .fs-track { inline-size: var(--fs-track-w-sm); block-size: var(--fs-track-h-sm); }
+.fs-thumb {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  inset-inline-start: var(--fs-gap);
+  inline-size: var(--fs-thumb-size);
+  block-size: var(--fs-thumb-size);
+  border-radius: 50%;
+  background: var(--fs-stroke-c);
+  transition: inset-inline-start var(--fs-dur), background-color var(--fs-dur);
+}
+
+/* On: the track fills and the thumb moves to the far end, with the gap kept */
+.fs input:checked ~ .fs-track { background: var(--fs-on-track); border-color: transparent; }
+.fs input:checked ~ .fs-track .fs-thumb {
+  inset-inline-start: calc(100% - var(--fs-thumb-size) - var(--fs-gap));
+  background: var(--fs-on-thumb);
+}
+
+/* Hover and press change the colors, not the geometry */
+.fs:hover input:not(:disabled):not(:checked) ~ .fs-track,
+.fs.is-hover input:not(:checked) ~ .fs-track { border-color: var(--fs-stroke-hover); }
+.fs:hover input:not(:disabled):not(:checked) ~ .fs-track .fs-thumb,
+.fs.is-hover input:not(:checked) ~ .fs-track .fs-thumb { background: var(--fs-stroke-hover); }
+.fs:hover input:not(:disabled):checked ~ .fs-track,
+.fs.is-hover input:checked ~ .fs-track { background: var(--fs-on-hover); }
+.fs:active input:not(:disabled):not(:checked) ~ .fs-track,
+.fs.is-pressed input:not(:checked) ~ .fs-track { border-color: var(--fs-stroke-press); }
+.fs:active input:not(:disabled):not(:checked) ~ .fs-track .fs-thumb,
+.fs.is-pressed input:not(:checked) ~ .fs-track .fs-thumb { background: var(--fs-stroke-press); }
+
+/* Focus: a 2px outline offset from the track */
+.fs input:focus-visible ~ .fs-track,
+.fs.is-focus .fs-track {
+  outline: 2px solid var(--fs-focus);
+  outline-offset: 2px;
+}
+
+/* Disabled: neutral tokens only, and no hover response */
+.fs input:disabled { cursor: default; }
+.fs input:disabled ~ .fs-text { color: var(--fs-text-dis); }
+.fs input:disabled:not(:checked) ~ .fs-track { border-color: var(--fs-dis-stroke); }
+.fs input:disabled:not(:checked) ~ .fs-track .fs-thumb { background: var(--fs-dis-stroke); }
+.fs input:disabled:checked ~ .fs-track { background: var(--fs-dis-track); border-color: transparent; }
+.fs input:disabled:checked ~ .fs-track .fs-thumb { background: var(--fs-text-dis); }
+
+/* Label above: the text sits on its own line over the track */
+.fs.is-top { flex-direction: column; align-items: flex-start; gap: 4px; }
+
+/* ---- Demo surface (not part of the component) ---- */
+:root { --fs-font: "Segoe UI", "Segoe UI Web (West European)", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif; }
+body {
+  margin: 0;
+  background: var(--fs-surface);
+  color: var(--fs-text);
+  font: 400 14px/20px var(--fs-font);
+}
+.app { max-width: 640px; margin: 0 auto; padding: 20px 24px 32px; }
+.group { margin-top: 16px; }
+.group:first-child { margin-top: 0; }
+.cap {
+  margin: 0 0 8px;
+  font: 400 12px/16px var(--fs-font);
+  color: light-dark(#616161, #adadad);
+}
+.stack { display: grid; gap: 8px; justify-items: start; }
+.row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 32px; }
+
+/* States: one row per state, the Off and On switches in columns under their headings */
+.states {
+  display: grid;
+  grid-template-columns: 96px repeat(2, max-content);
+  column-gap: 48px;
+  row-gap: 4px;
+  align-items: center;
+  justify-content: start;
+}
+.states .cap { margin: 0; }
+.states .state-name { color: var(--fs-text); }
+
+/* Reduced motion: the thumb jumps */
+@media (prefers-reduced-motion: reduce) {
+  .fs-track, .fs-thumb { transition: none; }
+}
+
+/* Forced colors: the track and thumb take system colors */
+@media (forced-colors: active) {
+  .fs-track { border-color: CanvasText; background: Canvas; }
+  .fs-thumb { background: CanvasText; }
+  .fs input:checked ~ .fs-track { background: Highlight; border-color: Highlight; }
+  .fs input:checked ~ .fs-track .fs-thumb { background: HighlightText; }
+  .fs input:disabled ~ .fs-track, .fs input:disabled ~ .fs-text { color: GrayText; border-color: GrayText; }
+}
+</style>
+
+<script type="text/plain" data-demo="pin">
+{
+  // The rest state is in the markup: one switch off, one on, the label above shown on.
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="560" data-hint="Tab to a switch and press Space. The whole label is the control."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Track</th><td>A 40 × 20 pill with a 1px outline, or 32 × 16 small. Off, the outline is neutral; on, the track fills with brand.</td></tr>
+        <tr><th>Thumb</th><td>A circle set 2px in from the track edge, at the start when off and the end when on. It is neutral when off and white (light) or dark gray (dark) when on.</td></tr>
+        <tr><th>Label</th><td>Beside the track, or above it with <code>is-top</code>. Fluent uses labels in most cases.</td></tr>
+        <tr><th>Hit area</th><td>The whole label, since the input covers it.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Track sizes and the 2px gap are Fluent’s own (useSwitchStyles). Thumb sizes are ours. Colors are Fluent’s alias tokens for light and dark, each resolved from the brand and neutral ramps to hex.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Changes at once</th><td>Fluent’s guidance: when the change needs a submit step, or needs an indeterminate state, use a checkbox instead.</td></tr>
+        <tr><th>Labels</th><td>Use a label in most cases, above or to either side. Without one, the switch must sit where its purpose is obvious.</td></tr>
+        <tr><th>Hover and press</th><td>The outline and thumb darken when off; the fill darkens when on. The thumb does not change size.</td></tr>
+        <tr><th>Disabled</th><td>Neutral tokens only: the disabled fill and outline, and the disabled label. Hover does not respond.</td></tr>
+        <tr><th>Reduced motion</th><td>The thumb and track jump to the new state.</td></tr>
+        <tr><th>Forced colors</th><td>Track, thumb and focus use system colors; Highlight marks the on track.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves to the switch, or on to the next control.</td></tr>
+          <tr><th><kbd>Space</kbd></th><td>Flips the switch.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>The input is a native checkbox with <code>role="switch"</code>; its name is the label text.</li>
+          <li>The focus outline is 2px and offset 2px, black in light and white in dark, drawn outside the track.</li>
+          <li>The off outline is <code>#616161</code> on white, the neutral stroke token, which Fluent names as accessible.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

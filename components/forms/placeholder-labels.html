@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Placeholder Text and Labels</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/forms/placeholder-labels">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<!-- Five treatments of the same field. 1 shows the mistake: the placeholder is the only label, and it is gone once
+     the person types. 2 is the default to build: a label, a hint, and a placeholder that is only an example.
+     3 floats a real label with :placeholder-shown and :has(), no script. 4 compares placeholder colors.
+     5 shows a clear button that appears only when there is text, again from :placeholder-shown. -->
+<div class="app">
+
+  <section class="group">
+    <h2 class="cap">1. Avoid: the placeholder is the only label</h2>
+    <div class="pl-field">
+      <input class="pl-input" type="email" placeholder="Email address" aria-label="Email address" autocomplete="email">
+      <p class="pl-note">Type a letter: the words “Email address” vanish, and so does the reminder of what the field is for.</p>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2 class="cap">2. Build this: a label, a hint, and an example</h2>
+    <div class="pl-field">
+      <label class="pl-label" for="p2">Email address</label>
+      <p class="pl-hint" id="p2-hint">We send your receipt here.</p>
+      <input id="p2" class="pl-input" type="email" placeholder="name@example.com" autocomplete="email" aria-describedby="p2-hint">
+    </div>
+  </section>
+
+  <section class="group">
+    <h2 class="cap">3. A floating label with no script</h2>
+    <div class="pl-stack">
+      <div class="pl-float">
+        <label class="pl-float-label" for="p3a">Full name</label>
+        <input id="p3a" class="pl-input pl-input--float" type="text" placeholder=" " autocomplete="name">
+      </div>
+      <div class="pl-float">
+        <label class="pl-float-label" for="p3b">Email address</label>
+        <input id="p3b" class="pl-input pl-input--float" type="email" placeholder="name@example.com" autocomplete="email">
+      </div>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2 class="cap">4. Placeholder color: the browser’s default beside one that is set</h2>
+    <div class="pl-stack pl-pair">
+      <div class="pl-field">
+        <label class="pl-label" for="p4a">Default</label>
+        <input id="p4a" class="pl-input pl-input--default" type="text" placeholder="Placeholder text">
+      </div>
+      <div class="pl-field">
+        <label class="pl-label" for="p4b">Set</label>
+        <input id="p4b" class="pl-input" type="text" placeholder="Placeholder text">
+      </div>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2 class="cap">5. A clear button that shows only when there is text</h2>
+    <form class="pl-field" action="#" onsubmit="return false">
+      <label class="pl-label" for="p5">Search</label>
+      <div class="pl-clearable">
+        <input id="p5" class="pl-input pl-input--clear" type="text" name="q" placeholder=" " autocomplete="off">
+        <button class="pl-clear" type="reset" aria-label="Clear search">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+    </form>
+  </section>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Size */
+  --pl-h: 44px;                                             /* Input height, and the stacked-label field’s resting height before the label floats */
+  --pl-float-h: 52px;                                       /* Floating-label input height: room for a small label above the text */
+  --pl-radius: 8px;                                         /* Input corner */
+  --pl-pad: 12px;                                           /* Input side padding */
+  --pl-label-float: .75;                                    /* Scale of a floated label: 16px becomes 12px */
+  --pl-clear: 32px;                                         /* Clear button: a 32px target inside the field */
+
+  /* @group Color */
+  --pl-field: light-dark(#ffffff, #1f2126);                 /* Input fill */
+  --pl-line: light-dark(#8a8f99, #6b7280);                  /* Input outline: 3.2:1 on white, 3.3:1 on the dark fill */
+  --pl-line-hover: light-dark(#4a4f5c, #a0a4ae);            /* Input outline on hover */
+  --pl-text: light-dark(#1c1d21, #ececef);                  /* Labels and entered text */
+  --pl-muted: light-dark(#5d6169, #a0a4ae);                 /* Hints, notes and the resting floating label: 6.2:1 on white */
+  --pl-placeholder: light-dark(#6b7280, #9aa0ab);           /* Placeholder: 4.8:1 on white, 6.1:1 on the dark fill */
+  --pl-accent: light-dark(#2b59e0, #8ea6ff);                /* Focus ring and the floated label while focused */
+  --pl-autofill: light-dark(#e8f0fe, #263248);              /* Fill of an input the browser has autofilled, kept light or dark so text stays readable */
+
+  /* @group Motion */
+  --pl-dur: .15s;                                           /* Label float and outline change */
+  --pl-ease: cubic-bezier(.2, 0, 0, 1);                     /* Standard easing */
+}
+
+/* ---- Component ---- */
+.pl-label { display: block; margin-block-end: 6px; font: 600 14px/20px var(--pl-font); color: var(--pl-text); }
+.pl-hint { margin: -2px 0 8px; font: 400 14px/20px var(--pl-font); color: var(--pl-muted); }
+.pl-note { margin: 8px 0 0; font: 400 13px/18px var(--pl-font); color: var(--pl-muted); text-wrap: pretty; }
+.pl-input {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: var(--pl-h);
+  padding: 0 var(--pl-pad);
+  border: 1px solid var(--pl-line);
+  border-radius: var(--pl-radius);
+  background: var(--pl-field);
+  color: var(--pl-text);
+  font: 400 16px/24px var(--pl-font);
+  transition: border-color var(--pl-dur);
+}
+.pl-input:hover { border-color: var(--pl-line-hover); }
+.pl-input:focus-visible { outline: 2px solid var(--pl-accent); outline-offset: 1px; border-color: var(--pl-accent); }
+
+/* Placeholder color. Set it explicitly, and set opacity to 1 too: some browsers make placeholder text less opaque. */
+.pl-input::placeholder { color: var(--pl-placeholder); opacity: 1; }
+/* The browser's own default, left alone on purpose, for comparison */
+.pl-input--default::placeholder { color: revert; opacity: revert; }
+
+/* Autofill: browsers paint autofilled fields with their own background. Give the field a light or dark fill that keeps the
+   text readable, using an inset shadow because the browser overrides background-color. */
+.pl-input:autofill { box-shadow: inset 0 0 0 100px var(--pl-autofill); -webkit-text-fill-color: var(--pl-text); }
+
+/* Floating label. The label is a real label, before the input in the DOM. The input has a placeholder of a single
+   space, so :placeholder-shown means "empty". When the field is focused or not empty, the label shrinks and moves up. */
+.pl-float { position: relative; }
+.pl-float-label {
+  position: absolute;
+  inset-block-start: 14px;
+  inset-inline-start: calc(var(--pl-pad) + 1px);
+  z-index: 1;
+  color: var(--pl-muted);
+  font: 400 16px/24px var(--pl-font);
+  transform-origin: left top;
+  pointer-events: none;
+  transition: transform var(--pl-dur) var(--pl-ease), color var(--pl-dur);
+}
+.pl-input--float { block-size: var(--pl-float-h); padding-block: 20px 4px; }
+/* A real example shows only once the label has floated, so it never sits on top of the label */
+.pl-input--float::placeholder { color: transparent; }
+.pl-input--float:focus::placeholder { color: var(--pl-placeholder); }
+.pl-float:has(.pl-input--float:is(:focus, :not(:placeholder-shown))) .pl-float-label {
+  transform: translateY(-10px) scale(var(--pl-label-float));
+}
+.pl-float:has(.pl-input--float:focus) .pl-float-label { color: var(--pl-accent); }
+
+/* A clear button, shown only when the input has text. The placeholder is a single space, so :placeholder-shown means empty. */
+.pl-clearable { position: relative; }
+.pl-input--clear { padding-inline-end: calc(var(--pl-clear) + 8px); }
+.pl-clear {
+  appearance: none;
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 6px;
+  translate: 0 -50%;
+  display: none;
+  place-items: center;
+  inline-size: var(--pl-clear);
+  block-size: var(--pl-clear);
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--pl-muted);
+  cursor: pointer;
+}
+.pl-clear:hover { color: var(--pl-text); }
+.pl-clear:focus-visible { outline: 2px solid var(--pl-accent); outline-offset: -1px; }
+.pl-clear svg { inline-size: 18px; block-size: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
+.pl-clearable:has(.pl-input--clear:not(:placeholder-shown)) .pl-clear { display: grid; }
+
+/* Reduced motion: the label jumps instead of sliding */
+@media (prefers-reduced-motion: reduce) {
+  .pl-float-label, .pl-input { transition: none; }
+}
+
+/* Forced colors */
+@media (forced-colors: active) {
+  .pl-input { border-color: ButtonText; }
+  .pl-input:focus-visible { outline-color: Highlight; }
+  .pl-input::placeholder { color: GrayText; }
+  .pl-float-label { color: CanvasText; }
+}
+
+/* ---- Demo surface (not part of the component) ---- */
+:root { --pl-font: system-ui, sans-serif; }
+body {
+  margin: 0;
+  background: light-dark(#ffffff, #17181c);
+  color: var(--pl-text);
+  font: 400 15px/20px var(--pl-font);
+}
+.app { max-width: 640px; margin: 0 auto; padding: 20px 24px 32px; }
+.group { margin-top: 32px; }
+.group:first-child { margin-top: 0; }
+.cap {
+  margin: 0 0 12px;
+  font: 600 12px/16px var(--pl-font);
+  color: light-dark(#5d6169, #a0a4ae);
+}
+.pl-stack { display: grid; gap: 16px; }
+.pl-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 480px) { .pl-pair { grid-template-columns: 1fr; } }
+</style>
+
+<script type="text/plain" data-demo="pin">
+{
+  // The rest state is in the markup: every field empty, so the placeholders show and the floating labels rest in the field.
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="900" data-hint="Type in each field. Compare what remains of the label in 1 and in 3."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Label</th><td>A visible <code>label</code> tied to the input. It says what the field is for, and it stays.</td></tr>
+        <tr><th>Hint</th><td>An instruction or format, outside the field, linked with <code>aria-describedby</code>. Anything the person must read before they type goes here.</td></tr>
+        <tr><th>Placeholder</th><td>An example only, such as “name@example.com”. It disappears when typing begins, so it can never carry anything the person needs again.</td></tr>
+        <tr><th>Floating label</th><td>A real label that sits in the field like a placeholder, then shrinks above the text. It stays visible, which is why it beats a placeholder-only field.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Our own values. Chrome’s default placeholder is <code>#757575</code> in both themes: 4.6:1 on white, but 3.5:1 on the dark fill, which fails. Ours is 4.8:1 on white and 6.1:1 on the dark fill. The resting floating label uses the hint color at 6.2:1. Measured in Chrome 156.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>The rule</th><td>Use a placeholder only as a short example, beside a visible label. NN/g, GOV.UK and Fluent agree: a placeholder is not a label, a hint or an instruction.</td></tr>
+        <tr><th>Why it fails</th><td>The text vanishes on typing, which strains short-term memory, can be mistaken for an entered value, and is not read by every screen reader. The browser default is also a light gray that often misses contrast.</td></tr>
+        <tr><th><code>:placeholder-shown</code></th><td>Matches an input while its placeholder is displayed, that is, while it is empty. With <code>placeholder=" "</code> (a single space) it becomes a clean “is empty” test, which drives the floating label and the clear button with no script.</td></tr>
+        <tr><th><code>::placeholder</code></th><td>Styles the placeholder text. Set <code>color</code> for contrast and <code>opacity: 1</code>, because some browsers make placeholder text less opaque.</td></tr>
+        <tr><th>Floating label</th><td>Better than a placeholder-only field, because the label never disappears. NN/g still rates a label and hint outside the field as best where there is room. Choose it for tight spaces, and keep the floated label at 12px or more.</td></tr>
+        <tr><th>Example hidden until floated</th><td>In the floating field a real placeholder example is transparent until the field is focused, so it never overlaps the resting label.</td></tr>
+        <tr><th><code>:autofill</code></th><td>An autofilled field gets the browser’s own background. Giving it a fill that matches the theme keeps the text readable in dark and light.</td></tr>
+        <tr><th>Reduced motion</th><td>The floating label jumps to its place instead of sliding.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves to the next field, and from the search field to its clear button once there is text.</td></tr>
+          <tr><th><kbd>Space</kbd> <kbd>Enter</kbd></th><td>Presses the clear button, which resets the field.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>Every field has a real <code>label</code>, so the name is always available. The floating label is a label, not a placeholder dressed up.</li>
+          <li>Never put the only copy of an instruction in a placeholder: not every screen reader reads it, and it is gone once typing starts.</li>
+          <li>Placeholder text is text: it needs 4.5:1 against the field. Chrome’s default only just clears it on white, and fails on a dark field.</li>
+          <li>The clear button is a real button with a name (“Clear search”), 32px in a 44px field.</li>
+          <li>Number 1 is kept on this page as the mistake to avoid. Its field has a name only so the page is operable.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

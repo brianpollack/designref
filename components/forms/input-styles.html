@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Input Styles</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/forms/input-styles">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<!-- Eight treatments of the same field, each in four states. One markup, one set of states: only data-style changes the look.
+     Colors for every state come from one --edge variable, so an error recolors whatever the style uses as its edge. -->
+<div class="app">
+  <section class="group">
+    <h2 class="cap">Outlined</h2>
+    <p class="blurb">The default: a full box. The clearest boundary, and the one to choose when unsure.</p>
+    <div class="f-grid" data-style="outlined">
+    <div class="f">
+      <label class="f-label" for="outlined-rest">Email address</label>
+      <div class="f-box"><input class="f-input" id="outlined-rest" type="email" autocomplete="email" placeholder="name@example.com"></div>
+      <p class="f-tag">Rest</p>
+    </div>
+    <div class="f is-focus">
+      <label class="f-label" for="outlined-focus">Email address</label>
+      <div class="f-box"><input class="f-input" id="outlined-focus" type="email" autocomplete="email" placeholder="name@example.com" value="ada@example.com"></div>
+      <p class="f-tag">Focus</p>
+    </div>
+    <div class="f">
+      <label class="f-label" for="outlined-error">Email address</label>
+      <div class="f-box"><input class="f-input" id="outlined-error" type="email" autocomplete="email" placeholder="name@example.com" value="ada@" aria-invalid="true" aria-describedby="outlined-error-msg"></div>
+      <p class="f-msg" id="outlined-error-msg"><span class="f-sr">Error: </span>Enter an email address in the correct format</p>
+      <p class="f-tag">Error</p>
+    </div>
+    <div class="f">
+      <label class="f-label" for="outlined-disabled">Email address</label>
+      <div class="f-box"><input class="f-input" id="outlined-disabled" type="email" autocomplete="email" placeholder="name@example.com" value="ada@example.com" disabled></div>
+      <p class="f-tag">Disabled</p>
+    </div>
+    </div>
+  </section>
+  <section class="group">
+    <h2 class="cap">Filled</h2>
+    <p class="blurb">A tinted block with a bottom indicator that thickens on focus. Material 3’s filled field and Carbon’s field work this way.</p>
+    <div class="f-grid" data-style="filled">
+    <div class="f">
+      <label class="f-label" for="filled-rest">Email address</label>
+      <div class="f-box"><input class="f-input" id="filled-rest" type="email" autocomplete="email" placeholder="name@example.com"></div>
+      <p class="f-tag">Rest</p>
+    </div>
+    <div class="f is-focus">
+      <label class="f-label" for="filled-focus">Email address</label>
+      <div class="f-box"><input class="f-input" id="filled-focus" type="email" autocomplete="email" placeholder="name@example.com" value="ada@example.com"></div>
+      <p class="f-tag">Focus</p>
+    </div>
+    <div class="f">
+      <label class="f-label" for="filled-error">Email address</label>
+      <div class="f-box"><input class="f-input" id="filled-error" type="email" autocomplete="email" placeholder="name@example.com" value="ada@" aria-invalid="true" aria-describedby="filled-error-msg"></div>
+      <p class="f-msg" id="filled-error-msg"><span class="f-sr">Error: </span>Enter an email address in the correct format</p>
+      <p class="f-tag">Error</p>
+    </div>
+    <div class="f">
+      <label class="f-label" for="filled-disabled">Email address</label>
+      <div class="f-box"><input class="f-input" id="filled-disabled" type="email" autocomplete="email" placeholder="name@example.com" value="ada@example.com" disabled></div>
+      <p class="f-tag">Disabled</p>
+    </div>
+    </div>
+  </section>
+  <section class="group">
+    <h2 class="cap">Underlined</h2>
+    <p class="blurb">A single line. The lightest treatment, for forms with few fields and plenty of room. Fluent offers it as an appearance.</p>
+    <div class="f-grid" data-style="underlined">
+    <div class="f">
+      <label class="f-label" for="underlined-rest">Email address</label>
+      <div class="f-box"><input class="f-input" id="underlined-rest" type="email" autocomplete="email" placeholder="name@example.com"></div>
+      <p class="f-tag">Rest</p>
+    </div>
+    <div class="f is-focus">
+      <label class="f-label" for="underlined-focus">Email address</label>
+      <div class="f-box"><input class="f-input" id="underlined-focus" type="email" autocomplete="email" placeholder="name@example.com" value="ada@example.com"></div>
+      <p class="f-tag">Focus</p>
+    </div>
+    <div class="f">
+      <label class="f-label" for="underlined-error">Email address</label>
+      <div class="f-box"><input class="f-input" id="underlined-error" type="email" autocomplete="email" placeholder="name@example.com" value="ada@" aria-invalid="true" aria-describedby="underlined-error-msg"></div>
+      <p class="f-msg" id="underlined-error-msg"><span class="f-sr">Error: </span>Enter an email address in the correct format</p>
+      <p class="f-tag">Error</p>
+    </div>
+    <div class="f">
+      <label class="f-label" for="underlined-disabled">Email address</label>
+      <div class="f-box"><input class="f-input" id="underlined-disabled" type="email" autocomplete="email" placeholder="name@example.com" value="ada@example.com" disabled></div>
+      <p class="f-tag">Disabled</p>
+    </div>
+    </div>
+  </section>
+  <section class="group">
+    <h2 class="cap">Soft</h2>
+    <p class="blurb">A tinted shape with no border. The softest look, and the weakest boundary: about 1.1:1 against the page.</p>
+    <div class="f-grid" data-style="soft">
+    <div class="f">
+      <label class="f-label" for="soft-rest">Email address</label>
+      <div class="f-box"><input class="f-input" id="soft-rest" type="email" autocomplete="email" placeholder="name@example.com"></div>
+      <p class="f-tag">Rest</p>
+    </div>
+    <div class="f is-focus">
+      <label class="f-label" for="soft-focus">Email address</label>
+      <div class="f-box"><input class="f-input" id="soft-focus" type="email" autocomplete="email" placeholder="name@example.com" value="ada@example.com"></div>
+      <p class="f-tag">Focus</p>
+    </div>
+    <div class="f">
+      <label class="f-label" for="soft-error">Email address</label>
+      <div class="f-box"><input class="f-input" id="soft-error" type="email" autocomplete="email" placeholder="name@example.com" value="ada@" aria-invalid="true" aria-describedby="soft-error-msg"></div>
+      <p class="f-msg" id="soft-error-msg"><span class="f-sr">Error: </span>Enter an email address in the correct format</p>
+      <p class="f-tag">Error</p>
+    </div>
+    <div class="f">
+      <label class="f-label" for="soft-disabled">Email address</label>
+      <div class="f-box"><input class="f-input" id="soft-disabled" type="email" autocomplete="email" placeholder="name@example.com" value="ada@example.com" disabled></div>
+      <p class="f-tag">Disabled</p>
+    </div>
+    </div>
+  </section>
+  <section class="group">
+    <h2 class="cap">Pill</h2>
+    <p class="blurb">Fully rounded, with a leading icon. Suited to search and one-field forms, not to long forms.</p>
+    <div class="f-grid" data-style="pill">
+    <div class="f">
+      <label class="f-label" for="pill-rest">Search</label>
+      <div class="f-box"><svg class="icon f-icon" aria-hidden="true"><use href="#i-search"/></svg><input class="f-input" id="pill-rest" type="email" autocomplete="email" placeholder="name@example.com"></div>
+      <p class="f-tag">Rest</p>
+    </div>
+    <div class="f is-focus">
+      <label class="f-label" for="pill-focus">Search</label>
+      <div class="f-box"><svg class="icon f-icon" aria-hidden="true"><use href="#i-search"/></svg><input class="f-input" id="pill-focus" type="email" autocomplete="email" placeholder="name@example.com" value="ada@example.com"></div>
+      <p class="f-tag">Focus</p>
+    </div>
+    <div class="f">
+      <label class="f-label" for="pill-error">Search</label>
+      <div class="f-box"><svg class="icon f-icon" aria-hidden="true"><use href="#i-search"/></svg><input class="f-input" id="pill-error" type="email" autocomplete="email" placeholder="name@example.com" value="ada@" aria-invalid="true" aria-describedby="pill-error-msg"></div>
+      <p class="f-msg" id="pill-error-msg"><span class="f-sr">Error: </span>Enter an email address in the correct format</p>
+      <p class="f-tag">Error</p>
+    </div>
+    <div class="f">
+      <label class="f-label" for="pill-disabled">Search</label>
+      <div class="f-box"><svg class="icon f-icon" aria-hidden="true"><use href="#i-search"/></svg><input class="f-input" id="pill-disabled" type="email" autocomplete="email" placeholder="name@example.com" value="ada@example.com" disabled></div>
+      <p class="f-tag">Disabled</p>
+    </div>
+    </div>
+  </section>
+  <section class="group">
+    <h2 class="cap">Inset label</h2>
+    <p class="blurb">The label sits inside the box, above the value. Compact and card-like, and the label never disappears.</p>
+    <div class="f-grid" data-style="inset">
+    <div class="f">
+      <label class="f-label" for="inset-rest">Email address</label>
+      <div class="f-box"><input class="f-input" id="inset-rest" type="email" autocomplete="email" placeholder="name@example.com"></div>
+      <p class="f-tag">Rest</p>
+    </div>
+    <div class="f is-focus">
+      <label class="f-label" for="inset-focus">Email address</label>
+      <div class="f-box"><input class="f-input" id="inset-focus" type="email" autocomplete="email" placeholder="name@example.com" value="ada@example.com"></div>
+      <p class="f-tag">Focus</p>
+    </div>
+    <div class="f">
+      <label class="f-label" for="inset-error">Email address</label>
+      <div class="f-box"><input class="f-input" id="inset-error" type="email" autocomplete="email" placeholder="name@example.com" value="ada@" aria-invalid="true" aria-describedby="inset-error-msg"></div>
+      <p class="f-msg" id="inset-error-msg"><span class="f-sr">Error: </span>Enter an email address in the correct format</p>
+      <p class="f-tag">Error</p>
+    </div>
+    <div class="f">
+      <label class="f-label" for="inset-disabled">Email address</label>
+      <div class="f-box"><input class="f-input" id="inset-disabled" type="email" autocomplete="email" placeholder="name@example.com" value="ada@example.com" disabled></div>
+      <p class="f-tag">Disabled</p>
+    </div>
+    </div>
+  </section>
+  <section class="group">
+    <h2 class="cap">Add-ons</h2>
+    <p class="blurb">A prefix and suffix fused to the input, for a fixed part of the answer such as a domain or a currency.</p>
+    <div class="f-grid" data-style="addons">
+    <div class="f">
+      <label class="f-label" for="addons-rest">Site address</label>
+      <div class="f-box"><span class="f-addon">https://</span><input class="f-input" id="addons-rest" type="text" autocomplete="off" placeholder="yourname"><span class="f-addon">.example.com</span></div>
+      <p class="f-tag">Rest</p>
+    </div>
+    <div class="f is-focus">
+      <label class="f-label" for="addons-focus">Site address</label>
+      <div class="f-box"><span class="f-addon">https://</span><input class="f-input" id="addons-focus" type="text" autocomplete="off" placeholder="yourname" value="ada"><span class="f-addon">.example.com</span></div>
+      <p class="f-tag">Focus</p>
+    </div>
+    <div class="f">
+      <label class="f-label" for="addons-error">Site address</label>
+      <div class="f-box"><span class="f-addon">https://</span><input class="f-input" id="addons-error" type="text" autocomplete="off" placeholder="yourname" value="ada lovelace" aria-invalid="true" aria-describedby="addons-error-msg"><span class="f-addon">.example.com</span></div>
+      <p class="f-msg" id="addons-error-msg"><span class="f-sr">Error: </span>Use letters, numbers and hyphens only</p>
+      <p class="f-tag">Error</p>
+    </div>
+    <div class="f">
+      <label class="f-label" for="addons-disabled">Site address</label>
+      <div class="f-box"><span class="f-addon">https://</span><input class="f-input" id="addons-disabled" type="text" autocomplete="off" placeholder="yourname" value="ada" disabled><span class="f-addon">.example.com</span></div>
+      <p class="f-tag">Disabled</p>
+    </div>
+    </div>
+  </section>
+  <section class="group">
+    <h2 class="cap">Bold outline</h2>
+    <p class="blurb">A thick ink border and square corners, for a high-contrast, graphic look.</p>
+    <div class="f-grid" data-style="bold">
+    <div class="f">
+      <label class="f-label" for="bold-rest">Email address</label>
+      <div class="f-box"><input class="f-input" id="bold-rest" type="email" autocomplete="email" placeholder="name@example.com"></div>
+      <p class="f-tag">Rest</p>
+    </div>
+    <div class="f is-focus">
+      <label class="f-label" for="bold-focus">Email address</label>
+      <div class="f-box"><input class="f-input" id="bold-focus" type="email" autocomplete="email" placeholder="name@example.com" value="ada@example.com"></div>
+      <p class="f-tag">Focus</p>
+    </div>
+    <div class="f">
+      <label class="f-label" for="bold-error">Email address</label>
+      <div class="f-box"><input class="f-input" id="bold-error" type="email" autocomplete="email" placeholder="name@example.com" value="ada@" aria-invalid="true" aria-describedby="bold-error-msg"></div>
+      <p class="f-msg" id="bold-error-msg"><span class="f-sr">Error: </span>Enter an email address in the correct format</p>
+      <p class="f-tag">Error</p>
+    </div>
+    <div class="f">
+      <label class="f-label" for="bold-disabled">Email address</label>
+      <div class="f-box"><input class="f-input" id="bold-disabled" type="email" autocomplete="email" placeholder="name@example.com" value="ada@example.com" disabled></div>
+      <p class="f-tag">Disabled</p>
+    </div>
+    </div>
+  </section>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Shared: size */
+  --fs-h: 44px;                                             /* Input height, every style except Inset label: above WCAG’s 24px minimum target */
+  --fs-pad: 12px;                                           /* Input side padding */
+  --fs-label-gap: 6px;                                      /* Space between label and field */
+
+  /* @group Shared: color */
+  --fs-text: light-dark(#1c1d21, #ececef);                  /* Label and entered text */
+  --fs-muted: light-dark(#5d6169, #a0a4ae);                 /* Captions and the soft label */
+  --fs-placeholder: light-dark(#6b7280, #9aa0ab);           /* Placeholder: 4.8:1 on white, 6.1:1 on the dark fill */
+  --fs-line: light-dark(#8a8f99, #6b7280);                  /* Resting edge: 3.2:1 on white, 3.3:1 on the dark fill */
+  --fs-line-hover: light-dark(#4a4f5c, #a0a4ae);            /* Edge on hover */
+  --fs-field: light-dark(#ffffff, #1f2126);                 /* Fill of outlined, pill, inset, add-on and bold fields */
+  --fs-tint: light-dark(#eef0f4, #2a2d34);                  /* Fill of filled, soft and add-on segments */
+  --fs-tint-hover: light-dark(#e3e6ec, #32363e);            /* Tinted fill on hover */
+  --fs-accent: light-dark(#2b59e0, #8ea6ff);                /* Focus edge and ring */
+  --fs-danger: light-dark(#b42318, #ff8a80);                /* Error edge and message: 6.6:1 on white, 7.8:1 on the dark page */
+  --fs-dis-text: light-dark(rgb(28 29 33 / .4), rgb(236 236 239 / .4));   /* Disabled text and edge */
+  --fs-dis-fill: light-dark(#f3f4f7, #23252b);              /* Disabled fill */
+
+  /* @group Outlined and pill */
+  --fs-outlined-radius: 8px;                                /* Outlined corner */
+  --fs-pill-radius: 999px;                                  /* Pill corner: fully rounded */
+  --fs-pill-pad: 16px;                                      /* Pill side padding, larger so the text clears the curve */
+
+  /* @group Filled and underlined */
+  --fs-filled-radius: 8px 8px 0 0;                          /* Filled corner: round at the top, square where the indicator sits */
+  --fs-indicator: 1px;                                      /* Bottom indicator at rest */
+  --fs-indicator-focus: 2px;                                /* Bottom indicator on focus: thicker, so focus is not only a color change */
+
+  /* @group Soft */
+  --fs-soft-radius: 12px;                                   /* Soft corner */
+
+  /* @group Inset label */
+  --fs-inset-h: 56px;                                       /* Inset field height: room for a label above the value */
+  --fs-inset-radius: 10px;                                  /* Inset corner */
+  --fs-inset-label: 12px;                                   /* Label size inside the box */
+
+  /* @group Add-ons */
+  --fs-addon-pad: 12px;                                     /* Add-on side padding */
+
+  /* @group Bold */
+  --fs-bold-edge: 2px;                                      /* Bold border width */
+  --fs-bold-ink: light-dark(#1c1d21, #ececef);              /* Bold border: 17:1 on white */
+
+  /* @group Motion */
+  --fs-dur: .15s;                                           /* Edge and fill change */
+}
+
+/* ---- Component ---- */
+.f { position: relative; display: grid; align-content: start; min-inline-size: 0; }
+.f-label { margin-block-end: var(--fs-label-gap); font: 600 14px/20px var(--fs-font); color: var(--fs-text); }
+.f-box { position: relative; display: flex; align-items: stretch; min-inline-size: 0; }
+.f-input {
+  --edge: var(--fs-line);
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: var(--fs-h);
+  padding: 0 var(--fs-pad);
+  border: 0;
+  background: var(--fs-field);
+  color: var(--fs-text);
+  font: 400 16px/24px var(--fs-font);
+  transition: box-shadow var(--fs-dur), background-color var(--fs-dur);
+}
+.f-input::placeholder { color: var(--fs-placeholder); opacity: 1; }
+.f-input:focus { outline: none; }
+.f-input[aria-invalid="true"] { --edge: var(--fs-danger); }
+.f-msg { margin: 6px 0 0; font: 600 14px/20px var(--fs-font); color: var(--fs-danger); }
+.f-sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.f-tag { margin: 6px 0 0; font: 400 12px/16px var(--fs-font); color: var(--fs-muted); }
+.f-input:disabled { color: var(--fs-dis-text); background: var(--fs-dis-fill); cursor: not-allowed; }
+
+/* Edge styles: outlined, pill and inset draw their edge as an inset shadow, from --edge. */
+[data-style="outlined"] .f-input,
+[data-style="pill"] .f-input,
+[data-style="inset"] .f-input,
+[data-style="bold"] .f-input { box-shadow: inset 0 0 0 1px var(--edge); }
+[data-style="outlined"] .f-input:hover:not(:disabled):not([aria-invalid="true"]),
+[data-style="pill"] .f-input:hover:not(:disabled):not([aria-invalid="true"]),
+[data-style="inset"] .f-input:hover:not(:disabled):not([aria-invalid="true"]) { --edge: var(--fs-line-hover); }
+[data-style="outlined"] .f:is(.is-focus, :focus-within) .f-input:not(:disabled),
+[data-style="pill"] .f:is(.is-focus, :focus-within) .f-input:not(:disabled),
+[data-style="inset"] .f:is(.is-focus, :focus-within) .f-input:not(:disabled) { box-shadow: inset 0 0 0 2px var(--edge); }
+
+/* Focus recolors the edge to the accent, unless the field is in error: an error stays red while focused. */
+.f:is(.is-focus, :focus-within) .f-input:not(:disabled):not([aria-invalid="true"]) { --edge: var(--fs-accent); }
+
+/* Outlined */
+[data-style="outlined"] .f-input { border-radius: var(--fs-outlined-radius); }
+
+/* Filled: a tinted block, round on top, with an indicator along the bottom */
+[data-style="filled"] .f-input { background: var(--fs-tint); border-radius: var(--fs-filled-radius); box-shadow: inset 0 calc(-1 * var(--fs-indicator)) 0 var(--edge); }
+[data-style="filled"] .f-input:hover:not(:disabled):not([aria-invalid="true"]) { background: var(--fs-tint-hover); --edge: var(--fs-line-hover); }
+[data-style="filled"] .f:is(.is-focus, :focus-within) .f-input:not(:disabled) { box-shadow: inset 0 calc(-1 * var(--fs-indicator-focus)) 0 var(--edge); }
+
+/* Underlined: the same indicator on an unfilled field, with no side padding so the text aligns with the label */
+[data-style="underlined"] .f-input { background: transparent; border-radius: 0; padding-inline: 0; box-shadow: inset 0 calc(-1 * var(--fs-indicator)) 0 var(--edge); }
+[data-style="underlined"] .f-input:hover:not(:disabled):not([aria-invalid="true"]) { --edge: var(--fs-line-hover); }
+[data-style="underlined"] .f:is(.is-focus, :focus-within) .f-input:not(:disabled) { box-shadow: inset 0 calc(-1 * var(--fs-indicator-focus)) 0 var(--edge); }
+[data-style="underlined"] .f-input:disabled { background: transparent; }
+
+/* Soft: a tint and no edge. Focus adds a ring so the field is still findable by keyboard. */
+[data-style="soft"] .f-input { background: var(--fs-tint); border-radius: var(--fs-soft-radius); }
+[data-style="soft"] .f-input:hover:not(:disabled):not([aria-invalid="true"]) { background: var(--fs-tint-hover); }
+[data-style="soft"] .f:is(.is-focus, :focus-within) .f-input:not(:disabled),
+[data-style="soft"] .f-input[aria-invalid="true"] { box-shadow: 0 0 0 2px var(--edge); }
+
+/* Pill: fully rounded, with a leading icon */
+[data-style="pill"] .f-input { border-radius: var(--fs-pill-radius); padding-inline: calc(var(--fs-pill-pad) + 26px) var(--fs-pill-pad); }
+.f-icon { position: absolute; inset-block-start: 50%; inset-inline-start: var(--fs-pill-pad); translate: 0 -50%; inline-size: 18px; block-size: 18px; fill: none; stroke: var(--fs-muted); stroke-width: 2; pointer-events: none; z-index: 1; }
+
+/* Inset label: the label is still a real label, placed inside the box. The input is padded down to clear it. */
+[data-style="inset"] .f-label { position: absolute; inset-block-start: 8px; inset-inline-start: calc(var(--fs-pad) + 1px); z-index: 1; margin: 0; font: 500 var(--fs-inset-label)/16px var(--fs-font); color: var(--fs-muted); pointer-events: none; }
+[data-style="inset"] .f-input { block-size: var(--fs-inset-h); padding-block: 22px 6px; border-radius: var(--fs-inset-radius); }
+
+/* Add-ons: a prefix and a suffix share one outer border with the input. The border is on the box and the box clips its children, so
+   the tinted segments sit inside the edge instead of painting over it. */
+[data-style="addons"] .f-box { --edge: var(--fs-line); overflow: hidden; border: 1px solid var(--edge); border-radius: var(--fs-outlined-radius); background: var(--fs-field); }
+[data-style="addons"] .f-box:has(.f-input[aria-invalid="true"]) { --edge: var(--fs-danger); }
+[data-style="addons"] .f-box:hover:not(:has(.f-input:disabled)):not(:has(.f-input[aria-invalid="true"])) { --edge: var(--fs-line-hover); }
+[data-style="addons"] .f-box:focus-within:not(:has(.f-input:disabled)):not(:has(.f-input[aria-invalid="true"])), [data-style="addons"] .f.is-focus .f-box:not(:has(.f-input[aria-invalid="true"])) { --edge: var(--fs-accent); }
+[data-style="addons"] .f-box:focus-within, [data-style="addons"] .f.is-focus .f-box { box-shadow: 0 0 0 1px var(--edge); }
+[data-style="addons"] .f-input, [data-style="addons"] .f:is(.is-focus, :focus-within) .f-input { background: var(--fs-field); box-shadow: none; padding-inline: var(--fs-pad); }
+[data-style="addons"] .f-addon { display: grid; align-items: center; padding-inline: var(--fs-addon-pad); background: var(--fs-tint); color: var(--fs-muted); font: 400 15px/20px var(--fs-font); white-space: nowrap; }
+[data-style="addons"] .f-box:has(.f-input:disabled) .f-addon { color: var(--fs-dis-text); }
+
+/* Bold: a thick ink border and square corners */
+[data-style="bold"] .f-input { --edge: var(--fs-bold-ink); border-radius: 0; box-shadow: none; border: var(--fs-bold-edge) solid var(--edge); padding-inline: calc(var(--fs-pad) - 1px); }
+[data-style="bold"] .f-input[aria-invalid="true"] { --edge: var(--fs-danger); }
+[data-style="bold"] .f:is(.is-focus, :focus-within) .f-input:not(:disabled) { outline: 3px solid var(--edge); outline-offset: 2px; }
+[data-style="bold"] .f-input:disabled { border-color: var(--fs-dis-text); }
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .f-input { transition: none; }
+}
+
+/* Forced colors: shadows are removed, so every style gets a real border, and focus gets an outline */
+@media (forced-colors: active) {
+  .f-input { border: 1px solid ButtonText; box-shadow: none; }
+  .f:is(.is-focus, :focus-within) .f-input { outline: 2px solid Highlight; }
+  .f-input[aria-invalid="true"] { border-color: Mark; border-width: 2px; }
+  [data-style="addons"] .f-box { border: 1px solid ButtonText; box-shadow: none; }
+  [data-style="addons"] .f-input { border: 0; }
+}
+
+/* ---- Demo surface (not part of the component) ---- */
+:root { --fs-font: system-ui, sans-serif; }
+body {
+  margin: 0;
+  background: light-dark(#ffffff, #17181c);
+  color: var(--fs-text);
+  font: 400 15px/20px var(--fs-font);
+}
+.app { max-width: 640px; margin: 0 auto; padding: 20px 24px 32px; }
+.group { margin-top: 40px; }
+.group:first-child { margin-top: 0; }
+.cap { margin: 0 0 4px; font: 700 15px/22px var(--fs-font); color: var(--fs-text); }
+.blurb { margin: 0 0 16px; max-inline-size: 60ch; font: 400 14px/20px var(--fs-font); color: var(--fs-muted); text-wrap: pretty; }
+.f-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px 24px; }
+</style>
+
+<script type="text/plain" data-demo="pin">
+{
+  // The rest state is in the markup: every style shown in four states.
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="900" data-hint="Tab through the fields. Each style is shown at rest, focused, in error, and disabled."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Same markup</th><td>Every field is a <code>label</code>, a box and an <code>input</code>, with a message when invalid. Only <code>data-style</code> on the wrapper changes the look.</td></tr>
+        <tr><th>One edge variable</th><td>Each style draws its edge, whether a box, an underline or a ring, from <code>--edge</code>. Hover, focus and error set that one variable, so states work the same in every style.</td></tr>
+        <tr><th>Outlined</th><td>A full 1px box, 8px corners. Focus thickens it to 2px and recolors it.</td></tr>
+        <tr><th>Filled</th><td>A tinted block with square lower corners and a bottom indicator, 1px at rest and 2px focused.</td></tr>
+        <tr><th>Underlined</th><td>The indicator alone, with no side padding, so the text lines up with the label.</td></tr>
+        <tr><th>Soft</th><td>A tint with 12px corners and no edge. Focus adds a 2px accent ring.</td></tr>
+        <tr><th>Pill</th><td>Fully rounded, with a leading icon, 44px high.</td></tr>
+        <tr><th>Inset label</th><td>The label sits inside the box in 12px muted text, with the value below it, in a 56px field.</td></tr>
+        <tr><th>Add-ons</th><td>A tinted prefix and suffix fused to the input, inside one shared edge.</td></tr>
+        <tr><th>Bold outline</th><td>A 2px ink border, square corners and a 3px focus outline.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Our own values. The resting edge is 3.2:1 on white and 3.3:1 on the dark fill, and the placeholder 4.8:1 and 6.1:1. The soft style has no edge: its tint is about 1.1:1 against white, below the 3:1 WCAG asks of a component boundary. The bold ink is 17:1 on white.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Choosing</th><td>Start with outlined. Move to filled or underlined for a quieter page, soft only where the label and placeholder already make the field obvious, pill for search, inset label for compact cards, add-ons for a fixed prefix or suffix.</td></tr>
+        <tr><th>Boundary contrast</th><td>WCAG asks that the parts of a control needed to identify it reach 3:1. Outlined, filled (by its indicator), underlined, pill, inset, add-on and bold all do. Soft does not, which is why its focus ring is always on.</td></tr>
+        <tr><th>Focus is not only color</th><td>Outlined, pill, inset and add-on fields go from a 1px edge to 2px. Filled and underlined go from a 1px indicator to 2px. Bold gains a 3px outline. A change of weight survives where a change of color does not.</td></tr>
+        <tr><th>Error</th><td>The edge turns red and stays red on focus. The message, in text, sits under the field. The error is also in the markup as <code>aria-invalid</code>.</td></tr>
+        <tr><th>Disabled</th><td>Text and edge fall to 40 percent opacity, the fill flattens, and the cursor says not-allowed. A disabled field is skipped by Tab.</td></tr>
+        <tr><th>Add-ons</th><td>The prefix and suffix are not part of the input’s value. Say so in the label (“Site address”) and keep them short.</td></tr>
+        <tr><th>Reduced motion</th><td>The edge and fill change at once.</td></tr>
+        <tr><th>Forced colors</th><td>Every style gets a real border, because shadows are removed. Focus uses a Highlight outline.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves from field to field in reading order. Disabled fields are skipped.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>Every field has a visible <code>label</code> tied to its input, including the inset style, where the label is placed inside the box but is still a label.</li>
+          <li>The error message has a hidden “Error:” first and is linked with <code>aria-describedby</code>.</li>
+          <li>Focus is visible on every style: a thicker edge, indicator or outline, never only a color change.</li>
+          <li>The soft style is the one to treat with care: if you use it, keep the focus ring and do not rely on the tint alone to say “type here”.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Symbol Knob Toggle</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/toggles/symbol-knob-toggle">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<!-- A large, dark, tactile toggle. The knob carries one symbol: a dash when off, a ring when on. The label is
+     under the toggle, and the whole label is the control. -->
+<div class="app">
+
+  <section class="group">
+    <h2 class="cap">Off and on</h2>
+    <div class="pair">
+      <label class="sk">
+        <input type="checkbox" role="switch" aria-labelledby="sk-a">
+        <span class="sk-track"><span class="sk-knob"><svg class="icon i-off" aria-hidden="true"><use href="#i-minus"/></svg><svg class="icon i-on" aria-hidden="true"><use href="#i-circle"/></svg></span></span>
+        <span class="sk-text" id="sk-a">Sync on Wi-Fi</span>
+      </label>
+      <label class="sk">
+        <input type="checkbox" role="switch" aria-labelledby="sk-b" checked>
+        <span class="sk-track"><span class="sk-knob"><svg class="icon i-off" aria-hidden="true"><use href="#i-minus"/></svg><svg class="icon i-on" aria-hidden="true"><use href="#i-circle"/></svg></span></span>
+        <span class="sk-text" id="sk-b">Sync on cellular</span>
+      </label>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2 class="cap">States, off and on, forced so they read side by side</h2>
+    <div class="states">
+      <span></span><span class="cap">Off</span><span class="cap">On</span>
+      <span class="state-name">Rest</span>
+      <label class="sk"><input type="checkbox" role="switch" aria-label="Rest, off"><span class="sk-track"><span class="sk-knob"><svg class="icon i-off" aria-hidden="true"><use href="#i-minus"/></svg><svg class="icon i-on" aria-hidden="true"><use href="#i-circle"/></svg></span></span></label>
+      <label class="sk"><input type="checkbox" role="switch" checked aria-label="Rest, on"><span class="sk-track"><span class="sk-knob"><svg class="icon i-off" aria-hidden="true"><use href="#i-minus"/></svg><svg class="icon i-on" aria-hidden="true"><use href="#i-circle"/></svg></span></span></label>
+      <span class="state-name">Pressed</span>
+      <label class="sk is-pressed"><input type="checkbox" role="switch" aria-label="Pressed, off"><span class="sk-track"><span class="sk-knob"><svg class="icon i-off" aria-hidden="true"><use href="#i-minus"/></svg><svg class="icon i-on" aria-hidden="true"><use href="#i-circle"/></svg></span></span></label>
+      <label class="sk is-pressed"><input type="checkbox" role="switch" checked aria-label="Pressed, on"><span class="sk-track"><span class="sk-knob"><svg class="icon i-off" aria-hidden="true"><use href="#i-minus"/></svg><svg class="icon i-on" aria-hidden="true"><use href="#i-circle"/></svg></span></span></label>
+      <span class="state-name">Focus</span>
+      <label class="sk is-focus"><input type="checkbox" role="switch" aria-label="Focus, off"><span class="sk-track"><span class="sk-knob"><svg class="icon i-off" aria-hidden="true"><use href="#i-minus"/></svg><svg class="icon i-on" aria-hidden="true"><use href="#i-circle"/></svg></span></span></label>
+      <label class="sk is-focus"><input type="checkbox" role="switch" checked aria-label="Focus, on"><span class="sk-track"><span class="sk-knob"><svg class="icon i-off" aria-hidden="true"><use href="#i-minus"/></svg><svg class="icon i-on" aria-hidden="true"><use href="#i-circle"/></svg></span></span></label>
+    </div>
+  </section>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Size */
+  --sk-w: 120px;                                            /* Track width */
+  --sk-h: 60px;                                             /* Track height */
+  --sk-knob: 48px;                                          /* Knob diameter */
+  --sk-inset: 6px;                                          /* Knob inset from the track edge */
+  --sk-symbol: 22px;                                        /* Symbol in the knob */
+
+  /* @group Color: body, fixed in both themes so the object reads as one dark piece */
+  --sk-track: light-dark(#26292e, #26292e);                 /* Track fill */
+  --sk-well: light-dark(#17191c, #17191c);                  /* Track inner shadow, the well the knob sits in */
+  --sk-knob-fill: light-dark(#3d424b, #3d424b);             /* Knob fill */
+  --sk-symbol-ink: light-dark(#d3d8e0, #d3d8e0);            /* Symbol in the knob: 6.7:1 on the knob */
+
+  /* @group Color: page */
+  --sk-text: light-dark(#1c1d21, #ececef);                  /* Label */
+  --sk-muted: light-dark(#5d6169, #a0a4ae);                 /* Captions */
+  --sk-focus: light-dark(#2b59e0, #8ea6ff);                 /* Focus ring */
+
+  /* @group Motion */
+  --sk-dur: .25s;                                           /* Knob slide */
+  --sk-ease: cubic-bezier(.3, 0, 0, 1);                     /* A slightly springy ease-out */
+}
+
+/* ---- Component ---- */
+.sk {
+  position: relative;
+  display: inline-grid;
+  justify-items: center;
+  gap: 12px;
+  cursor: pointer;
+  color: var(--sk-text);
+  font: 400 14px/20px var(--sk-font);
+}
+.sk input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.sk-track {
+  position: relative;
+  display: block;
+  inline-size: var(--sk-w);
+  block-size: var(--sk-h);
+  border-radius: 999px;
+  background: var(--sk-track);
+  box-shadow: inset 0 3px 8px rgb(0 0 0 / .55), 0 1px 0 rgb(255 255 255 / .06);
+}
+.sk-knob {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  inset-inline-start: var(--sk-inset);
+  display: grid;
+  place-items: center;
+  inline-size: var(--sk-knob);
+  block-size: var(--sk-knob);
+  border-radius: 50%;
+  background: var(--sk-knob-fill);
+  color: var(--sk-symbol-ink);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / .14),
+    0 6px 12px rgb(0 0 0 / .45),
+    0 1px 2px rgb(0 0 0 / .4);
+  transition: inset-inline-start var(--sk-dur) var(--sk-ease), inline-size var(--sk-dur) var(--sk-ease);
+}
+.sk-knob svg {
+  inline-size: var(--sk-symbol);
+  block-size: var(--sk-symbol);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.sk .i-on { display: none; }
+
+/* Off: the knob sits at the start and shows a dash. On: the knob moves to the end and shows a ring. */
+.sk input:checked ~ .sk-track .sk-knob {
+  inset-inline-start: calc(var(--sk-w) - var(--sk-knob) - var(--sk-inset));
+}
+.sk input:checked ~ .sk-track .i-off { display: none; }
+.sk input:checked ~ .sk-track .i-on { display: block; }
+
+/* Press: the knob widens while held, as if pushed */
+.sk:active .sk-knob,
+.sk.is-pressed .sk-knob { inline-size: calc(var(--sk-knob) + 8px); }
+.sk:active input:checked ~ .sk-track .sk-knob,
+.sk.is-pressed input:checked ~ .sk-track .sk-knob {
+  inset-inline-start: calc(var(--sk-w) - var(--sk-knob) - 8px - var(--sk-inset));
+}
+
+/* Focus: a ring around the whole track */
+.sk input:focus-visible ~ .sk-track,
+.sk.is-focus .sk-track {
+  outline: 2px solid var(--sk-focus);
+  outline-offset: 4px;
+}
+
+/* ---- Demo surface (not part of the component) ---- */
+:root { --sk-font: system-ui, sans-serif; }
+body {
+  margin: 0;
+  background: light-dark(#e9ebf0, #101114);
+  color: var(--sk-text);
+  font: 400 14px/20px var(--sk-font);
+}
+.app { max-width: 640px; margin: 0 auto; padding: 20px 24px 32px; }
+.group { margin-top: 24px; }
+.group:first-child { margin-top: 0; }
+.cap {
+  margin: 0 0 12px;
+  font: 600 12px/16px var(--sk-font);
+  color: var(--sk-muted);
+}
+.pair { display: flex; flex-wrap: wrap; gap: 40px; }
+.states {
+  display: grid;
+  grid-template-columns: 96px repeat(2, max-content);
+  column-gap: 40px;
+  row-gap: 12px;
+  align-items: center;
+  justify-items: center;
+  justify-content: start;
+}
+.states .cap { margin: 0; }
+.states .state-name { justify-self: start; color: var(--sk-text); }
+
+/* Reduced motion: the knob jumps */
+@media (prefers-reduced-motion: reduce) {
+  .sk-knob { transition: none; }
+}
+
+/* Forced colors: the track and knob take system colors */
+@media (forced-colors: active) {
+  .sk-track { background: Canvas; outline: 2px solid CanvasText; outline-offset: -2px; box-shadow: none; }
+  .sk-knob { background: CanvasText; color: Canvas; box-shadow: none; }
+  .sk input:checked ~ .sk-track { outline-color: Highlight; }
+}
+</style>
+
+<script type="text/plain" data-demo="pin">
+{
+  // The rest state is in the markup: Wi-Fi sync off, cellular sync on.
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="440" data-hint="Tab to a toggle and press Space. Hold the pointer down to see the knob press."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Track</th><td>A 120 × 60 dark pill with an inner shadow, so it reads as a well the knob sits in.</td></tr>
+        <tr><th>Knob</th><td>A 48px dark disc with a light top edge and a deep shadow. It holds one symbol.</td></tr>
+        <tr><th>Symbol</th><td>A dash when off and a ring when on, drawn as 3px strokes at 22px. The symbol is the state.</td></tr>
+        <tr><th>Label</th><td>Under the toggle. The whole label is the control.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Recreated from the idea in Evan Place’s toggle, which pairs big dark knobs with a dash and a ring. Our own colors, fixed in both themes so the object stays dark. The symbol contrast is 6.7:1 on the knob. Icons are Tabler’s minus and circle.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Changes at once</th><td>The setting applies when flipped. The symbol changes with it.</td></tr>
+        <tr><th>Symbol and position</th><td>Two cues: the knob’s place and the symbol inside it. Neither needs color.</td></tr>
+        <tr><th>Press</th><td>The knob widens by 8px while held, so the press reads as a physical push.</td></tr>
+        <tr><th>Size</th><td>A large target, well above the 44px minimum in Apple’s guidance. Use this size where the toggle is the main control on a screen.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves to the next toggle.</td></tr>
+          <tr><th><kbd>Space</kbd></th><td>Flips the toggle.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>A native checkbox with <code>role="switch"</code>, named by its label through <code>aria-labelledby</code>.</li>
+          <li>The symbols are <code>aria-hidden</code>; the label names the setting and the switch carries the state.</li>
+          <li>Focus is a 2px ring 4px outside the track, so it clears the dark object.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tree Navigation</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/navigation/tree-nav">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<div class="app">
+  <nav class="side" aria-labelledby="tree-label">
+    <h2 class="tree-label" id="tree-label">Docs</h2>
+    <!-- The APG tree: role tree, treeitems, and a group inside each parent. Groups start hidden when closed. -->
+    <ul class="tree" role="tree" aria-labelledby="tree-label">
+      <li role="none">
+        <div class="node" role="treeitem" aria-expanded="true" tabindex="0"><span class="twist" aria-hidden="true"></span>Getting started</div>
+        <ul role="group">
+          <li role="none"><div class="node leaf" role="treeitem" aria-selected="true" tabindex="-1">Install</div></li>
+          <li role="none"><div class="node leaf" role="treeitem" tabindex="-1">First page</div></li>
+        </ul>
+      </li>
+      <li role="none">
+        <div class="node" role="treeitem" aria-expanded="false" tabindex="-1"><span class="twist" aria-hidden="true"></span>Components</div>
+        <ul role="group" hidden>
+          <li role="none">
+            <div class="node" role="treeitem" aria-expanded="false" tabindex="-1"><span class="twist" aria-hidden="true"></span>Buttons</div>
+            <ul role="group" hidden>
+              <li role="none"><div class="node leaf" role="treeitem" tabindex="-1">Button styles</div></li>
+              <li role="none"><div class="node leaf" role="treeitem" tabindex="-1">Split button</div></li>
+            </ul>
+          </li>
+          <li role="none">
+            <div class="node" role="treeitem" aria-expanded="false" tabindex="-1"><span class="twist" aria-hidden="true"></span>Dialogs</div>
+            <ul role="group" hidden>
+              <li role="none"><div class="node leaf" role="treeitem" tabindex="-1">Native dialog</div></li>
+              <li role="none"><div class="node leaf" role="treeitem" tabindex="-1">Modal wizard</div></li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+      <li role="none"><div class="node leaf" role="treeitem" tabindex="-1">Changelog</div></li>
+    </ul>
+  </nav>
+  <main class="content">
+    <p class="note">Arrow keys move and open. Type a letter to jump to an item that starts with it.</p>
+    <p class="status" role="status" aria-live="polite">Nothing run yet.</p>
+  </main>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Size */
+  --tn-width: 260px;                                          /* Panel width */
+  --tn-item-h: 36px;                                          /* Row height */
+  --tn-indent: 18px;                                          /* Indent per level */
+  --tn-radius: 6px;                                           /* Row corner */
+
+  /* @group Color */
+  --tn-bg: light-dark(#f7f8fa, #1b1c20);                      /* Panel surface */
+  --tn-fg: light-dark(#1c1d21, #ececef);                      /* Row text */
+  --tn-muted: light-dark(#5d6169, #a0a4ae);                   /* Heading and twisty */
+  --tn-hover: light-dark(#e9ebf0, #2a2c33);                   /* Hover fill */
+  --tn-selected-bg: light-dark(#dfe5fb, #2e3560);             /* Selected row fill */
+  --tn-selected-fg: light-dark(#1b2a63, #dfe5ff);             /* Selected row text */
+  --tn-focus: light-dark(#2b59e0, #8ea6ff);                   /* Focus ring */
+
+  /* @group Motion (ours) */
+  --tn-dur: 150ms;                                            /* Twisty turn */
+}
+
+/* ---- Component ---- */
+.side { width: var(--tn-width); box-sizing: border-box; padding: 12px 10px; background: var(--tn-bg); color: var(--tn-fg); border-right: 1px solid light-dark(#e1e4ea, #2f3138); }
+.tree-label { margin: 4px 8px 10px; font: 600 12px/16px system-ui, sans-serif; color: var(--tn-muted); }
+.tree, .tree [role="group"] { margin: 0; padding: 0; list-style: none; }
+.tree [role="group"] { padding-left: var(--tn-indent); }
+
+.node {
+  position: relative;                                         /* the chevron is positioned against the row */
+  display: flex; align-items: center; gap: 6px; min-height: var(--tn-item-h); padding: 0 8px;
+  border-radius: var(--tn-radius); font: 500 14px/20px system-ui, sans-serif; cursor: pointer; user-select: none;
+}
+.node:hover { background: var(--tn-hover); }
+.node[aria-selected="true"] { background: var(--tn-selected-bg); color: var(--tn-selected-fg); }
+.node:focus-visible { outline: 2px solid var(--tn-focus); outline-offset: -2px; }
+
+/* The twisty is a chevron that turns when the node is open. Leaves have none. */
+.twist { width: 16px; height: 16px; flex: none; position: relative; }
+.node[aria-expanded]::before {
+  content: ""; position: absolute; left: 13px; top: calc(50% - 5px); width: 6px; height: 6px;   /* centered in the 16px twisty column */
+  border-right: 2px solid var(--tn-muted); border-bottom: 2px solid var(--tn-muted);
+  transform: rotate(-45deg); transition: transform var(--tn-dur);
+}
+.node[aria-expanded="true"]::before { transform: rotate(45deg); }
+.node.leaf .twist, .node:not([aria-expanded]) .twist { display: none; }
+
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; background: light-dark(#ffffff, #101114); color: light-dark(#1c1d21, #ececef); font: 14px/20px system-ui, sans-serif; }
+.app { display: flex; min-height: 420px; }
+.content { flex: 1; padding: 16px; display: grid; gap: 12px; align-content: start; }
+.note, .status { margin: 0; font-size: 13px; color: light-dark(#5d6169, #a0a4ae); }
+@media (prefers-reduced-motion: reduce) { .node[aria-expanded]::before { transition: none; } }
+@media (forced-colors: active) { .node[aria-selected="true"] { outline: 2px solid Highlight; } }
+</style>
+
+<script type="text/plain" data-demo="js">
+// Keyboard model from the APG tree view: one tab stop (roving tabindex), arrows move and open,
+// Home and End jump, Enter activates, and a letter jumps to the next visible item that starts with it.
+// Only visible items take part: a collapsed group is hidden, so its items are skipped.
+const tree = document.querySelector('[role="tree"]');
+const status = document.querySelector('.status');
+const items = () => [...tree.querySelectorAll('[role="treeitem"]')].filter(i => !i.closest('[role="group"][hidden]'));
+const parentItem = item => item.closest('[role="group"]')?.parentElement.querySelector(':scope > [role="treeitem"]');
+const childGroup = item => item.parentElement.querySelector(':scope > [role="group"]');
+
+function focusItem(item) {
+  items().forEach(i => i.tabIndex = -1);   // roving tabindex: only one item is in the tab order
+  item.tabIndex = 0;
+  item.focus({ preventScroll: true });
+}
+// Open or close a parent. Leaves do nothing; the group's hidden attribute does the hiding.
+function setOpen(item, open) {
+  const g = childGroup(item);
+  if (!g) return;
+  item.setAttribute('aria-expanded', String(open));
+  g.hidden = !open;
+}
+
+tree.addEventListener('keydown', e => {
+  const cur = e.target.closest('[role="treeitem"]');
+  if (!cur) return;
+  const list = items();
+  const i = list.indexOf(cur);
+  let handled = true;
+  switch (e.key) {
+    case 'ArrowDown': focusItem(list[Math.min(i + 1, list.length - 1)]); break;
+    case 'ArrowUp': focusItem(list[Math.max(i - 1, 0)]); break;
+    case 'Home': focusItem(list[0]); break;
+    case 'End': focusItem(list[list.length - 1]); break;
+    case 'ArrowRight':
+      if (cur.getAttribute('aria-expanded') === 'false') setOpen(cur, true);     // closed parent: open it, focus stays
+      else if (cur.getAttribute('aria-expanded') === 'true') focusItem(childGroup(cur).querySelector('[role="treeitem"]'));
+      break;
+    case 'ArrowLeft':
+      if (cur.getAttribute('aria-expanded') === 'true') setOpen(cur, false);     // open parent: close it
+      else if (parentItem(cur)) focusItem(parentItem(cur));                      // child or leaf: go to its parent
+      break;
+    case 'Enter':
+      // Activation marks the page as current. The tree's real page links would go here.
+      items().forEach(x => x.removeAttribute('aria-selected'));
+      cur.setAttribute('aria-selected', 'true');
+      status.textContent = `Opened ${cur.textContent.trim()}.`;
+      break;
+    default:
+      // A single printable character: move to the next visible item that starts with it, wrapping.
+      if (e.key.length === 1 && /\S/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const ch = e.key.toLowerCase();
+        const after = list.slice(i + 1).concat(list.slice(0, i + 1));
+        const hit = after.find(x => x.textContent.trim().toLowerCase().startsWith(ch));
+        if (hit) focusItem(hit);
+      } else handled = false;
+  }
+  if (handled) e.preventDefault();
+});
+
+tree.addEventListener('click', e => {
+  const item = e.target.closest('[role="treeitem"]');
+  if (!item) return;
+  focusItem(item);
+  if (childGroup(item)) setOpen(item, item.getAttribute('aria-expanded') !== 'true');
+  else { items().forEach(x => x.removeAttribute('aria-selected')); item.setAttribute('aria-selected', 'true'); status.textContent = `Opened ${item.textContent.trim()}.`; }
+});
+</script>
+
+<script type="text/plain" data-demo="pin">
+// Rest state: the first section open, with focus on its first item.
+{
+  document.querySelector('[role="treeitem"]').focus({ preventScroll: true });
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="440" data-hint="Click or Enter opens a section. Arrow keys move; Left closes or goes to the parent; type a letter to jump."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Tree</th><td>A <code>ul</code> with <code>role="tree"</code>, named by a visible heading.</td></tr>
+        <tr><th>Node</th><td>A treeitem. A parent has <code>aria-expanded</code>; a leaf has none.</td></tr>
+        <tr><th>Group</th><td>The children of a parent, in a <code>role="group"</code> that is hidden while the parent is closed.</td></tr>
+        <tr><th>Twisty</th><td>A chevron that turns when open. It is decorative: the open state is the <code>aria-expanded</code> attribute.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">The 260px panel, 36px rows and 18px indent are our defaults. The keys and roles follow the APG tree view.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>When to use</th><td>Nested sections with many pages, such as docs or a file tree, where a user needs to see the path to where they are.</td></tr>
+        <tr><th>Open and close</th><td>A click or Right opens a closed parent; Left closes an open one.</td></tr>
+        <tr><th>Selection</th><td>Enter or a click marks one item <code>aria-selected="true"</code>. A real app would also navigate.</td></tr>
+        <tr><th>Focus</th><td>One item is in the tab order at a time (roving tabindex). Tab leaves the tree in a single step.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>↑</kbd> <kbd>↓</kbd></th><td>Move to the previous or next visible item.</td></tr>
+          <tr><th><kbd>→</kbd></th><td>Open a closed parent, or move into an open parent’s first child.</td></tr>
+          <tr><th><kbd>←</kbd></th><td>Close an open parent, or move to a child’s parent.</td></tr>
+          <tr><th><kbd>Home</kbd> <kbd>End</kbd></th><td>Move to the first or last visible item.</td></tr>
+          <tr><th><kbd>Enter</kbd></th><td>Activate the item.</td></tr>
+          <tr><th>Letter</th><td>Move to the next visible item that starts with that letter.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>The tree’s name comes from a visible heading, referenced by <code>aria-labelledby</code>.</li>
+          <li>Hidden groups keep their children out of the accessibility tree, so screen readers hear only what is open.</li>
+          <li>This demo handles the single-select keys. The APG’s multi-select keys are not included.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

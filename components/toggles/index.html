@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Toggles</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+
+</head>
+<!-- Category page. Title, summary and the concept list come from assets/catalog.js. -->
+<body data-page="components/toggles">
+  <main>
+    <div class="page">
+      <header class="page-header" data-auto></header>
+
+      <section data-concepts></section>
+
+      <section class="ruled">
+        <h2>Choosing one</h2>
+        <table class="kv long-keys">
+          <thead><tr><th>When the user is…</th><th>Reach for</th></tr></thead>
+          <tbody>
+            <tr><th>Turning a setting on or off, applied at once</th><td><a href="material-3-switch.html">Material 3 Switch</a>, <a href="fluent-2-switch.html">Fluent 2 Switch</a> or <a href="carbon-toggle.html">Carbon Toggle</a>, by the product’s system</td></tr>
+            <tr><th>Answering yes or no in a form that is submitted</th><td><a href="checkbox.html">Checkbox</a></td></tr>
+            <tr><th>Choosing several items from a group, some of them</th><td><a href="checkbox.html">Checkbox</a> with a mixed parent</td></tr>
+            <tr><th>Choosing one of three or more options</th><td>Not a toggle: <a href="../buttons/segmented-toggle.html">a segmented control</a> or a radio group</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="ruled" data-core>
+        <h2>Core libraries</h2>
+      </section>
+
+      <section class="ruled">
+        <h2>UI toolkits to reference</h2>
+        <p>The toolkits below are the ones the Justinmind article ships UI kits for. Each row is the component that holds a switch, and how that toolkit labels it. Their sources are on <a href="../../sources.html">sources.html</a>.</p>
+        <table class="kv long-keys wrap-cells">
+          <thead><tr><th>Toolkit</th><th>Built for, and the switch component</th></tr></thead>
+          <tbody>
+            <tr><th><a href="https://github.com/mui/material-ui">MUI</a></th><td>React, MIT. A <a href="https://mui.com/material-ui/react-switch/">Switch</a> inside a <code>FormControlLabel</code>; the label carries the option and its state.</td></tr>
+            <tr><th><a href="https://github.com/vuetifyjs/vuetify">Vuetify</a></th><td>Vue, TypeScript, MIT. <code>VSwitch</code> renders a checkbox input, and its <code>loading</code> prop changes the thumb while work is pending.</td></tr>
+            <tr><th><a href="https://github.com/angular/components">Angular Material</a></th><td>Angular, TypeScript, MIT. <code>mat-slide-toggle</code> sets <code>aria-label</code> or <code>aria-labelledby</code> on its input.</td></tr>
+            <tr><th><a href="https://github.com/primefaces/primefaces">PrimeFaces</a></th><td>Jakarta Faces, Java, MIT. <code>ToggleSwitch</code> renders a checkbox input with an <code>aria-label</code> taken from its label.</td></tr>
+            <tr><th><a href="https://github.com/twbs/bootstrap">Bootstrap</a></th><td>HTML, CSS and JavaScript, MIT. Switches are checkboxes with the <code>form-switch</code> class; the docs suggest <code>role="switch"</code> for assistive technology.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="ruled prose">
+        <h2>Designing a toggle</h2>
+        <p>A toggle is a yes or no, on or off choice. Most of the design work is deciding what happens when it changes, and making the state readable without relying on color.</p>
+
+        <h3>Make the change immediate, or choose another control</h3>
+        <p>A switch takes effect as soon as it is flipped, with no save button. Carbon’s guidance is the same: toggles are for binary actions that apply at once. When the change has to wait for a submit, a checkbox in the form is the right control.</p>
+
+        <h3>Label the setting, not the state</h3>
+        <p>“Notifications” is a label; “On” is not. A toggle keeps its name while its state changes, and the state is announced with it. A button that changes from “Save” to “Saved” makes a screen reader announce two things, so keep “Save” and let <code>aria-pressed</code> carry the state.</p>
+
+        <h3>Carry the state beyond color</h3>
+        <p>The Justinmind article suggests a green active state and a red inactive one, like a traffic light. Color helps, but a state shown by color alone fails WCAG’s use-of-color rule. Add a change of position, an icon, a fill or a word, as the patterns on this page do.</p>
+
+        <h3>Size the target</h3>
+        <p>WCAG asks for at least 24 by 24 CSS pixels. Apple’s guidance gives buttons a 44 point hit region, and Material 3 asks for 48 by 48 dp. The article’s 44 pixel figure is the Apple number without its source. A visible track can be smaller than the target when the whole row is the control, as the pages on this site are built.</p>
+
+        <h3>Make it work from the keyboard</h3>
+        <p>In the APG switch pattern, Space changes the state, and Enter is optional. A native checkbox with <code>role="switch"</code> gives Space with no script. A swipe gesture is a useful addition on touch, but on its own it leaves out people who cannot swipe, so every gesture also needs a tap and a key.</p>
+
+        <h3>Group related toggles, in the order people use them</h3>
+        <p>Put toggles for one topic under one heading, and place them in the order a person usually changes them. Notifications before display settings, for example. A group with no heading makes each label work harder.</p>
+
+        <h3>Test the labels first</h3>
+        <p>People read a toggle’s label before they look at its state. Show a few people the label alone and ask what it does. If they cannot say, the label needs to change before the control does.</p>
+      </section>
+
+      <section class="ruled prose">
+        <h2>Examples to study</h2>
+        <p>These are the examples the Justinmind article links. Each is a designer’s work on Dribbble, so take the idea, not the artwork, and check the shot’s terms before you use any asset. We have not opened the shots themselves; the ideas listed are as the article describes them.</p>
+        <table class="kv long-keys wrap-cells">
+          <thead><tr><th>Example</th><th>Idea worth copying</th></tr></thead>
+          <tbody>
+            <tr><th><a href="https://dribbble.com/shots/23784031-Settings-Toggle-Neue">Settings toggle neue</a> · Max Rudberg</th><td>A tactile knob, like a kitchen appliance, for choosing units.</td></tr>
+            <tr><th><a href="https://dribbble.com/shots/10070945-Toggles">Toggles</a> · Alex Muench</th><td>Icons that say each state, not only an on or off position.</td></tr>
+            <tr><th><a href="https://dribbble.com/shots/15124959-Light-UI-Elements">Light UI elements</a> · Jan Hoffman</th><td>A sun and a moon for light and dark mode, with the blue fill marking on.</td></tr>
+            <tr><th><a href="https://dribbble.com/shots/14199649-Dark-Light-Mode-Toggle-Switch-Pattern-A11y">Dark/light mode toggle</a> · Tim Silva</th><td>A white slider on dark, with high contrast between the two options.</td></tr>
+            <tr><th><a href="https://dribbble.com/shots/15999838-Toggle-switch-interaction">Toggle button interaction</a> · Narendra Prasath</th><td>Two roles set side by side, with a code symbol on one to hint at the choice.</td></tr>
+            <tr><th><a href="https://dribbble.com/shots/5768020-Red-pill-or-Blue-pill-toggle-switch">Red pill or blue pill</a> · Itti Joseph</th><td>A capsule with two options, for a decision that changes the whole experience.</td></tr>
+            <tr><th><a href="https://dribbble.com/shots/9402146-Plane-Switch">Plane button</a></th><td>Air and ground travel as two states, each with its own icon and color.</td></tr>
+            <tr><th><a href="https://dribbble.com/shots/14018899-Favorite-Button">Favorite button</a> · Aaron Iker</th><td>A star that changes on press, with a short animation.</td></tr>
+            <tr><th><a href="https://dribbble.com/shots/13890969-Bookmark-Button">Bookmark button</a> · Aaron Iker</th><td>An empty bookmark that fills on press. The saved pattern on this site is built from the same idea.</td></tr>
+            <tr><th><a href="https://dribbble.com/shots/14181831-On-Off-Switch">On/off button</a> · Alisa Maiboroda</th><td>Green and gray for on and off, with a rounded shape and a smooth change.</td></tr>
+            <tr><th><a href="https://dribbble.com/shots/24019747-Toggle">Toggle</a> · Evan Place</th><td>A label inside the button, so there is no question which setting it is.</td></tr>
+            <tr><th><a href="https://dribbble.com/shots/9705638-Toggle-Switch">Toggle switch</a> · Mohsen</th><td>A label inside the button, with a quick transition between states.</td></tr>
+            <tr><th><a href="https://mui.com/material-ui/react-toggle-button/">MUI ToggleButton</a></th><td>Exclusive and multiple selection, as code: a group of options, one or several on.</td></tr>
+          </tbody>
+        </table>
+        <p>The article also describes examples with no link to the design: Booking’s list and grid labels, Airbnb’s notification and search modes, Netflix’s watchlist, Chrome’s light and dark setting, and SHEIN’s cart and favorites. The Booking labels are the clearest of these: “List” and “Grid” say what each option does.</p>
+      </section>
+
+      <section class="ruled prose">
+        <h2>The modern stack</h2>
+        <p>A switch or checkbox is a native input, so the browser already holds its state and handles Space. Most of what is left is styling and the mixed state.</p>
+        <ul>
+          <li><strong><code>role="switch"</code> on a checkbox</strong> gives the switch semantics with the input the browser already has. The state comes from <code>:checked</code>, so the track and knob need no script.</li>
+          <li><strong><code>:checked</code> and <code>:indeterminate</code></strong> style every state in CSS, including the mixed box.</li>
+          <li><strong>Generated text from <code>:checked</code></strong> writes the On or Off beside a switch with no script and no duplicate state in the markup.</li>
+          <li><strong><code>light-dark()</code></strong> keeps both themes in one set of tokens.</li>
+        </ul>
+        <p>What still needs script: the mixed parent. <code>indeterminate</code> is a property, not an attribute, so a parent’s mixed state is set from its children on every change.</p>
+        <p>If the control only navigates, it is a link, not a switch. If it changes data that must be submitted, a checkbox is right; if it changes the page at once, a switch.</p>
+      </section>
+
+      <section class="ruled prose" data-sources>
+        <h2>Sources</h2>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

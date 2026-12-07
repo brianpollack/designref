@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign-In Layouts</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/forms/sign-in-layouts">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<!-- Three sign-in layouts around the same fields. The card keeps the form on a quiet surface; the split screen gives a
+     brand panel half the width and stacks it above the form when its container is narrow; the email-first layout asks one
+     thing and moves the rest to the next screen. The container, not the screen, decides when the split screen stacks. -->
+<div class="app">
+
+  <section class="group">
+    <h2 class="cap">Centered card</h2>
+    <div class="sl-stage">
+      <form class="sl-card" action="#" onsubmit="return false">
+        <h3 class="sl-title">Sign in</h3>
+        <div class="sl-field"><label class="sl-label" for="c-em">Email address</label><input id="c-em" class="sl-input" type="email" name="email" autocomplete="username" inputmode="email" spellcheck="false" required></div>
+        <div class="sl-field"><label class="sl-label" for="c-pw">Password</label><input id="c-pw" class="sl-input" type="password" name="password" autocomplete="current-password" required></div>
+        <button class="sl-button" type="submit">Sign in</button>
+        <p class="sl-or"><span>or</span></p>
+        <button class="sl-button sl-button--quiet" type="button">Continue with a passkey</button>
+        <p class="sl-foot">New to Fieldnotes? <a href="#">Create an account</a></p>
+      </form>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2 class="cap">Split screen</h2>
+    <div class="sl-split-wrap">
+      <div class="sl-split">
+        <aside class="sl-brand">
+          <p class="sl-mark">Fieldnotes</p>
+          <p class="sl-pitch">Pick up where you left off.</p>
+          <p class="sl-sub">Your notes, synced across every device.</p>
+        </aside>
+        <form class="sl-pane" action="#" onsubmit="return false">
+          <h3 class="sl-title">Welcome back</h3>
+          <div class="sl-field"><label class="sl-label" for="s-em">Email address</label><input id="s-em" class="sl-input" type="email" name="email" autocomplete="username" inputmode="email" spellcheck="false" required></div>
+        <div class="sl-field"><label class="sl-label" for="s-pw">Password</label><input id="s-pw" class="sl-input" type="password" name="password" autocomplete="current-password" required></div>
+          <button class="sl-button" type="submit">Sign in</button>
+          <a class="sl-link" href="#">Forgot your password?</a>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2 class="cap">Email first</h2>
+    <div class="sl-stage sl-stage--plain">
+      <form class="sl-plain" action="#" onsubmit="return false">
+        <h3 class="sl-title">Sign in or create an account</h3>
+        <p class="sl-hint" id="e-hint">Enter your email address and we will take you to the right place.</p>
+        <div class="sl-field"><label class="sl-label" for="e-em">Email address</label><input id="e-em" class="sl-input" type="email" name="email" autocomplete="username" inputmode="email" spellcheck="false" required aria-describedby="e-hint"></div>
+        <button class="sl-button" type="submit">Continue</button>
+      </form>
+    </div>
+  </section>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Size */
+  --sl-card-w: 24rem;                                       /* Card and plain column width */
+  --sl-card-pad: 28px;                                      /* Card padding */
+  --sl-card-radius: 14px;                                   /* Card corner */
+  --sl-h: 44px;                                             /* Input and button height */
+  --sl-radius: 8px;                                         /* Input and button corner */
+  --sl-gap: 18px;                                           /* Space between fields */
+  --sl-split-fold: 32rem;                                   /* Container width under which the split screen stacks */
+
+  /* @group Color: surfaces */
+  --sl-stage: light-dark(#f3f4f8, #101114);                 /* Page the card sits on */
+  --sl-card-bg: light-dark(#ffffff, #1c1e24);               /* Card */
+  --sl-card-edge: light-dark(#e1e4ea, #2c2f36);             /* Card edge and divider rules */
+  --sl-brand-bg: light-dark(#1d2b64, #202a52);              /* Brand panel */
+  --sl-brand-ink: light-dark(#ffffff, #f4f6ff);             /* Brand panel text: 13.3:1 on its fill in light */
+  --sl-brand-soft: light-dark(#d5dcf7, #c3ccf0);            /* Brand panel secondary text */
+
+  /* @group Color: field and text */
+  --sl-field: light-dark(#ffffff, #1f2126);                 /* Input fill */
+  --sl-line: light-dark(#8a8f99, #6b7280);                  /* Input edge: 3.2:1 on white, 3.3:1 on the dark fill */
+  --sl-text: light-dark(#1c1d21, #ececef);                  /* Labels and text */
+  --sl-muted: light-dark(#5d6169, #a0a4ae);                 /* Hints and footers */
+  --sl-accent: light-dark(#2b59e0, #8ea6ff);                /* Primary button, links and focus */
+  --sl-accent-ink: light-dark(#ffffff, #1b2a63);            /* Primary button label: 5.8:1 in both themes */
+
+  /* @group Motion */
+  --sl-dur: .15s;                                           /* Edge change */
+}
+
+/* ---- Component ---- */
+.sl-stage { display: grid; place-items: center; padding: 28px 16px; border-radius: 14px; background: var(--sl-stage); }
+.sl-stage--plain { background: transparent; padding-block: 8px; place-items: start; }
+.sl-card { inline-size: min(100%, var(--sl-card-w)); box-sizing: border-box; display: grid; gap: var(--sl-gap); padding: var(--sl-card-pad); border-radius: var(--sl-card-radius); background: var(--sl-card-bg); box-shadow: 0 0 0 1px var(--sl-card-edge), 0 8px 24px rgb(0 0 0 / .08); }
+.sl-plain { inline-size: min(100%, var(--sl-card-w)); display: grid; gap: var(--sl-gap); }
+.sl-title { margin: 0; font: 700 22px/28px var(--sl-font); color: var(--sl-text); }
+.sl-hint { margin: -8px 0 0; font: 400 15px/22px var(--sl-font); color: var(--sl-muted); text-wrap: pretty; }
+.sl-field { display: grid; }
+.sl-label { margin-block-end: 6px; font: 600 14px/20px var(--sl-font); color: var(--sl-text); }
+.sl-input { box-sizing: border-box; inline-size: 100%; min-inline-size: 0; block-size: var(--sl-h); padding: 0 12px; border: 1px solid var(--sl-line); border-radius: var(--sl-radius); background: var(--sl-field); color: var(--sl-text); font: 400 16px/24px var(--sl-font); transition: border-color var(--sl-dur); }
+.sl-input:focus-visible { outline: 2px solid var(--sl-accent); outline-offset: 1px; border-color: var(--sl-accent); }
+.sl-input:user-invalid { border-color: light-dark(#b42318, #ff8a80); }
+.sl-button { appearance: none; block-size: var(--sl-h); padding: 0 20px; border: 0; border-radius: var(--sl-radius); background: var(--sl-accent); color: var(--sl-accent-ink); font: 600 15px/20px var(--sl-font); cursor: pointer; }
+.sl-button--quiet { background: transparent; color: var(--sl-text); box-shadow: inset 0 0 0 1px var(--sl-line); }
+.sl-button:focus-visible { outline: 2px solid var(--sl-accent); outline-offset: 2px; }
+.sl-or { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--sl-muted); font: 400 13px/18px var(--sl-font); }
+.sl-or::before, .sl-or::after { content: ''; flex: 1; block-size: 1px; background: var(--sl-card-edge); }
+.sl-foot { margin: 0; text-align: center; font: 400 14px/20px var(--sl-font); color: var(--sl-muted); }
+.sl-foot a, .sl-link { color: var(--sl-accent); text-underline-offset: 3px; }
+.sl-link { font: 400 15px/20px var(--sl-font); justify-self: start; }
+.sl-foot a:focus-visible, .sl-link:focus-visible { outline: 2px solid var(--sl-accent); outline-offset: 2px; border-radius: 2px; }
+
+/* Split screen: two panes in a grid, folded by the container's width and not the screen's */
+.sl-split-wrap { container-type: inline-size; }
+.sl-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); overflow: hidden; border-radius: 14px; box-shadow: 0 0 0 1px var(--sl-card-edge); background: var(--sl-card-bg); }
+.sl-brand { display: grid; align-content: space-between; gap: 32px; min-block-size: 20rem; padding: 28px; background: var(--sl-brand-bg); color: var(--sl-brand-ink); }
+.sl-mark { margin: 0; font: 700 18px/24px var(--sl-font); letter-spacing: .01em; }
+.sl-pitch { margin: 0; font: 700 28px/34px var(--sl-font); text-wrap: balance; }
+.sl-sub { margin: 8px 0 0; font: 400 15px/22px var(--sl-font); color: var(--sl-brand-soft); }
+.sl-pane { display: grid; align-content: center; gap: var(--sl-gap); padding: 28px; }
+@container (width < 32rem) {
+  .sl-split { grid-template-columns: 1fr; }
+  .sl-brand { min-block-size: 0; gap: 8px; padding: 20px 24px; }
+  .sl-pitch { font-size: 22px; line-height: 28px; }
+  .sl-sub { display: none; }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) { .sl-input { transition: none; } }
+/* Forced colors */
+@media (forced-colors: active) {
+  .sl-input { border-color: ButtonText; }
+  .sl-card, .sl-split { border: 1px solid CanvasText; box-shadow: none; }
+  .sl-brand { border-block-end: 1px solid CanvasText; background: Canvas; color: CanvasText; }
+  .sl-button { border: 1px solid ButtonText; }
+}
+
+/* ---- Demo surface (not part of the component) ---- */
+:root { --sl-font: system-ui, sans-serif; }
+body { margin: 0; background: light-dark(#ffffff, #17181c); color: var(--sl-text); font: 400 15px/20px var(--sl-font); }
+.app { max-width: 640px; margin: 0 auto; padding: 20px 24px 32px; }
+.group { margin-top: 36px; }
+.group:first-child { margin-top: 0; }
+.cap { margin: 0 0 12px; font: 600 12px/16px var(--sl-font); color: var(--sl-muted); }
+</style>
+
+<script type="text/plain" data-demo="pin">
+{
+  // The rest state is in the markup: all three layouts, empty.
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="960" data-hint="Tab through each layout. The split screen folds when its container is narrow."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Centered card</th><td>A 24rem card with 28px of padding on a tinted stage: title, two fields, a primary button, a divider, a quiet alternative (a passkey), and a footer link to create an account.</td></tr>
+        <tr><th>Split screen</th><td>A brand panel and the form in one rounded container, in a 5 to 6 ratio. The panel carries the name and a line of copy; the form carries only what is needed to sign in.</td></tr>
+        <tr><th>Email first</th><td>No card. One question and one button, with the rest of the flow on the next screen.</td></tr>
+        <tr><th>Fields</th><td>Email, then password, each with its own label above and the autocomplete token a password manager reads.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Our own values. The brand panel text is 13.3:1 on its fill in light mode, the primary button label 5.8:1 in both themes, and the input edge 3.2:1 on white and 3.3:1 on the dark fill. “Fieldnotes” is a made-up name.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Which to choose</th><td>The card works anywhere and needs no brand art. The split screen suits a marketing site that sells the product at sign-in. Email first suits services with more than one way in, where the answer to the first question decides the rest.</td></tr>
+        <tr><th>Container fold</th><td>The split screen folds by the width of its own container: under 32rem the panel becomes a slim header above the form, whatever the screen width.</td></tr>
+        <tr><th>Autofill and managers</th><td><code>autocomplete="username"</code> and <code>current-password</code> let browsers and password managers fill the form. Paste is never blocked.</td></tr>
+        <tr><th>Button names</th><td>GOV.UK: name a button for what it does. “Sign in” to an account a person has already created; “Continue” when nothing is saved yet.</td></tr>
+        <tr><th>No cognitive test</th><td>WCAG’s accessible authentication criterion: a password is a cognitive function test, so a mechanism such as a password manager or paste must work. The passkey button is an alternative that needs no memory.</td></tr>
+        <tr><th>Invalid outline</th><td><code>:user-invalid</code> outlines a field once the person has changed it and left it.</td></tr>
+        <tr><th>Reduced motion</th><td>The outline changes at once.</td></tr>
+        <tr><th>Forced colors</th><td>The card and split container get a real border, because shadows are removed, and the panel’s fill becomes the system canvas.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves email, password, the sign-in button, the alternative, then the footer link.</td></tr>
+          <tr><th><kbd>Enter</kbd></th><td>Submits the form from a field.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>Each field has a visible <code>label</code> and an <code>autocomplete</code> token, which also gives each its input purpose.</li>
+          <li>The brand panel is decoration in an <code>aside</code>; the form’s heading is the page’s main heading in a real page.</li>
+          <li>The divider “or” is drawn with CSS lines, with the word between them kept in text.</li>
+          <li>In the split screen the panel comes first in the source in a narrow container, so the order read and the order seen are the same.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Striped Rows</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/data-grids/striped-rows">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<div class="surface">
+  <div class="bar">
+    <button type="button" class="tog" aria-pressed="true" data-act="stripes">Stripes</button>
+    <button type="button" class="tog" aria-pressed="false" data-act="hide">Hide West</button>
+  </div>
+  <table class="grid" data-striped>
+    <thead>
+      <tr><th scope="col">Customer</th><th scope="col">Region</th><th scope="col" class="num">Orders</th><th scope="col" class="num">Amount</th><th scope="col">Terms</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Alder &amp; Pine</th><td>West</td><td class="num">14</td><td class="num" data-v="4820.0">$4,820.00</td><td>Net 30</td></tr>
+      <tr><th scope="row">Brightwater</th><td>East</td><td class="num">3</td><td class="num" data-v="612.5">$612.50</td><td>Prepaid</td></tr>
+      <tr><th scope="row">Cobalt Works</th><td>North</td><td class="num">27</td><td class="num" data-v="12940.0">$12,940.00</td><td>Net 60</td></tr>
+      <tr><th scope="row">Dunmore Foods</th><td>South</td><td class="num">9</td><td class="num" data-v="2175.25">$2,175.25</td><td>Net 30</td></tr>
+      <tr><th scope="row">Ember Labs</th><td>West</td><td class="num">41</td><td class="num" data-v="9034.0">$9,034.00</td><td>Net 15</td></tr>
+      <tr><th scope="row">Fernhill</th><td>East</td><td class="num">6</td><td class="num" data-v="1480.0">$1,480.00</td><td>Prepaid</td></tr>
+      <tr><th scope="row">Garnet Co.</th><td>North</td><td class="num">19</td><td class="num" data-v="7310.4">$7,310.40</td><td>Net 30</td></tr>
+      <tr><th scope="row">Harbor Mill</th><td>West</td><td class="num">8</td><td class="num" data-v="990.0">$990.00</td><td>Net 15</td></tr>
+    </tbody>
+  </table>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Surface */
+  --sz-bg: light-dark(#ffffff, #1b1c20);                  /* Odd rows */
+  --sz-stripe: light-dark(#f4f5f7, #23252b);              /* Even rows: a step from the surface, not a new hue */
+  --sz-head-bg: light-dark(#e9ebef, #2c2f36);             /* Header; one step darker than the stripe so it stays distinct */
+  --sz-rule: light-dark(#e3e5ea, #34363d);                /* Row divider, 1px */
+  --sz-hover: light-dark(#e6e9ef, #2d3037);               /* Row under the pointer; stronger than the stripe so hover still reads */
+
+  /* @group Text */
+  --sz-text: light-dark(#1c1d21, #ececef);                /* Cell text; 14px, line height 20px */
+
+  /* @group Size */
+  --sz-row-h: 44px;                                       /* Row height */
+}
+
+/* ---- Component ---- */
+.grid { width: 100%; border-collapse: collapse; background: var(--sz-bg); color: var(--sz-text); font: 14px/20px system-ui, sans-serif; }
+.grid th, .grid td { height: var(--sz-row-h); padding: 0 16px; text-align: start; border-bottom: 1px solid var(--sz-rule); }
+.grid thead th { background: var(--sz-head-bg); font-weight: 600; }
+.grid tbody th { font-weight: 500; }
+.num { text-align: end !important; font-variant-numeric: tabular-nums; }
+/* Even rows among the rows that are showing: a hidden row is not counted, so stripes stay even. */
+.grid[data-striped] tbody tr:nth-child(even of :not([hidden])) { background: var(--sz-stripe); }
+/* Hover is always on, and wins over the stripe. */
+.grid tbody tr:hover { background: var(--sz-hover) !important; }
+
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; background: light-dark(#f3f4f6, #141518); color: light-dark(#1c1d21, #ececef); font: 14px/20px system-ui, sans-serif; }
+.surface { padding: 16px; display: grid; gap: 12px; }
+.bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.tog { min-height: 44px; padding: 0 16px; border: 1px solid light-dark(#c9ced8, #444853); border-radius: 999px; background: transparent; color: inherit; font: 500 14px/20px system-ui, sans-serif; cursor: pointer; }
+.tog[aria-pressed="true"] { background: light-dark(#e6edff, #263150); border-color: transparent; }
+.tog:focus-visible { outline: 2px solid light-dark(#2a56d6, #8fb0ff); outline-offset: 2px; }
+@media (forced-colors: active) { .grid tbody tr { border-bottom: 1px solid CanvasText; } }
+</style>
+
+<script type="text/plain" data-demo="js">
+// Two demo switches. Stripes toggles the data-striped attribute; Hide West sets the
+// hidden attribute on rows, to show that the selector keeps the stripes even.
+const table = document.querySelector('.grid');
+document.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => {
+  const on = b.getAttribute('aria-pressed') !== 'true';
+  b.setAttribute('aria-pressed', String(on));
+  if (b.dataset.act === 'stripes') table.toggleAttribute('data-striped', on);
+  else table.querySelectorAll('tbody tr').forEach((r) => { r.hidden = on && r.cells[1].textContent === 'West'; });
+}));
+</script>
+
+<script type="text/plain" data-demo="pin">
+// Rest state: stripes on, all rows showing.
+{ }
+</script>
+
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="440" data-hint="Turn stripes off and on. Hide West removes rows, and the stripes stay alternating."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Stripe</th><td>A background on even rows, one small step from the surface. The header is a step darker, so it never reads as a stripe.</td></tr>
+        <tr><th>Selector</th><td><code>tr:nth-child(even of :not([hidden]))</code>. A plain <code>:nth-child(even)</code> counts hidden rows, so two stripes can sit side by side after a filter.</td></tr>
+        <tr><th>Hover</th><td>Row hover stays on and uses a stronger fill than the stripe.</td></tr>
+        <tr><th>Switch</th><td>A <code>data-striped</code> attribute on the table, so stripes are an option the table opts into, not a given.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Values are ours. Alternating rows as a modifier, and hover staying on, follow Carbon’s data table guidance. The selector is the zebra example from MDN’s <code>:nth-child</code> page.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Odd rows</th><td>Surface color.</td></tr>
+        <tr><th>Even rows</th><td>Stripe color, counted among visible rows.</td></tr>
+        <tr><th>Row under pointer</th><td>Hover fill over either.</td></tr>
+        <tr><th>Stripes off</th><td>Every row is the surface color; the dividers still separate rows.</td></tr>
+        <tr><th>Hidden rows</th><td>Skipped when counting, so the pattern never breaks.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Nothing here takes focus except the two switches. Stripes are visual only.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>Stripes are not the only cue: a 1px divider also separates every row, so nothing depends on the fill.</li>
+          <li>The stripe is a quiet step from the surface, so text contrast is the same on both and stays above 4.5:1.</li>
+          <li>Forced-colors mode drops the fills, so the dividers are drawn in the system text color.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Long Form</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/forms/long-form">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<!-- A long form in four sections. The section list is a row of in-page links with scroll-target-group, so the
+     browser marks the link of the section in view (:target-current) with no script. Sections are headed
+     regions; fieldset and legend are kept for real groups, the radios and the checkboxes. Optional fields
+     say so; required is the default. -->
+<div class="lf">
+  <nav class="lf-nav" aria-label="Sections">
+    <ol class="lf-steps">
+      <li><a href="#about">About you</a></li>
+      <li><a href="#work">Experience</a></li>
+      <li><a href="#extras">Details</a></li>
+      <li><a href="#review">Review</a></li>
+    </ol>
+  </nav>
+
+  <form class="lf-form" action="#" onsubmit="return false">
+
+    <section class="lf-section" id="about" aria-labelledby="h-about">
+      <h2 class="lf-heading" id="h-about">About you</h2>
+      <div class="lf-grid">
+        <div class="lf-field">
+          <label class="lf-label" for="fn">First name</label>
+          <input id="fn" class="lf-input" name="given-name" autocomplete="given-name" required>
+        </div>
+        <div class="lf-field">
+          <label class="lf-label" for="ln">Last name</label>
+          <input id="ln" class="lf-input" name="family-name" autocomplete="family-name" required>
+        </div>
+      </div>
+      <div class="lf-field">
+        <label class="lf-label" for="em">Email address</label>
+        <input id="em" class="lf-input" type="email" name="email" autocomplete="email" inputmode="email" spellcheck="false" required>
+      </div>
+      <div class="lf-field">
+        <label class="lf-label" for="ph">Phone number <span class="lf-opt">(optional)</span></label>
+        <p class="lf-hint" id="ph-hint">Only used if we cannot reach you by email.</p>
+        <input id="ph" class="lf-input lf-input--short" type="tel" name="tel" autocomplete="tel" inputmode="tel" aria-describedby="ph-hint">
+      </div>
+    </section>
+
+    <section class="lf-section" id="work" aria-labelledby="h-work">
+      <h2 class="lf-heading" id="h-work">Experience</h2>
+      <div class="lf-field">
+        <label class="lf-label" for="role">Current role</label>
+        <input id="role" class="lf-input" name="organization-title" autocomplete="organization-title">
+      </div>
+      <div class="lf-field">
+        <label class="lf-label" for="yrs">Years of experience</label>
+        <select id="yrs" class="lf-input lf-input--select" name="years">
+          <option value="">Choose one</option>
+          <option>Less than 1</option><option>1 to 3</option><option>4 to 7</option><option>8 or more</option>
+        </select>
+      </div>
+      <fieldset class="lf-group">
+        <legend class="lf-legend">Are you able to work in this country?</legend>
+        <label class="lf-choice"><input type="radio" name="auth" value="yes" required> <span>Yes</span></label>
+        <label class="lf-choice"><input type="radio" name="auth" value="no"> <span>No</span></label>
+      </fieldset>
+    </section>
+
+    <section class="lf-section" id="extras" aria-labelledby="h-extras">
+      <h2 class="lf-heading" id="h-extras">Details</h2>
+      <div class="lf-field">
+        <label class="lf-label" for="why">Why this role? <span class="lf-opt">(optional)</span></label>
+        <textarea id="why" class="lf-input lf-input--grow" name="why" rows="3"></textarea>
+      </div>
+      <fieldset class="lf-group">
+        <legend class="lf-legend">How may we contact you? <span class="lf-opt">(optional)</span></legend>
+        <label class="lf-choice"><input type="checkbox" name="contact" value="email"> <span>Email</span></label>
+        <label class="lf-choice"><input type="checkbox" name="contact" value="phone"> <span>Phone</span></label>
+      </fieldset>
+    </section>
+
+    <section class="lf-section" id="review" aria-labelledby="h-review">
+      <h2 class="lf-heading" id="h-review">Review</h2>
+      <p class="lf-text">Check your answers above, then send them. You can change anything before you do.</p>
+      <div class="lf-actions">
+        <button class="lf-button" type="submit">Send application</button>
+        <button class="lf-button lf-button--quiet" type="button">Save and continue later</button>
+      </div>
+    </section>
+  </form>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Size */
+  --lf-w: 36rem;                                            /* Form column width */
+  --lf-h: 44px;                                             /* Input and button height */
+  --lf-radius: 8px;                                         /* Input and button corner */
+  --lf-pad: 12px;                                           /* Input side padding */
+  --lf-gap: 20px;                                           /* Space between fields */
+  --lf-section-gap: 40px;                                   /* Space between sections */
+  --lf-short: 16rem;                                        /* A narrow input, for a short answer such as a phone number */
+
+  /* @group Color */
+  --lf-field: light-dark(#ffffff, #1f2126);                 /* Input fill */
+  --lf-line: light-dark(#8a8f99, #6b7280);                  /* Input outline: 3.2:1 on white, 3.3:1 on the dark fill */
+  --lf-line-hover: light-dark(#4a4f5c, #a0a4ae);            /* Input outline on hover */
+  --lf-text: light-dark(#1c1d21, #ececef);                  /* Labels and entered text */
+  --lf-muted: light-dark(#5d6169, #a0a4ae);                 /* Hints and the “optional” marks */
+  --lf-accent: light-dark(#2b59e0, #8ea6ff);                /* Focus ring, current section and the controls’ tint */
+  --lf-invalid: light-dark(#b42318, #ff8a80);               /* Outline of an input the user has made invalid */
+  --lf-rule: light-dark(#e1e4ea, #2c2f36);                  /* Dividers between sections */
+  --lf-bar: light-dark(rgb(255 255 255 / .92), rgb(23 24 28 / .92));   /* Section list background, over the form as it scrolls */
+  --lf-button-bg: light-dark(#2b59e0, #8ea6ff);             /* Button fill */
+  --lf-button-ink: light-dark(#ffffff, #1b2a63);            /* Button label: 5.8:1 in both themes */
+
+  /* @group Motion */
+  --lf-dur: .15s;                                           /* Outline and indicator change */
+}
+
+/* ---- Component ---- */
+.lf { max-inline-size: var(--lf-w); margin-inline: auto; }
+
+/* Section list: sticky, with scroll-target-group, so :target-current marks the section in view */
+.lf-nav {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  padding-block: 10px;
+  background: var(--lf-bar);
+  backdrop-filter: blur(6px);
+  border-block-end: 1px solid var(--lf-rule);
+}
+.lf-steps {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  scroll-target-group: auto;
+}
+.lf-steps a {
+  display: inline-flex;
+  align-items: center;
+  block-size: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  color: var(--lf-muted);
+  font: 500 14px/20px var(--lf-font);
+  text-decoration: none;
+}
+.lf-steps a:hover { color: var(--lf-text); }
+.lf-steps a:target-current { background: var(--lf-accent); color: var(--lf-button-ink); }
+.lf-steps a:focus-visible { outline: 2px solid var(--lf-accent); outline-offset: 2px; }
+
+.lf-form { display: grid; gap: var(--lf-section-gap); padding-block: 24px 40px; }
+.lf-section { display: grid; gap: var(--lf-gap); }
+.lf-section + .lf-section { padding-block-start: var(--lf-section-gap); border-block-start: 1px solid var(--lf-rule); }
+.lf-heading { margin: 0; font: 600 20px/28px var(--lf-font); color: var(--lf-text); }
+.lf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--lf-gap); }
+@media (max-width: 480px) { .lf-grid { grid-template-columns: 1fr; } }
+
+.lf-label, .lf-legend { display: block; margin-block-end: 6px; padding: 0; font: 600 14px/20px var(--lf-font); color: var(--lf-text); }
+.lf-opt { font-weight: 400; color: var(--lf-muted); }
+.lf-hint { margin: -2px 0 8px; font: 400 14px/20px var(--lf-font); color: var(--lf-muted); text-wrap: pretty; }
+.lf-text { margin: 0; font: 400 15px/22px var(--lf-font); color: var(--lf-text); text-wrap: pretty; }
+.lf-input {
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: var(--lf-h);
+  padding: 0 var(--lf-pad);
+  border: 1px solid var(--lf-line);
+  border-radius: var(--lf-radius);
+  background: var(--lf-field);
+  color: var(--lf-text);
+  font: 400 16px/24px var(--lf-font);
+  transition: border-color var(--lf-dur);
+}
+.lf-input--short { max-inline-size: var(--lf-short); }
+.lf-input--select { appearance: auto; }
+.lf-input--grow { field-sizing: content; block-size: auto; min-block-size: calc(3lh + 20px); max-block-size: calc(10lh + 20px); padding-block: 10px; resize: none; }
+.lf-input:hover { border-color: var(--lf-line-hover); }
+.lf-input:focus-visible { outline: 2px solid var(--lf-accent); outline-offset: 1px; border-color: var(--lf-accent); }
+.lf-input:user-invalid { border-color: var(--lf-invalid); }
+
+/* A group of radios or checkboxes: a real fieldset, with the question as its legend */
+.lf-group { margin: 0; padding: 0; border: 0; min-inline-size: 0; display: grid; gap: 4px; }
+.lf-choice { display: flex; align-items: center; gap: 10px; min-block-size: 32px; font: 400 15px/20px var(--lf-font); color: var(--lf-text); cursor: pointer; }
+.lf-choice input { inline-size: 20px; block-size: 20px; margin: 0; accent-color: var(--lf-accent); }
+
+.lf-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.lf-button {
+  appearance: none;
+  block-size: var(--lf-h);
+  padding: 0 24px;
+  border: 0;
+  border-radius: var(--lf-radius);
+  background: var(--lf-button-bg);
+  color: var(--lf-button-ink);
+  font: 600 15px/20px var(--lf-font);
+  cursor: pointer;
+}
+.lf-button--quiet { background: transparent; color: var(--lf-accent); box-shadow: inset 0 0 0 1px var(--lf-line); }
+.lf-button:focus-visible { outline: 2px solid var(--lf-accent); outline-offset: 2px; }
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .lf-input { transition: none; }
+}
+
+/* Forced colors */
+@media (forced-colors: active) {
+  .lf-input { border-color: ButtonText; }
+  .lf-input:focus-visible { outline-color: Highlight; }
+  .lf-input:user-invalid { border-color: Mark; border-width: 2px; }
+  .lf-steps a:target-current { background: Highlight; color: HighlightText; }
+  .lf-button { border: 1px solid ButtonText; }
+}
+
+/* ---- Demo surface (not part of the component) ---- */
+:root { --lf-font: system-ui, sans-serif; }
+html { scroll-padding-block-start: 64px; }   /* So a focused field or a jumped-to section is never hidden under the sticky list */
+body {
+  margin: 0;
+  padding-inline: 24px;
+  background: light-dark(#ffffff, #17181c);
+  color: var(--lf-text);
+  font: 400 15px/20px var(--lf-font);
+}
+</style>
+
+<script type="text/plain" data-demo="pin">
+{
+  // The rest state is in the markup: the top of the form, with the first section in view.
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="640" data-hint="Scroll the form: the section list follows. Click a section to jump to it."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Section list</th><td>Sticky at the top, a row of in-page links. The link for the section in view takes the accent fill, by <code>:target-current</code>.</td></tr>
+        <tr><th>Sections</th><td>Four headed regions, 20px semibold. Each is a <code>section</code> named by its heading, with a hairline between.</td></tr>
+        <tr><th>Fields</th><td>One column, a label above each, 44px high. Short answers get a narrower input: the phone field stops at 16rem.</td></tr>
+        <tr><th>Groups</th><td>Radios and checkboxes are a real <code>fieldset</code>, with the question as its <code>legend</code>.</td></tr>
+        <tr><th>Optional marks</th><td>Optional fields say “(optional)” in the label. Required is the default and has no mark.</td></tr>
+        <tr><th>Actions</th><td>“Send application” first, “Save and continue later” as the quiet second choice.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Our own values. The column is 36rem; the controls are 44px high. The input outline is 3.2:1 on white and 3.3:1 in dark; the current-section label is 5.8:1.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Single column</th><td>The column runs down the page. Only two short, related fields (first and last name) share a row, and they fold to one column under 480px.</td></tr>
+        <tr><th>Optional, not required</th><td>NN/g asks that optional and required fields be distinguished, and that you cut optional fields where you can. GOV.UK adds “(optional)” to optional labels and never marks mandatory fields with asterisks; Fluent’s forms mark required fields with an asterisk instead, so choose one convention and keep to it. Here the few optional fields are labelled “(optional)”.</td></tr>
+        <tr><th>Section list</th><td><code>scroll-target-group</code> makes the list a scroll-spy: the browser tracks the section in view. Clicking a link scrolls to it, and a scroll padding keeps the sticky list from covering the heading.</td></tr>
+        <tr><th>Autofill</th><td>Every personal field has an <code>autocomplete</code> token, so a person’s saved details fill the form, and nothing they already gave is asked again.</td></tr>
+        <tr><th>Keeping the answers</th><td>The form is one page, so nothing is lost moving between sections. “Save and continue later” keeps a draft for forms too long to finish at once.</td></tr>
+        <tr><th>Invalid outline</th><td><code>:user-invalid</code> outlines a field only after it has been changed and left.</td></tr>
+        <tr><th>Reduced motion</th><td>No motion beyond the outline change.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves through the section list, then each field in order.</td></tr>
+          <tr><th><kbd>Enter</kbd></th><td>On a section link, scrolls to that section.</td></tr>
+          <tr><th><kbd>←</kbd> <kbd>→</kbd></th><td>Within a radio group, moves and selects.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>The list is a <code>nav</code> named “Sections”; each link goes to a section that is a region named by its heading.</li>
+          <li>The radios and the checkboxes sit in fieldsets, so a screen reader reads the question with every option.</li>
+          <li>Optional fields are marked in text, not by color or an asterisk alone.</li>
+          <li>Focus is a 2px ring on every control, and the page’s scroll padding keeps the sticky list from covering a focused field, as WCAG’s focus-not-obscured criterion asks.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkbox</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/toggles/checkbox">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<!-- Native checkboxes. The input is the hit area (24px) and sits over a drawn 18px box. The check and the
+     mixed dash are pseudo-elements of that box, shown from :checked and :indeterminate. -->
+<div class="app">
+
+  <section class="group">
+    <h2 class="cap">Yes or no</h2>
+    <div class="stack">
+      <label class="ck">
+        <input type="checkbox">
+        <span class="ck-box"></span>
+        <span class="ck-text">Send me the monthly summary</span>
+      </label>
+      <label class="ck">
+        <input type="checkbox" checked>
+        <span class="ck-box"></span>
+        <span class="ck-text">Remember this device</span>
+      </label>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2 class="cap">A parent of several choices, mixed when only some are on</h2>
+    <div class="stack" id="ck-group">
+      <label class="ck">
+        <input type="checkbox" id="ck-all">
+        <span class="ck-box"></span>
+        <span class="ck-text">Notifications</span>
+      </label>
+      <div class="ck-children">
+        <label class="ck">
+          <input type="checkbox" checked>
+          <span class="ck-box"></span>
+          <span class="ck-text">Email</span>
+        </label>
+        <label class="ck">
+          <input type="checkbox">
+          <span class="ck-box"></span>
+          <span class="ck-text">Text messages</span>
+        </label>
+        <label class="ck">
+          <input type="checkbox">
+          <span class="ck-box"></span>
+          <span class="ck-text">Push</span>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2 class="cap">States, forced so they read side by side</h2>
+    <div class="states">
+      <span></span><span class="cap">Off</span><span class="cap">On</span><span class="cap">Mixed</span>
+
+      <span class="state-name">Rest</span>
+      <label class="ck"><input type="checkbox" aria-label="Rest, off"><span class="ck-box"></span></label>
+      <label class="ck"><input type="checkbox" checked aria-label="Rest, on"><span class="ck-box"></span></label>
+      <label class="ck"><input type="checkbox" data-mixed aria-label="Rest, mixed"><span class="ck-box"></span></label>
+
+      <span class="state-name">Hover</span>
+      <label class="ck is-hover"><input type="checkbox" aria-label="Hover, off"><span class="ck-box"></span></label>
+      <label class="ck is-hover"><input type="checkbox" checked aria-label="Hover, on"><span class="ck-box"></span></label>
+      <label class="ck is-hover"><input type="checkbox" data-mixed aria-label="Hover, mixed"><span class="ck-box"></span></label>
+
+      <span class="state-name">Focus</span>
+      <label class="ck is-focus"><input type="checkbox" aria-label="Focus, off"><span class="ck-box"></span></label>
+      <label class="ck is-focus"><input type="checkbox" checked aria-label="Focus, on"><span class="ck-box"></span></label>
+      <label class="ck is-focus"><input type="checkbox" data-mixed aria-label="Focus, mixed"><span class="ck-box"></span></label>
+
+      <span class="state-name">Disabled</span>
+      <label class="ck"><input type="checkbox" disabled aria-label="Disabled, off"><span class="ck-box"></span></label>
+      <label class="ck"><input type="checkbox" checked disabled aria-label="Disabled, on"><span class="ck-box"></span></label>
+      <label class="ck"><input type="checkbox" data-mixed disabled aria-label="Disabled, mixed"><span class="ck-box"></span></label>
+    </div>
+  </section>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Size */
+  --ck-box: 18px;                                           /* Visible box, drawn inside the 24px hit area */
+  --ck-hit: 24px;                                           /* Minimum target: the input and the label row */
+  --ck-radius: 2px;                                         /* Box corner */
+  --ck-stroke: 2px;                                         /* Box outline when off */
+
+  /* @group Color */
+  --ck-line: light-dark(#6f6f76, #a4a8b3);                  /* Box outline when off (our value, 5.0:1 on white) */
+  --ck-line-hover: light-dark(#2b2f3a, #e1e3ea);            /* Box outline when off and hovered */
+  --ck-on: light-dark(#2b59e0, #8ea6ff);                    /* Box fill when on or mixed */
+  --ck-on-hover: light-dark(#2146b8, #b3c3ff);              /* Box fill when on or mixed, hovered */
+  --ck-mark: light-dark(#ffffff, #1b2a63);                  /* Check and dash on the fill (white on blue, navy on light blue) */
+  --ck-text: light-dark(#1c1d21, #ececef);                  /* Label */
+  --ck-focus: light-dark(#2b59e0, #8ea6ff);                 /* Focus ring */
+  --ck-dis-line: light-dark(#b9bdc6, #4a4d59);              /* Box outline when disabled */
+  --ck-dis-on: light-dark(#b9bdc6, #4a4d59);                /* Box fill when on and disabled */
+  --ck-dis-text: light-dark(#80858f, #7a7f89);              /* Label when disabled; exempt from contrast */
+
+  /* @group Motion */
+  --ck-dur: .12s;                                           /* Box fill and check fade */
+}
+
+/* ---- Component ---- */
+.ck {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: var(--ck-hit);
+  cursor: pointer;
+  color: var(--ck-text);
+  font: 400 15px/20px var(--ck-font);
+}
+.ck input {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: var(--ck-hit);
+  block-size: var(--ck-hit);
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.ck-box {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  inline-size: var(--ck-box);
+  block-size: var(--ck-box);
+  margin-inline: 3px;
+  border: var(--ck-stroke) solid var(--ck-line);
+  border-radius: var(--ck-radius);
+  background: transparent;
+  transition: background-color var(--ck-dur), border-color var(--ck-dur);
+}
+
+/* Check: a rotated L drawn with borders, shown when on */
+.ck-box::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 1px;
+  inset-inline-start: 4px;
+  inline-size: 4px;
+  block-size: 8px;
+  border: solid var(--ck-mark);
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+  opacity: 0;
+  transition: opacity var(--ck-dur);
+}
+
+/* Dash: a bar, shown when mixed */
+.ck-box::before {
+  content: '';
+  position: absolute;
+  inset-inline: 3px;
+  inset-block-start: 50%;
+  block-size: 2px;
+  margin-block-start: -1px;
+  background: var(--ck-mark);
+  opacity: 0;
+  transition: opacity var(--ck-dur);
+}
+.ck input:checked ~ .ck-box { background: var(--ck-on); border-color: var(--ck-on); }
+.ck input:checked ~ .ck-box::after { opacity: 1; }
+.ck input:indeterminate ~ .ck-box { background: var(--ck-on); border-color: var(--ck-on); }
+.ck input:indeterminate ~ .ck-box::before { opacity: 1; }
+.ck input:indeterminate ~ .ck-box::after { opacity: 0; }
+
+/* Hover darkens the outline off, and the fill on */
+.ck:hover input:not(:disabled):not(:checked):not(:indeterminate) ~ .ck-box,
+.ck.is-hover input:not(:checked):not(:indeterminate) ~ .ck-box { border-color: var(--ck-line-hover); }
+.ck:hover input:not(:disabled):is(:checked, :indeterminate) ~ .ck-box,
+.ck.is-hover input:is(:checked, :indeterminate) ~ .ck-box { background: var(--ck-on-hover); border-color: var(--ck-on-hover); }
+
+/* Focus: a 2px ring outside the box */
+.ck input:focus-visible ~ .ck-box,
+.ck.is-focus .ck-box {
+  outline: 2px solid var(--ck-focus);
+  outline-offset: 2px;
+}
+
+/* Disabled: neutral tokens and no hover */
+.ck input:disabled { cursor: default; }
+.ck input:disabled ~ .ck-text { color: var(--ck-dis-text); }
+.ck input:disabled:not(:checked):not(:indeterminate) ~ .ck-box { border-color: var(--ck-dis-line); }
+.ck input:disabled:is(:checked, :indeterminate) ~ .ck-box { background: var(--ck-dis-on); border-color: var(--ck-dis-on); }
+
+/* Mixed group: children are indented under the parent */
+.ck-children { display: grid; gap: 8px; margin-inline-start: 28px; }
+
+/* ---- Demo surface (not part of the component) ---- */
+:root { --ck-font: system-ui, sans-serif; }
+body {
+  margin: 0;
+  background: light-dark(#ffffff, #17181c);
+  color: var(--ck-text);
+  font: 400 15px/20px var(--ck-font);
+}
+.app { max-width: 640px; margin: 0 auto; padding: 20px 24px 32px; }
+.group { margin-top: 24px; }
+.group:first-child { margin-top: 0; }
+.cap {
+  margin: 0 0 12px;
+  font: 600 12px/16px var(--ck-font);
+  color: light-dark(#5d6169, #a0a4ae);
+}
+.stack { display: grid; gap: 8px; justify-items: start; }
+
+/* States: one row per state, the Off, On and Mixed boxes in columns under their headings */
+.states {
+  display: grid;
+  grid-template-columns: 96px repeat(3, max-content);
+  column-gap: 40px;
+  row-gap: 4px;
+  align-items: center;
+  justify-content: start;
+}
+.states .cap { margin: 0; }
+.states .state-name { color: var(--ck-text); font-size: 14px; }
+
+/* Forced colors: the box, check and dash take system colors */
+@media (forced-colors: active) {
+  .ck-box { border-color: CanvasText; }
+  .ck input:checked ~ .ck-box, .ck input:indeterminate ~ .ck-box { background: Highlight; border-color: Highlight; }
+  .ck-box::after, .ck-box::before { border-color: HighlightText; background: HighlightText; }
+  .ck input:disabled ~ .ck-box, .ck input:disabled ~ .ck-text { border-color: GrayText; color: GrayText; }
+}
+
+/* Reduced motion: the fill and check appear at once */
+@media (prefers-reduced-motion: reduce) {
+  .ck-box, .ck-box::before, .ck-box::after { transition: none; }
+}
+</style>
+
+<script type="text/plain" data-demo="js">
+// A mixed parent needs script: indeterminate is a DOM property, not an attribute, so the parent's
+// state is computed from its children and set on every change.
+(() => {
+  const group = document.querySelector('#ck-group');
+  const parent = group.querySelector('#ck-all');
+  const kids = [...group.querySelectorAll('.ck-children input')];
+  const sync = () => {
+    const on = kids.filter(k => k.checked).length;
+    parent.checked = on === kids.length;
+    parent.indeterminate = on > 0 && on < kids.length;
+  };
+  // Clicking the parent sets every child; clicking a mixed parent checks them all.
+  parent.addEventListener('change', () => { kids.forEach(k => { k.checked = parent.checked; }); sync(); });
+  kids.forEach(k => k.addEventListener('change', sync));
+  sync();
+
+  // The "Mixed" column of the states table: its inputs are set mixed once, here.
+  document.querySelectorAll('input[data-mixed]').forEach(i => { i.indeterminate = true; });
+})();
+</script>
+
+<script type="text/plain" data-demo="pin">
+{
+  // The rest state is in the markup: two of three children on, so the parent starts mixed.
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="600" data-hint="Tab to a checkbox and press Space. Change a child to see the parent go mixed."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Box</th><td>An 18px square with a 2px outline and a 2px corner. Filled when on, with a white check; with a dash when mixed.</td></tr>
+        <tr><th>Hit area</th><td>24px square, the native input, placed over the box. The label is part of it.</td></tr>
+        <tr><th>Label</th><td>Beside the box, naming the choice as a statement that is true when checked: “Send me the monthly summary”.</td></tr>
+        <tr><th>Mixed</th><td>A dash in the box. Used only for a parent whose children are some on, some off.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Our own values: this component has no core library, so each color is picked for contrast. The off outline is 5.0:1 on white, and the on fill is 5.8:1 against its white check. Disabled colors are exempt from contrast.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Yes or no</th><td>Checked means yes. Word the label so the checked state is the affirmative: “Remember this device”, not “Don’t forget”.</td></tr>
+        <tr><th>Applies on submit</th><td>A checkbox holds its answer until the form is sent. If the change must apply at once, use a switch.</td></tr>
+        <tr><th>Parent and children</th><td>Checking the parent checks every child. Mixed means some children are on, and the parent shows a dash. Clicking a mixed parent checks them all, the same as an unchecked one.</td></tr>
+        <tr><th>Each is a tab stop</th><td>Tab moves from one checkbox to the next; there are no arrow keys, unlike radios.</td></tr>
+        <tr><th>Invalid</th><td>A required checkbox that is not checked gets an error outline and a hint under the label, linked with <code>aria-describedby</code>.</td></tr>
+        <tr><th>Reduced motion</th><td>The fill and check appear at once.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves to the next checkbox, or out of the group.</td></tr>
+          <tr><th><kbd>Space</kbd></th><td>Toggles the focused checkbox between checked and unchecked.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>The mixed state is announced because it is set on the native input; the dash is decoration only.</li>
+          <li>The label is the input’s name, so the whole row is the target and the box needs no name of its own.</li>
+          <li>Focus is a 2px outline offset 2px, outside the box and the row’s hit area.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

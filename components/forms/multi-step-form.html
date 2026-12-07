@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Multi-Step Form</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/forms/multi-step-form">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<!-- A four-step form. A list of the steps shows where you are; steps must be done in order. One step shows at a time and
+     its fields are checked before you move on. The primary button names the next step, "Back" goes back, and the last step
+     is a check of every answer with a Change button for each. A link saves the answers to finish later. -->
+<div class="app">
+  <div class="ms" id="ms">
+    <ol class="ms-steps" id="ms-steps" aria-label="Progress">
+      <li data-state="current" aria-current="step"><span class="ms-dot" aria-hidden="true">1</span><span class="ms-name">Your details</span></li>
+      <li data-state="todo"><span class="ms-dot" aria-hidden="true">2</span><span class="ms-name">Your visit</span></li>
+      <li data-state="todo"><span class="ms-dot" aria-hidden="true">3</span><span class="ms-name">Preferences</span></li>
+      <li data-state="todo"><span class="ms-dot" aria-hidden="true">4</span><span class="ms-name">Check answers</span></li>
+    </ol>
+    <div class="ms-bar" aria-hidden="true"><span class="ms-bar-fill" id="ms-fill"></span></div>
+
+    <form class="ms-form" id="ms-form" action="#" novalidate>
+
+      <section class="ms-step" data-next="Continue to your visit" data-label="Your details">
+        <h2 class="ms-title" tabindex="-1"><span class="ms-count">Step 1 of 4</span>Your details</h2>
+        <div class="ms-field"><label class="ms-label" for="m-name">Full name</label><input id="m-name" class="ms-input" name="Name" autocomplete="name" required></div>
+        <div class="ms-field"><label class="ms-label" for="m-email">Email address</label><input id="m-email" class="ms-input" type="email" name="Email" autocomplete="email" inputmode="email" required></div>
+      </section>
+
+      <section class="ms-step" data-next="Continue to preferences" data-label="Your visit" hidden>
+        <h2 class="ms-title" tabindex="-1"><span class="ms-count">Step 2 of 4</span>Your visit</h2>
+        <div class="ms-field"><label class="ms-label" for="m-day">Day</label>
+          <select id="m-day" class="ms-input" name="Day" required><option value="">Choose one</option><option>Monday</option><option>Wednesday</option><option>Friday</option></select></div>
+        <div class="ms-field"><label class="ms-label" for="m-guests">Number of guests</label><input id="m-guests" class="ms-input ms-input--short" type="number" name="Guests" min="1" max="6" inputmode="numeric" required></div>
+      </section>
+
+      <section class="ms-step" data-next="Check your answers" data-label="Preferences" hidden>
+        <h2 class="ms-title" tabindex="-1"><span class="ms-count">Step 3 of 4</span>Preferences</h2>
+        <fieldset class="ms-group">
+          <legend class="ms-label">How should we confirm? <span class="ms-opt">(optional)</span></legend>
+          <label class="ms-choice"><input type="radio" name="Confirm by" value="Email"> <span>Email</span></label>
+          <label class="ms-choice"><input type="radio" name="Confirm by" value="Text message"> <span>Text message</span></label>
+        </fieldset>
+        <div class="ms-field"><label class="ms-label" for="m-note">Anything we should know? <span class="ms-opt">(optional)</span></label><textarea id="m-note" class="ms-input ms-input--area" name="Note" rows="2"></textarea></div>
+      </section>
+
+      <section class="ms-step" data-next="Send booking" data-label="Check answers" hidden>
+        <h2 class="ms-title" tabindex="-1"><span class="ms-count">Step 4 of 4</span>Check your answers</h2>
+        <dl class="ms-summary" id="ms-summary"></dl>
+      </section>
+
+      <div class="ms-actions">
+        <button class="ms-button ms-button--quiet" type="button" id="ms-back" hidden>Back</button>
+        <button class="ms-button" type="submit" id="ms-next">Continue to your visit</button>
+        <a class="ms-link" href="#" id="ms-save">Save and finish later</a>
+      </div>
+      <p class="ms-status" id="ms-status" role="status"></p>
+    </form>
+  </div>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Size */
+  --ms-w: 34rem;                                            /* Form width */
+  --ms-h: 44px;                                             /* Input and button height */
+  --ms-radius: 8px;                                         /* Input and button corner */
+  --ms-dot: 28px;                                           /* Step marker diameter */
+  --ms-bar-h: 4px;                                          /* Progress bar height */
+  --ms-gap: 20px;                                           /* Space between fields */
+
+  /* @group Color */
+  --ms-field: light-dark(#ffffff, #1f2126);                 /* Input fill */
+  --ms-line: light-dark(#8a8f99, #6b7280);                  /* Input edge: 3.2:1 on white, 3.3:1 on the dark fill */
+  --ms-text: light-dark(#1c1d21, #ececef);                  /* Labels and text */
+  --ms-muted: light-dark(#5d6169, #a0a4ae);                 /* Upcoming steps, counts and optional marks */
+  --ms-accent: light-dark(#2b59e0, #8ea6ff);                /* Current step, completed steps, progress and focus */
+  --ms-accent-ink: light-dark(#ffffff, #1b2a63);            /* Marker number and button label: 5.8:1 in both themes */
+  --ms-rule: light-dark(#e1e4ea, #2c2f36);                  /* Progress track and summary rules */
+
+  /* @group Motion */
+  --ms-dur: .25s;                                           /* Progress bar fill */
+}
+
+/* ---- Component ---- */
+.ms { max-inline-size: var(--ms-w); margin-inline: auto; container-type: inline-size; }
+
+/* Step list: markers joined by a line; the name of every step is shown, until the container is narrow */
+.ms-steps { display: flex; margin: 0 0 12px; padding: 0; list-style: none; gap: 8px; }
+.ms-steps li { flex: 1 1 0; display: flex; align-items: center; gap: 8px; min-inline-size: 0; color: var(--ms-muted); font: 500 14px/20px var(--ms-font); }
+.ms-dot { flex: none; display: grid; place-items: center; inline-size: var(--ms-dot); block-size: var(--ms-dot); border-radius: 50%; box-shadow: inset 0 0 0 2px var(--ms-line); font: 600 13px/1 var(--ms-font); }
+.ms-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ms-steps li[data-state="current"] { color: var(--ms-text); }
+.ms-steps li[data-state="current"] .ms-dot { background: var(--ms-accent); color: var(--ms-accent-ink); box-shadow: none; }
+.ms-steps li[data-state="done"] { color: var(--ms-text); }
+.ms-steps li[data-state="done"] .ms-dot { box-shadow: inset 0 0 0 2px var(--ms-accent); color: var(--ms-accent); }
+@container (width < 30rem) { .ms-steps li:not([data-state="current"]) .ms-name { display: none; } .ms-steps li:not([data-state="current"]) { flex: 0 0 auto; } }
+
+.ms-bar { block-size: var(--ms-bar-h); margin-block-end: 28px; border-radius: 999px; background: var(--ms-rule); overflow: hidden; }
+.ms-bar-fill { display: block; inline-size: var(--p, 0%); block-size: 100%; background: var(--ms-accent); transition: inline-size var(--ms-dur) cubic-bezier(.2, 0, 0, 1); }
+
+.ms-form { display: grid; gap: var(--ms-gap); }
+.ms-step { display: grid; gap: var(--ms-gap); }
+.ms-step[hidden] { display: none; }
+.ms-title { margin: 0; font: 700 22px/28px var(--ms-font); color: var(--ms-text); }
+.ms-title:focus { outline: none; }
+.ms-title:focus-visible { outline: 2px solid var(--ms-accent); outline-offset: 4px; border-radius: 2px; }
+.ms-count { display: block; margin-block-end: 2px; font: 500 13px/18px var(--ms-font); color: var(--ms-muted); }
+.ms-field { display: grid; }
+.ms-label { margin-block-end: 6px; padding: 0; font: 600 14px/20px var(--ms-font); color: var(--ms-text); }
+.ms-opt { font-weight: 400; color: var(--ms-muted); }
+.ms-input { box-sizing: border-box; inline-size: 100%; min-inline-size: 0; block-size: var(--ms-h); padding: 0 12px; border: 1px solid var(--ms-line); border-radius: var(--ms-radius); background: var(--ms-field); color: var(--ms-text); font: 400 16px/24px var(--ms-font); }
+.ms-input--short { max-inline-size: 8rem; }
+.ms-input--area { block-size: auto; field-sizing: content; min-block-size: calc(2lh + 20px); max-block-size: calc(6lh + 20px); padding-block: 10px; resize: none; }
+.ms-input:focus-visible { outline: 2px solid var(--ms-accent); outline-offset: 1px; border-color: var(--ms-accent); }
+.ms-input:user-invalid { border-color: light-dark(#b42318, #ff8a80); }
+.ms-group { margin: 0; padding: 0; border: 0; min-inline-size: 0; display: grid; gap: 4px; }
+.ms-choice { display: flex; align-items: center; gap: 10px; min-block-size: 32px; font: 400 15px/20px var(--ms-font); color: var(--ms-text); cursor: pointer; }
+.ms-choice input { inline-size: 20px; block-size: 20px; margin: 0; accent-color: var(--ms-accent); }
+
+/* Check answers: a list of question, answer and a Change button */
+.ms-summary { margin: 0; }
+.ms-row { display: grid; grid-template-columns: minmax(6rem, 1fr) 2fr auto; gap: 12px; align-items: baseline; padding-block: 12px; border-block-end: 1px solid var(--ms-rule); }
+.ms-row dt { margin: 0; font: 600 14px/20px var(--ms-font); color: var(--ms-muted); }
+.ms-row dd { margin: 0; font: 400 16px/24px var(--ms-font); color: var(--ms-text); overflow-wrap: anywhere; }
+.ms-change { appearance: none; padding: 4px 0; border: 0; background: transparent; color: var(--ms-accent); font: 500 15px/20px var(--ms-font); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ms-change:focus-visible, .ms-link:focus-visible { outline: 2px solid var(--ms-accent); outline-offset: 2px; border-radius: 2px; }
+.ms-sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.ms-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-block-start: 8px; }
+.ms-button { appearance: none; block-size: var(--ms-h); padding: 0 22px; border: 0; border-radius: var(--ms-radius); background: var(--ms-accent); color: var(--ms-accent-ink); font: 600 15px/20px var(--ms-font); cursor: pointer; }
+.ms-button--quiet { background: transparent; color: var(--ms-accent); box-shadow: inset 0 0 0 1px var(--ms-line); }
+.ms-button:focus-visible { outline: 2px solid var(--ms-accent); outline-offset: 2px; }
+.ms-link { margin-inline-start: auto; color: var(--ms-accent); font: 400 15px/20px var(--ms-font); text-underline-offset: 3px; }
+.ms-status { min-block-size: 20px; margin: 0; font: 500 14px/20px var(--ms-font); color: var(--ms-text); }
+
+/* Reduced motion: the bar jumps */
+@media (prefers-reduced-motion: reduce) { .ms-bar-fill { transition: none; } }
+/* Forced colors */
+@media (forced-colors: active) {
+  .ms-input { border-color: ButtonText; }
+  .ms-steps li[data-state="current"] .ms-dot { background: Highlight; color: HighlightText; }
+  .ms-bar { border: 1px solid CanvasText; }
+  .ms-bar-fill { background: Highlight; }
+  .ms-button { border: 1px solid ButtonText; }
+}
+
+/* ---- Demo surface (not part of the component) ---- */
+:root { --ms-font: system-ui, sans-serif; }
+body { margin: 0; background: light-dark(#ffffff, #17181c); color: var(--ms-text); font: 400 15px/20px var(--ms-font); }
+.app { max-width: 640px; margin: 0 auto; padding: 20px 24px 32px; }
+</style>
+
+<script type="text/plain" data-demo="js">
+// One step shows at a time. Each step's fields are checked with the platform's own validation before moving on, and
+// focus moves to the new step's heading so a screen reader starts reading at the top of it.
+(() => {
+  const form = document.getElementById('ms-form');
+  const steps = [...form.querySelectorAll('.ms-step')];
+  const dots = [...document.querySelectorAll('#ms-steps li')];
+  const next = document.getElementById('ms-next'), back = document.getElementById('ms-back');
+  const status = document.getElementById('ms-status'), fill = document.getElementById('ms-fill');
+  let i = 0;
+
+  const show = (n, focus) => {
+    i = n;
+    steps.forEach((s, k) => { s.hidden = k !== n; });
+    dots.forEach((d, k) => {
+      d.dataset.state = k < n ? 'done' : k === n ? 'current' : 'todo';
+      if (k === n) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current');
+      d.querySelector('.ms-dot').textContent = k < n ? '✓' : String(k + 1);
+    });
+    fill.style.setProperty('--p', `${(n / (steps.length - 1)) * 100}%`);
+    back.hidden = n === 0;
+    next.textContent = steps[n].dataset.next;
+    if (n === steps.length - 1) summarize();
+    if (focus) steps[n].querySelector('.ms-title').focus({ preventScroll: true });
+  };
+
+  // Check answers: every answer, with a Change button back to the step that asked for it
+  const summarize = () => {
+    const dl = document.getElementById('ms-summary');
+    dl.innerHTML = '';
+    steps.slice(0, -1).forEach((s, k) => {
+      for (const el of s.querySelectorAll('input, select, textarea')) {
+        if (!el.name || dl.querySelector(`[data-name="${el.name}"]`)) continue;   // one row per name, so a radio group is one row
+        const row = document.createElement('div');
+        row.className = 'ms-row'; row.dataset.name = el.name;
+        const raw = el.type === 'radio' ? (form.querySelector(`input[name="${el.name}"]:checked`)?.value ?? '') : el.value;
+        const val = raw.trim() || 'Not given';
+        row.innerHTML = `<dt>${el.name}</dt><dd></dd><dd><button class="ms-change" type="button" data-step="${k}">Change<span class="ms-sr"> ${el.name.toLowerCase()}</span></button></dd>`;
+        row.children[1].textContent = val;
+        dl.append(row);
+      }
+    });
+  };
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const bad = [...steps[i].querySelectorAll('input, select, textarea')].find(el => !el.checkValidity());
+    if (bad) { bad.reportValidity(); return; }
+    if (i < steps.length - 1) show(i + 1, true);
+    else status.textContent = 'Your booking has been sent.';
+  });
+  back.addEventListener('click', () => show(i - 1, true));
+  form.addEventListener('click', e => { const c = e.target.closest('.ms-change'); if (c) show(+c.dataset.step, true); });
+  document.getElementById('ms-save').addEventListener('click', e => { e.preventDefault(); status.textContent = 'Your answers are saved. Come back to finish at any time.'; });
+  show(0, false);
+})();
+</script>
+
+<script type="text/plain" data-demo="pin">
+{
+  // The rest state is in the markup: step 1 of 4, empty.
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="700" data-hint="Fill the first step and continue. On the last step, use Change to go back to an answer."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Step list</th><td>A numbered list of every step with the current one marked and finished ones checked. Steps are done in order, so the list is a display, not navigation.</td></tr>
+        <tr><th>Progress bar</th><td>A 4px bar that fills as steps are done. It repeats the list at a glance and is hidden from assistive technology.</td></tr>
+        <tr><th>Step</th><td>One heading with “Step 2 of 4”, the fields for that step, and nothing else. Only the current step is shown.</td></tr>
+        <tr><th>Buttons</th><td>The primary button names the next step: “Continue to your visit”, not “Next”. “Back” appears from step two. A link saves the answers to finish later.</td></tr>
+        <tr><th>Check answers</th><td>The last step lists every answer with a Change button that returns to the step that asked, and the primary button becomes “Send booking”.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Our own values. The step marker numbers and the button label are 5.8:1 in both themes, and the input edge is 3.2:1 on white and 3.3:1 on the dark fill.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>When to use it</th><td>NN/g: wizards suit novice users and infrequent processes such as setup. If people repeat the task, offer a faster alternative. A short form is better as one page.</td></tr>
+        <tr><th>Show the whole path</th><td>NN/g: display a list or diagram of the steps and highlight the current one, so people know how long the process is and where they are.</td></tr>
+        <tr><th>Fixed order</th><td>NN/g: enforce the sequence and do not let people jump ahead. Done steps stay reachable through Back and the Change buttons.</td></tr>
+        <tr><th>Descriptive buttons</th><td>NN/g: generic “Next” and “Previous” have weak information scent; label the button with what the person will do next.</td></tr>
+        <tr><th>Check answers</th><td>GOV.UK’s pattern: before sending, show every answer with a way to change it. Changing an answer returns you to its step, and Continue brings you back.</td></tr>
+        <tr><th>Save and resume</th><td>NN/g: allow people to exit midway and save state, because wizards are not gracefully interruptible. The link here saves; resuming needs a server.</td></tr>
+        <tr><th>Checking each step</th><td>Each step is checked with the platform’s <code>checkValidity</code> and <code>reportValidity</code> before the next shows, so a person fixes a problem where they are.</td></tr>
+        <tr><th>Focus</th><td>When a step changes, focus moves to its heading, so a screen reader starts at the top of the new step.</td></tr>
+        <tr><th>Reduced motion</th><td>The progress bar jumps instead of filling.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves through the current step’s fields to its buttons. Hidden steps are removed from the order.</td></tr>
+          <tr><th><kbd>Enter</kbd></th><td>In a field, submits the step: it checks the fields and moves on.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>The step list is an ordered list with <code>aria-current="step"</code> on the current item; the markers are decorative, and each step has a name in text.</li>
+          <li>Each step opens with a heading that takes focus when the step changes.</li>
+          <li>Optional fields say “(optional)”, in text, not by an asterisk or color.</li>
+          <li>The Change buttons carry a hidden name, “Change name”, so a list of identical “Change” buttons is not read out.</li>
+          <li>The message after Save or Send is in a <code>role="status"</code> region, so it is read without moving focus.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

@@ -233,6 +233,8 @@ body.resizing iframe { pointer-events: none; }  /* Frames would swallow pointer 
 /* Sentence-length keys ("When the user is…") wrap; the answer column stays on one line. */
 .kv.long-keys th { white-space: normal; width: auto; }
 .kv.long-keys td { white-space: nowrap; }
+/* Key-value tables whose cells hold sentences: let the value column wrap instead of forcing one line. */
+.kv.wrap-cells td { white-space: normal; }
 
 .pager { display: flex; justify-content: space-between; gap: 24px; margin-top: 80px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 14px; }
 .pager a { text-decoration: none; display: grid; gap: 2px; }
@@ -242,8 +244,8 @@ body.resizing iframe { pointer-events: none; }  /* Frames would swallow pointer 
 /* 6. Lists ----------------------------------------------------------------- */
 /* Home: each section is a heading plus a multi-column list of categories. */
 .catalog-section + .catalog-section { margin-top: 56px; }
-:is(.catalog-section, .library) > h2 { margin-bottom: 14px; display: flex; gap: 10px; align-items: baseline; }
-:is(.catalog-section, .library) > h2 .count { color: var(--muted); font-weight: 400; font-size: 13px; }
+:is(.catalog-section, .library, .collection) > h2 { margin-bottom: 14px; display: flex; gap: 10px; align-items: baseline; }
+:is(.catalog-section, .library, .collection) > h2 .count { color: var(--muted); font-weight: 400; font-size: 13px; }
 
 .featured { list-style: none; padding: 0; margin: 0 0 24px; }
 .featured li { padding: 14px 0; border-bottom: 1px solid var(--line); }
@@ -411,6 +413,12 @@ a.site:hover { color: var(--accent); }
   display: block; margin-top: 6px; font: 11.5px/1.35 var(--mono); color: var(--muted);
   background: none; padding: 0; overflow-wrap: anywhere;
 }
+
+/* Collection tiles add what the icon means above its name; group headings sit between grids. */
+.collection h3 { margin: 32px 0 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+.collection .icon-grid { margin-top: 14px; }
+.icon-grid .icon-label { display: block; margin-top: 8px; font-size: 13px; font-weight: 500; line-height: 1.3; }
+.icon-grid .icon-label + code { margin-top: 2px; }
 
 /* Every icon we hold from a library: an even grid, no boxes. */
 .icon-grid {

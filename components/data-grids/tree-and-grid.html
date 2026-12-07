@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tree and Grid</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/data-grids/tree-and-grid">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<div class="split">
+  <!-- Navigation tree: choosing a node filters the grid to that node and everything under it. -->
+  <aside class="tree-pane">
+<ul role="tree" aria-label="Library">
+<li role="treeitem" aria-expanded="true" aria-selected="true" tabindex="0" data-path=""><span class="node"><span class="twist" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></span><span class="label">All</span><span class="n">16</span></span>
+<ul role="group">
+<li role="treeitem" aria-expanded="true" aria-selected="false" tabindex="-1" data-path="books"><span class="node"><span class="twist" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></span><span class="label">Books</span><span class="n">8</span></span>
+<ul role="group">
+<li role="treeitem" aria-selected="false" tabindex="-1" data-path="books/comedy"><span class="node"><span class="twist" aria-hidden="true"></span><span class="label">Comedy</span><span class="n">3</span></span></li>
+<li role="treeitem" aria-selected="false" tabindex="-1" data-path="books/thrillers"><span class="node"><span class="twist" aria-hidden="true"></span><span class="label">Thrillers</span><span class="n">3</span></span></li>
+<li role="treeitem" aria-selected="false" tabindex="-1" data-path="books/mystery"><span class="node"><span class="twist" aria-hidden="true"></span><span class="label">Mystery</span><span class="n">2</span></span></li>
+</ul></li>
+<li role="treeitem" aria-expanded="false" aria-selected="false" tabindex="-1" data-path="movies"><span class="node"><span class="twist" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></span><span class="label">Movies</span><span class="n">4</span></span>
+<ul role="group">
+<li role="treeitem" aria-selected="false" tabindex="-1" data-path="movies/drama"><span class="node"><span class="twist" aria-hidden="true"></span><span class="label">Drama</span><span class="n">2</span></span></li>
+<li role="treeitem" aria-selected="false" tabindex="-1" data-path="movies/sci-fi"><span class="node"><span class="twist" aria-hidden="true"></span><span class="label">Sci-Fi</span><span class="n">2</span></span></li>
+</ul></li>
+<li role="treeitem" aria-expanded="false" aria-selected="false" tabindex="-1" data-path="music"><span class="node"><span class="twist" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></span><span class="label">Music</span><span class="n">4</span></span>
+<ul role="group">
+<li role="treeitem" aria-selected="false" tabindex="-1" data-path="music/jazz"><span class="node"><span class="twist" aria-hidden="true"></span><span class="label">Jazz</span><span class="n">2</span></span></li>
+<li role="treeitem" aria-selected="false" tabindex="-1" data-path="music/rock"><span class="node"><span class="twist" aria-hidden="true"></span><span class="label">Rock</span><span class="n">2</span></span></li>
+</ul></li>
+</ul></li>
+</ul>
+  </aside>
+  <div class="splitter" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize tree" aria-valuemin="160" aria-valuemax="360" aria-valuenow="220"></div>
+  <section class="grid-pane">
+    <nav class="crumbs" aria-label="Library path"><ol></ol></nav>
+    <table class="grid">
+      <thead>
+        <tr><th scope="col">Title</th><th scope="col">Creator</th><th scope="col">Genre</th><th scope="col" class="num">Year</th><th scope="col" class="num">Score</th></tr>
+      </thead>
+      <tbody>
+        <tr data-path="books/comedy"><th scope="row">Good Omens</th><td>Pratchett &amp; Gaiman</td><td>Books › Comedy</td><td class="num">1990</td><td class="num">4.3</td></tr>
+        <tr data-path="books/comedy"><th scope="row">Bossypants</th><td>Tina Fey</td><td>Books › Comedy</td><td class="num">2011</td><td class="num">3.9</td></tr>
+        <tr data-path="books/comedy"><th scope="row">Three Men in a Boat</th><td>Jerome K. Jerome</td><td>Books › Comedy</td><td class="num">1889</td><td class="num">3.8</td></tr>
+        <tr data-path="books/thrillers"><th scope="row">Gone Girl</th><td>Gillian Flynn</td><td>Books › Thrillers</td><td class="num">2012</td><td class="num">4.1</td></tr>
+        <tr data-path="books/thrillers"><th scope="row">The Da Vinci Code</th><td>Dan Brown</td><td>Books › Thrillers</td><td class="num">2003</td><td class="num">3.8</td></tr>
+        <tr data-path="books/thrillers"><th scope="row">The Girl with the Dragon Tattoo</th><td>Stieg Larsson</td><td>Books › Thrillers</td><td class="num">2005</td><td class="num">4.1</td></tr>
+        <tr data-path="books/mystery"><th scope="row">And Then There Were None</th><td>Agatha Christie</td><td>Books › Mystery</td><td class="num">1939</td><td class="num">4.3</td></tr>
+        <tr data-path="books/mystery"><th scope="row">The Name of the Rose</th><td>Umberto Eco</td><td>Books › Mystery</td><td class="num">1980</td><td class="num">4.1</td></tr>
+        <tr data-path="movies/drama"><th scope="row">The Godfather</th><td>Francis Ford Coppola</td><td>Movies › Drama</td><td class="num">1972</td><td class="num">4.7</td></tr>
+        <tr data-path="movies/drama"><th scope="row">Parasite</th><td>Bong Joon-ho</td><td>Movies › Drama</td><td class="num">2019</td><td class="num">4.5</td></tr>
+        <tr data-path="movies/sci-fi"><th scope="row">Blade Runner</th><td>Ridley Scott</td><td>Movies › Sci-Fi</td><td class="num">1982</td><td class="num">4.4</td></tr>
+        <tr data-path="movies/sci-fi"><th scope="row">Arrival</th><td>Denis Villeneuve</td><td>Movies › Sci-Fi</td><td class="num">2016</td><td class="num">4.2</td></tr>
+        <tr data-path="music/jazz"><th scope="row">Kind of Blue</th><td>Miles Davis</td><td>Music › Jazz</td><td class="num">1959</td><td class="num">4.8</td></tr>
+        <tr data-path="music/jazz"><th scope="row">A Love Supreme</th><td>John Coltrane</td><td>Music › Jazz</td><td class="num">1965</td><td class="num">4.7</td></tr>
+        <tr data-path="music/rock"><th scope="row">Rumours</th><td>Fleetwood Mac</td><td>Music › Rock</td><td class="num">1977</td><td class="num">4.5</td></tr>
+        <tr data-path="music/rock"><th scope="row">Abbey Road</th><td>The Beatles</td><td>Music › Rock</td><td class="num">1969</td><td class="num">4.6</td></tr>
+      </tbody>
+    </table>
+    <p class="status" role="status" aria-live="polite"></p>
+  </section>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Surface */
+  --ta-bg: light-dark(#ffffff, #1b1c20);                  /* Grid surface */
+  --ta-tree-bg: light-dark(#f4f5f7, #202226);             /* Tree pane */
+  --ta-head-bg: light-dark(#f4f5f7, #25272c);             /* Header row */
+  --ta-rule: light-dark(#e3e5ea, #34363d);                /* Dividers, 1px */
+  --ta-selected: light-dark(#e6edff, #263150);            /* Selected tree node */
+
+  /* @group Splitter */
+  --ta-tree-w: 220px;                                     /* Tree pane width; the splitter changes it, 160 to 360 */
+  --ta-split-w: 8px;                                      /* Splitter hit width; the line is 1px */
+  --ta-split-active: light-dark(#2a56d6, #8fb0ff);        /* Splitter line on hover, focus and drag */
+
+  /* @group Text */
+  --ta-text: light-dark(#1c1d21, #ececef);                /* Text; 14px, line height 20px */
+  --ta-muted: light-dark(#5d6169, #a0a4ae);               /* Counts, breadcrumb separators, status */
+  --ta-focus: light-dark(#2a56d6, #8fb0ff);               /* Focus ring */
+
+  /* @group Size */
+  --ta-row-h: 44px;                                       /* Row height, grid and tree */
+  --ta-indent: 16px;                                      /* Tree indent per level */
+}
+
+/* ---- Component ---- */
+.split { display: grid; grid-template-columns: var(--ta-tree-w) var(--ta-split-w) minmax(0, 1fr); min-height: 420px; background: var(--ta-bg); color: var(--ta-text); font: 14px/20px system-ui, sans-serif; }
+.tree-pane { background: var(--ta-tree-bg); padding: 8px 0; overflow: auto; }
+.grid-pane { padding: 0 0 8px; overflow: auto; }
+
+/* Tree */
+[role="tree"], [role="group"] { margin: 0; padding: 0; list-style: none; }
+[role="group"] [role="group"] { }
+[role="treeitem"] { outline: none; }
+.node { display: flex; align-items: center; height: var(--ta-row-h); padding-inline-end: 12px; cursor: pointer; }
+[role="group"] > [role="treeitem"] > .node { padding-inline-start: var(--ta-indent); }
+[role="group"] [role="group"] > [role="treeitem"] > .node { padding-inline-start: calc(var(--ta-indent) * 2); }
+.twist { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-inline: 8px 4px; flex: none; }
+.twist .icon { width: 16px; height: 16px; transition: rotate .12s; }
+[aria-expanded="true"] > .node .twist .icon { rotate: 90deg; }
+[aria-expanded="false"] > [role="group"] { display: none; }
+.label { flex: 1; }
+.n { font-size: 12px; color: var(--ta-muted); font-variant-numeric: tabular-nums; }
+[role="treeitem"][aria-selected="true"] > .node { background: var(--ta-selected); font-weight: 600; }
+[role="treeitem"]:focus-visible > .node { outline: 2px solid var(--ta-focus); outline-offset: -2px; }
+
+/* Splitter: a hairline in a wider hit area */
+.splitter { position: relative; cursor: col-resize; touch-action: none; }
+.splitter::after { content: ''; position: absolute; inset-block: 0; inset-inline: calc(50% - .5px); background: var(--ta-rule); }
+.splitter:is(:hover, :focus-visible, [data-drag])::after { inset-inline: calc(50% - 1.5px); background: var(--ta-split-active); }
+.splitter:focus-visible { outline: none; }
+
+/* Breadcrumb: where the grid is in the tree. The current level is text, not a link. */
+.crumbs ol { display: flex; flex-wrap: wrap; align-items: center; margin: 0; padding: 0 16px; min-height: var(--ta-row-h); list-style: none; }
+.crumbs li + li::before { content: '›'; margin-inline: 8px; color: var(--ta-muted); }
+.crumbs a { color: var(--ta-focus); text-decoration: none; padding: 12px 0; display: inline-block; }
+.crumbs a:hover { text-decoration: underline; }
+.crumbs a:focus-visible { outline: 2px solid var(--ta-focus); outline-offset: 2px; }
+.crumbs [aria-current] { font-weight: 600; }
+
+/* Grid */
+.grid { width: 100%; border-collapse: collapse; }
+.grid th, .grid td { height: var(--ta-row-h); padding: 0 16px; text-align: start; border-bottom: 1px solid var(--ta-rule); white-space: nowrap; }
+.grid thead th { background: var(--ta-head-bg); font-weight: 600; }
+.grid tbody th { font-weight: 500; }
+.grid tr[hidden] { display: none; }
+.grid tbody tr:nth-child(even of :not([hidden])) { background: var(--ta-tree-bg); }
+.num { text-align: end !important; font-variant-numeric: tabular-nums; }
+.status { margin: 8px 16px 0; font-size: 13px; color: var(--ta-muted); }
+
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; background: light-dark(#f3f4f6, #141518); }
+body[data-resizing] { cursor: col-resize; user-select: none; }
+@media (prefers-reduced-motion: reduce) { .twist .icon { transition: none; } }
+</style>
+
+<script type="text/plain" data-demo="js">
+// Three small parts, joined by one function, select(path):
+//   the tree (APG tree view keys), the grid filter, and the breadcrumb.
+const split = document.querySelector('.split');
+const tree = document.querySelector('[role=tree]');
+const rows = [...document.querySelectorAll('.grid tbody tr')];
+const crumbs = document.querySelector('.crumbs ol');
+const status = document.querySelector('.status');
+const items = () => [...tree.querySelectorAll('[role=treeitem]')];
+const nameOf = (li) => li.querySelector(':scope > .node .label').textContent;
+const byPath = (p) => items().find((li) => li.dataset.path === p);
+const parentItem = (li) => li.parentElement.closest('[role=treeitem]');
+// An item is on screen when every ancestor group is open.
+const shown = () => items().filter((li) => { for (let p = parentItem(li); p; p = parentItem(p)) if (p.getAttribute('aria-expanded') !== 'true') return false; return true; });
+
+function select(path) {
+  items().forEach((li) => { li.setAttribute('aria-selected', String(li.dataset.path === path)); });
+  // A row is in when its path is the node's path or sits under it.
+  let n = 0;
+  rows.forEach((r) => { const ok = path === '' || r.dataset.path === path || r.dataset.path.startsWith(path + '/'); r.hidden = !ok; if (ok) n++; });
+  // Breadcrumb: each ancestor is a link back up; the current node is plain text.
+  const chain = []; for (let li = byPath(path); li; li = parentItem(li)) chain.unshift(li);
+  crumbs.innerHTML = chain.map((li, k) => k === chain.length - 1
+    ? `<li><span aria-current="page">${nameOf(li)}</span></li>`
+    : `<li><a href="#" data-path="${li.dataset.path}">${nameOf(li)}</a></li>`).join('');
+  status.textContent = `${n} ${n === 1 ? 'item' : 'items'} in ${nameOf(byPath(path))}.`;
+}
+function focusItem(li) {
+  items().forEach((x) => { x.tabIndex = -1; });
+  li.tabIndex = 0; li.focus({ preventScroll: true });
+}
+
+tree.addEventListener('keydown', (e) => {
+  const li = e.target.closest('[role=treeitem]'); if (!li || e.target !== li) return;
+  const v = shown(), i = v.indexOf(li), open = li.getAttribute('aria-expanded');
+  let handled = true;
+  if (e.key === 'ArrowDown') focusItem(v[Math.min(i + 1, v.length - 1)]);
+  else if (e.key === 'ArrowUp') focusItem(v[Math.max(i - 1, 0)]);
+  else if (e.key === 'Home') focusItem(v[0]);
+  else if (e.key === 'End') focusItem(v[v.length - 1]);
+  else if (e.key === 'ArrowRight') { if (open === 'false') li.setAttribute('aria-expanded', 'true'); else if (open === 'true') focusItem(v[i + 1]); }
+  else if (e.key === 'ArrowLeft') { if (open === 'true') li.setAttribute('aria-expanded', 'false'); else if (parentItem(li)) focusItem(parentItem(li)); }
+  else if (e.key === 'Enter' || e.key === ' ') select(li.dataset.path);
+  else handled = false;
+  if (handled) e.preventDefault();
+});
+tree.addEventListener('click', (e) => {
+  const li = e.target.closest('[role=treeitem]'); if (!li) return;
+  focusItem(li); select(li.dataset.path);
+  if (e.target.closest('.twist') && li.hasAttribute('aria-expanded')) li.setAttribute('aria-expanded', String(li.getAttribute('aria-expanded') !== 'true'));
+});
+crumbs.addEventListener('click', (e) => {
+  const a = e.target.closest('a'); if (!a) return;
+  e.preventDefault(); select(a.dataset.path); focusItem(byPath(a.dataset.path));
+});
+
+// Splitter (APG window splitter): aria-valuenow is the tree width in px.
+const bar = document.querySelector('.splitter');
+function setWidth(w) { w = Math.max(160, Math.min(360, Math.round(w))); split.style.setProperty('--ta-tree-w', w + 'px'); bar.setAttribute('aria-valuenow', w); }
+let x0, w0;
+bar.addEventListener('pointerdown', (e) => { x0 = e.clientX; w0 = +bar.getAttribute('aria-valuenow'); bar.setPointerCapture(e.pointerId); bar.dataset.drag = ''; document.body.dataset.resizing = ''; });
+bar.addEventListener('pointermove', (e) => { if ('drag' in bar.dataset) setWidth(w0 + e.clientX - x0); });
+bar.addEventListener('pointerup', () => { delete bar.dataset.drag; delete document.body.dataset.resizing; });
+bar.addEventListener('keydown', (e) => {
+  const now = +bar.getAttribute('aria-valuenow');
+  const next = { ArrowRight: now + 10, ArrowLeft: now - 10, Home: 160, End: 360 }[e.key];
+  if (next !== undefined) { e.preventDefault(); setWidth(next); }
+});
+select('');
+</script>
+
+<script type="text/plain" data-demo="pin">
+// Rest state: Books > Comedy chosen, so the tree, breadcrumb and filtered grid all show.
+{
+  const li = [...document.querySelectorAll('[role=treeitem]')].find((x) => x.dataset.path === 'books/comedy');
+  li.click();
+}
+</script>
+
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="560" data-hint="Choose Books, then Comedy. The grid filters, the breadcrumb follows, and the splitter resizes the tree."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Tree</th><td>A navigation tree with the <code>tree</code> and <code>treeitem</code> roles. A node says <code>aria-expanded</code> if it has children and <code>aria-selected</code> if it is the one chosen.</td></tr>
+        <tr><th>Grid</th><td>A plain table of every item. The tree decides which rows show: the chosen node’s own and everything beneath.</td></tr>
+        <tr><th>Path</th><td>A breadcrumb above the grid. Each ancestor is a link back up; the current node is text with <code>aria-current</code>.</td></tr>
+        <tr><th>Counts</th><td>Each node shows how many items it holds, so the result of a choice is known before you make it.</td></tr>
+        <tr><th>Splitter</th><td>A focusable separator between the panes. <code>aria-valuenow</code> is the tree’s width in pixels, 160 to 360.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Values are ours, and the scores are invented sample data. The tree roles and keys follow the APG tree view, the splitter follows the APG window splitter, and the breadcrumb follows the APG breadcrumb pattern.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Choose a node</th><td>Enter, Space or a click selects it. The grid shows that node and everything under it.</td></tr>
+        <tr><th>Choose a parent</th><td>Books shows every genre’s titles, in the order of the table.</td></tr>
+        <tr><th>Open or close</th><td>→ and ← on the keyboard, or a click on the chevron. Opening does not change what the grid shows.</td></tr>
+        <tr><th>Breadcrumb link</th><td>Selects that ancestor and moves focus to its tree node.</td></tr>
+        <tr><th>Stripes</th><td>Count only the rows showing, so they stay even after a choice.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>↓</kbd> <kbd>↑</kbd></th><td>Next or previous visible tree node.</td></tr>
+          <tr><th><kbd>→</kbd></th><td>Closed node: open. Open node: move to its first child.</td></tr>
+          <tr><th><kbd>←</kbd></th><td>Open node: close. Otherwise: move to its parent.</td></tr>
+          <tr><th><kbd>Home</kbd> / <kbd>End</kbd></th><td>First or last visible node.</td></tr>
+          <tr><th><kbd>Enter</kbd> / <kbd>Space</kbd></th><td>Choose the node.</td></tr>
+          <tr><th><kbd>←</kbd> <kbd>→</kbd> on the splitter</th><td>Narrow or widen the tree by 10px; Home and End go to the limits.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>The tree and the grid are separate tab stops: one to move through the tree, one for the splitter, then the breadcrumb and the table.</li>
+          <li>The status line says how many items the choice shows, since the grid changes away from focus.</li>
+          <li>The APG window splitter page is marked as a revision in progress, so the keys here are the ones it names.</li>
+          <li>Selection uses <code>aria-selected</code> on the node, not just the fill.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

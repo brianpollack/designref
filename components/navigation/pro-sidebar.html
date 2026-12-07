@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pro Sidebar</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/navigation/pro-sidebar">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<div class="app">
+  <aside class="side" data-collapsed="false">
+    <div class="head">
+      <span class="logo" aria-hidden="true">P</span>
+      <span class="brand">Pro Sidebar</span>
+      <button class="collapse" type="button" aria-expanded="true" aria-controls="menu" aria-label="Collapse sidebar"><svg class="icon"><use href="#i-panel-left-close"/></svg></button>
+    </div>
+
+    <nav id="menu" class="menu" aria-label="Main">
+      <!-- Category: a heading, not a link. -->
+      <p class="cat">General</p>
+      <ul>
+        <li>
+          <!-- A group with children: details/summary gives the open state and the keyboard for free. -->
+          <details class="group" open>
+            <summary class="row"><svg class="icon"><use href="#i-layout-grid"/></svg><span class="title">Components</span><span class="tag hot">Hot</span></summary>
+            <ul class="sub">
+              <li><a class="row" href="#"><span class="title">Grid</span></a></li>
+              <li><a class="row" href="#"><span class="title">Layout</span></a></li>
+              <li>
+                <details class="group">
+                  <summary class="row"><span class="title">Forms</span></summary>
+                  <ul class="sub">
+                    <li><a class="row" href="#"><span class="title">Input</span></a></li>
+                    <li><a class="row" href="#"><span class="title">Select</span></a></li>
+                  </ul>
+                </details>
+              </li>
+            </ul>
+          </details>
+        </li>
+        <li>
+          <details class="group">
+            <summary class="row"><svg class="icon"><use href="#i-folder"/></svg><span class="title">Projects</span></summary>
+            <ul class="sub">
+              <li><a class="row" href="#"><span class="title">Q3 launch</span></a></li>
+              <li><a class="row" href="#"><span class="title">Research</span></a></li>
+            </ul>
+          </details>
+        </li>
+        <li><a class="row" href="#" aria-current="page"><svg class="icon"><use href="#i-bell"/></svg><span class="title">Alerts</span></a></li>
+      </ul>
+
+      <p class="cat">Extra</p>
+      <ul>
+        <li><a class="row" href="#"><svg class="icon"><use href="#i-file-text"/></svg><span class="title">Documentation</span><span class="tag beta">Beta</span></a></li>
+        <li><a class="row" href="#"><svg class="icon"><use href="#i-calendar"/></svg><span class="title">Calendar</span></a></li>
+        <li><a class="row" href="#"><svg class="icon"><use href="#i-star"/></svg><span class="title">Examples</span></a></li>
+      </ul>
+    </nav>
+  </aside>
+  <main class="content">
+    <p class="note">Hover an icon to see it move. Open a group with its chevron, or the keyboard.</p>
+    <p class="status" role="status" aria-live="polite">Nothing run yet.</p>
+  </main>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+  interpolate-size: allow-keywords;                           /* lets a sub-list animate to its content height with no JavaScript */
+
+  /* @group Size */
+  --ps-width: 260px;                                          /* Expanded width */
+  --ps-rail: 72px;                                            /* Collapsed width: icons only */
+  --ps-row-h: 44px;                                           /* Row height: a comfortable target */
+  --ps-indent: 20px;                                          /* Indent per nesting level */
+
+  /* @group Color */
+  --ps-bg: light-dark(#f4f6fb, #0c1e35);                      /* Sidebar surface */
+  --ps-fg: light-dark(#2b3440, #dfe3f0);                      /* Row text */
+  --ps-muted: light-dark(#50596a, #a3abc9);                   /* Category headings and chevrons */
+  --ps-hover: light-dark(#e4e9f4, #15294a);                   /* Row hover fill */
+  --ps-active-bg: light-dark(#dbe4fb, #1e3a63);               /* Current page fill */
+  --ps-active-fg: light-dark(#14306b, #ffffff);               /* Current page text and icon */
+  --ps-accent: light-dark(#2b59e0, #8ea6ff);                  /* Logo tile and focus ring */
+  --ps-rule: light-dark(#dfe3ea, #22385a);                    /* Divider under the head */
+
+  /* @group Tags */
+  --ps-hot-bg: light-dark(#8a1fd9, #ab2dff);                  /* Hot tag fill: 6.4:1 with white text in light, 4.6:1 in dark */
+  --ps-beta-bg: light-dark(#05700a, #0d7a12);                 /* Beta tag fill: 6.3:1 with white text in light, 5.5:1 in dark */
+  --ps-tag-fg: #ffffff;                                       /* Tag label */
+
+  /* @group Motion (ours) */
+  --ps-dur: 300ms;                                            /* Sub-list open and close, and the chevron turn */
+  --ps-ease: cubic-bezier(.2, 0, 0, 1);
+}
+
+/* ---- Component ---- */
+.side {
+  width: var(--ps-width);
+  box-sizing: border-box;
+  padding: 16px 12px;
+  background: var(--ps-bg);
+  color: var(--ps-fg);
+  border-right: 1px solid var(--ps-rule);
+  transition: width var(--ps-dur) var(--ps-ease);
+  overflow: hidden;
+}
+.side[data-collapsed="true"] { width: var(--ps-rail); }
+
+.head { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 6px 14px; margin-bottom: 8px; border-bottom: 1px solid var(--ps-rule); }
+.logo { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 8px; background: var(--ps-accent); color: #ffffff; font: 700 20px/1 system-ui, sans-serif; }
+.brand { flex: 1; font: 600 17px/24px system-ui, sans-serif; white-space: nowrap; }
+.collapse { width: 36px; height: 36px; flex: none; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--ps-fg); cursor: pointer; }
+.collapse:hover { background: var(--ps-hover); }
+
+/* Category headings: small caps-like, muted, with space above the second category. */
+.cat { margin: 14px 10px 6px; font: 600 11px/16px system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--ps-muted); transition: opacity var(--ps-dur); }
+.menu ul { margin: 0; padding: 0; list-style: none; }
+.sub { padding-left: var(--ps-indent); }
+
+/* Row: the same for links and group summaries. The icon sits in a fixed column so labels line up. */
+.row {
+  display: flex; align-items: center; gap: 10px; min-height: var(--ps-row-h); padding: 0 10px;
+  border-radius: 8px; color: inherit; text-decoration: none; font: 500 14px/20px system-ui, sans-serif; cursor: pointer; list-style: none;
+}
+.row:hover { background: var(--ps-hover); }
+.row:focus-visible { outline: 2px solid var(--ps-accent); outline-offset: -2px; }
+.row[aria-current="page"] { background: var(--ps-active-bg); color: var(--ps-active-fg); }
+.row[aria-current="page"] .icon { color: var(--ps-active-fg); }
+.title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.icon { width: 20px; height: 20px; flex: none; color: var(--ps-muted); }
+
+/* Icon shake: the same swing as the pen, as a short ease that runs once when the row is hovered. */
+.row:hover .icon { animation: ps-swing .5s ease-in-out 1 alternate; color: var(--ps-fg); }
+@keyframes ps-swing {
+  0%, 30%, 50%, 70%, 100% { transform: rotate(0deg); }
+  10% { transform: rotate(10deg); }
+  40% { transform: rotate(-10deg); }
+  60% { transform: rotate(5deg); }
+  80% { transform: rotate(-5deg); }
+}
+
+/* Tags: a small pill after the title. */
+.tag { flex: none; padding: 2px 7px; border-radius: 4px; font: 700 11px/16px system-ui, sans-serif; color: var(--ps-tag-fg); }
+.tag.hot { background: var(--ps-hot-bg); }
+.tag.beta { background: var(--ps-beta-bg); }
+
+/* Chevron on the right of a group summary: a rotated border that turns down when the group opens. */
+.group > summary { list-style: none; }
+.group > summary::-webkit-details-marker { display: none; }
+.group > summary::after {
+  content: ""; flex: none; width: 6px; height: 6px; margin-left: 6px;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg); transition: transform var(--ps-dur) var(--ps-ease);
+}
+.group[open] > summary::after { transform: rotate(45deg); }
+
+/* Sub-lists animate with ::details-content, so the open and close need no script. */
+.group::details-content {
+  block-size: 0; overflow: hidden;
+  content-visibility: hidden;
+  transition: block-size var(--ps-dur) var(--ps-ease), content-visibility var(--ps-dur) allow-discrete;
+}
+.group[open]::details-content { block-size: auto; content-visibility: visible; }
+@starting-style { .group[open]::details-content { block-size: 0; } }
+
+/* Collapsed: icons only. Labels, tags, headings and chevrons leave the layout, and sub-lists hide.
+   Sub-menu flyouts are a separate concept (Icon Rail with Flyouts). */
+.side[data-collapsed="true"] .title,
+.side[data-collapsed="true"] .tag,
+.side[data-collapsed="true"] .cat,
+.side[data-collapsed="true"] .brand,
+.side[data-collapsed="true"] .group > summary::after { display: none; }
+.side[data-collapsed="true"] .group::details-content { display: none; }
+.side[data-collapsed="true"] .row { justify-content: center; padding: 0; }
+.side[data-collapsed="true"] .head { justify-content: center; }   /* the collapse button stays, so the rail can be expanded again */
+
+.side[data-collapsed="true"] + .content { margin-left: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .side, .cat, .group > summary::after, .group::details-content { transition: none; }
+  .row:hover .icon { animation: none; }
+}
+@media (forced-colors: active) {
+  .row[aria-current="page"] { outline: 2px solid Highlight; }
+  .tag { border: 1px solid CanvasText; }
+}
+
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; background: light-dark(#ffffff, #071426); color: light-dark(#2b3440, #dfe3f0); font: 14px/20px system-ui, sans-serif; }
+.app { display: flex; min-height: 520px; }
+.content { flex: 1; padding: 16px; display: grid; gap: 12px; align-content: start; }
+.note, .status { margin: 0; font-size: 13px; color: light-dark(#50596a, #a3abc9); }
+</style>
+
+<script type="text/plain" data-demo="js">
+// Collapse toggles the rail. The button's aria-expanded and label say what it does next.
+// Open and close of groups needs no script: details/summary does it, and the animation is CSS.
+const side = document.querySelector('.side');
+const button = document.querySelector('.collapse');
+const status = document.querySelector('.status');
+button.addEventListener('click', () => {
+  const collapsed = side.dataset.collapsed !== 'true';
+  side.dataset.collapsed = String(collapsed);
+  button.setAttribute('aria-expanded', String(!collapsed));
+  button.setAttribute('aria-label', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+  status.textContent = collapsed ? 'Sidebar collapsed to icons.' : 'Sidebar expanded.';
+});
+</script>
+
+<script type="text/plain" data-demo="pin">
+// Rest state: the sidebar expanded with the Components group open, as it first appears.
+{ }
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="520" data-hint="Hover an icon to see it move. Open the Components group, then Forms inside it. Collapse the sidebar to icons."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Head</th><td>A logo tile, the product name and the collapse button.</td></tr>
+        <tr><th>Category</th><td>An uppercase heading that groups rows, such as General and Extra. It is text, not a link.</td></tr>
+        <tr><th>Row</th><td>44px tall: an icon in a fixed 20px column, the title, and an optional tag. The current page is filled.</td></tr>
+        <tr><th>Group</th><td>A row that opens a sub-list. The chevron sits on the right and turns when open.</td></tr>
+        <tr><th>Tag</th><td>A short pill such as Hot or Beta. The label is text, so a screen reader reads it.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">The layout, categories, tags and sub-list nesting are from the Pro Sidebar template by Mohamed Azouaoui on CodePen. The colors, the 260px and 72px widths, the icon set (Lucide, not Remix) and the CSS are ours; the pen’s license isn’t stated, so none of its code is copied.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Groups</th><td>A native <code>details</code> element. Open and close animate to the content’s height with <code>::details-content</code> and <code>interpolate-size</code>, with no script.</td></tr>
+        <tr><th>Chevron</th><td>A rotated border on the summary. It turns 90° as the group opens, over 300ms.</td></tr>
+        <tr><th>Icon shake</th><td>Hovering a row swings its icon once, through ±10° to ±5°, over 500ms. Reduced motion stops it.</td></tr>
+        <tr><th>Collapse</th><td>Narrows the sidebar to 72px and keeps only the icons. Sub-lists and labels leave the layout.</td></tr>
+        <tr><th>Current page</th><td>One row marked with <code>aria-current="page"</code> takes the active fill and icon color.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves through the collapse button, the group summaries and the rows.</td></tr>
+          <tr><th><kbd>Enter</kbd> <kbd>Space</kbd></th><td>Opens or closes a group, or follows a link.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>Categories are headings in the navigation landmark, so a screen reader can jump between them.</li>
+          <li>Each group summary is a real button of the details element, and its open state is announced.</li>
+          <li>The shake is decoration; the row’s name and state carry the meaning.</li>
+          <li>The tag labels are white on their fills: 4.6:1 at the lowest (Hot, dark theme), which passes the 4.5:1 for small text. Each figure was computed from the hex values.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

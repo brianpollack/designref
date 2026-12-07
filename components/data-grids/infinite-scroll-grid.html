@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Infinite Scroll</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/data-grids/infinite-scroll-grid">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<div class="surface">
+  <p class="count" role="status" aria-live="polite">Loading…</p>
+  <!-- Rows are not all in the page, so the table declares its full size and each row its position. -->
+  <div class="scroller" tabindex="0" role="region" aria-label="Orders, scrollable">
+    <table class="grid" aria-rowcount="101">
+      <thead>
+        <tr aria-rowindex="1"><th scope="col">Order</th><th scope="col">Customer</th><th scope="col" class="num">Amount</th><th scope="col">Status</th></tr>
+      </thead>
+      <tbody aria-busy="false"></tbody>
+    </table>
+    <div class="sentinel" aria-hidden="true"></div>
+  </div>
+  <button type="button" class="more tog">Load more</button>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Surface */
+  --is-bg: light-dark(#ffffff, #1b1c20);                  /* Table surface */
+  --is-head-bg: light-dark(#f4f5f7, #25272c);             /* Header row fill */
+  --is-rule: light-dark(#e3e5ea, #34363d);                /* Row divider, 1px */
+
+  /* @group Skeleton */
+  --is-skel: light-dark(#e3e5ea, #343740);                /* Placeholder bar */
+  --is-skel-hi: light-dark(#f1f2f5, #41444e);             /* Highlight that sweeps across it */
+  --is-skel-time: 1.2s;                                   /* One sweep */
+
+  /* @group Text */
+  --is-text: light-dark(#1c1d21, #ececef);                /* Cell text; 14px, line height 20px */
+  --is-muted: light-dark(#5d6169, #a0a4ae);               /* Count line */
+  --is-focus: light-dark(#2a56d6, #8fb0ff);               /* Focus ring */
+
+  /* @group Size */
+  --is-row-h: 40px;                                       /* Row height */
+  --is-pre: 120px;                                        /* How far before the end the next block starts loading */
+}
+
+/* ---- Component ---- */
+.scroller { max-height: 320px; overflow: auto; background: var(--is-bg); }
+.scroller:focus-visible { outline: 2px solid var(--is-focus); outline-offset: -2px; }
+.grid { width: 100%; border-collapse: separate; border-spacing: 0; color: var(--is-text); font: 14px/20px system-ui, sans-serif; }
+.grid th, .grid td { height: var(--is-row-h); padding: 0 16px; text-align: start; border-bottom: 1px solid var(--is-rule); background: var(--is-bg); }
+.grid thead th { position: sticky; top: 0; z-index: 1; background: var(--is-head-bg); font-weight: 600; }
+.grid tbody th { font-weight: 500; }
+.num { text-align: end !important; font-variant-numeric: tabular-nums; }
+.sentinel { height: 1px; margin-top: calc(var(--is-pre) * -1); position: relative; }
+
+/* Skeleton rows hold the place of rows on their way: the bar sweeps, then data replaces it. */
+.skel i { display: block; height: 12px; border-radius: 4px; background: linear-gradient(90deg, var(--is-skel) 30%, var(--is-skel-hi) 50%, var(--is-skel) 70%) 0 0 / 300% 100%; animation: skel var(--is-skel-time) linear infinite; }
+@keyframes skel { to { background-position: -150% 0; } }
+.skel i.w1 { width: 70%; } .skel i.w2 { width: 90%; } .skel i.w3 { width: 50%; margin-inline-start: auto; } .skel i.w4 { width: 60%; }
+
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; background: light-dark(#f3f4f6, #141518); color: light-dark(#1c1d21, #ececef); font: 14px/20px system-ui, sans-serif; }
+.surface { padding: 16px; display: grid; gap: 12px; }
+.count { margin: 0; font-size: 13px; color: var(--is-muted); }
+.tog { min-height: 44px; justify-self: start; padding: 0 16px; border: 1px solid light-dark(#c9ced8, #444853); border-radius: 999px; background: transparent; color: inherit; font: 500 14px/20px system-ui, sans-serif; cursor: pointer; }
+.tog:focus-visible { outline: 2px solid var(--is-focus); outline-offset: 2px; }
+.tog[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .skel i { animation: none; } }
+</style>
+
+<script type="text/plain" data-demo="js">
+// A fake server: 100 orders in blocks of 20 with a short delay. The sentinel sits just
+// above the end of the scroller; when it comes into view the next block is requested.
+// Load more does the same by button, for keyboard users and for reaching the page's end.
+const TOTAL = 100, BLOCK = 20;
+const scroller = document.querySelector('.scroller');
+const tbody = document.querySelector('tbody');
+const count = document.querySelector('.count');
+const more = document.querySelector('.more');
+const names = ['Alder & Pine', 'Brightwater', 'Cobalt Works', 'Dunmore Foods', 'Ember Labs', 'Fernhill', 'Garnet Co.'];
+const states = ['Shipped', 'Packed', 'Pending', 'Delivered'];
+let loaded = 0, loading = false;
+
+const rowHtml = (i) => `<tr aria-rowindex="${i + 2}"><th scope="row">#${1000 + i}</th><td>${names[i % names.length].replace('&', '&amp;')}</td><td class="num">$${(((i * 7919) % 9000) + 100).toLocaleString('en-US')}.00</td><td>${states[i % 4]}</td></tr>`;
+const skelHtml = '<tr class="skel" aria-hidden="true"><th scope="row"><i class="w1"></i></th><td><i class="w2"></i></td><td><i class="w3"></i></td><td><i class="w4"></i></td></tr>';
+
+function load() {
+  if (loading || loaded >= TOTAL) return;
+  loading = true;
+  tbody.setAttribute('aria-busy', 'true');                       // tells assistive tech the list is changing
+  tbody.insertAdjacentHTML('beforeend', skelHtml.repeat(3));
+  count.textContent = 'Loading more rows…';
+  setTimeout(() => {
+    tbody.querySelectorAll('.skel').forEach((r) => r.remove());
+    const n = Math.min(BLOCK, TOTAL - loaded);
+    tbody.insertAdjacentHTML('beforeend', Array.from({ length: n }, (_, k) => rowHtml(loaded + k)).join(''));
+    loaded += n;
+    tbody.setAttribute('aria-busy', 'false');
+    const done = loaded >= TOTAL;
+    count.textContent = done ? `All ${TOTAL} rows loaded.` : `Showing ${loaded} of ${TOTAL} rows.`;
+    more.hidden = done;
+    loading = false;
+  }, 700);
+}
+
+new IntersectionObserver((e) => { if (e[0].isIntersecting) load(); }, { root: scroller }).observe(document.querySelector('.sentinel'));
+more.addEventListener('click', load);
+load();
+</script>
+
+<script type="text/plain" data-demo="pin">
+// Rest state: the first block has loaded after its delay. Nothing to simulate.
+{ }
+</script>
+
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="520" data-hint="Scroll the table to its end: the next 20 rows load. Load more does the same from the keyboard."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Scroller</th><td>A focusable, labelled region with a height cap. It scrolls; the page around it does not.</td></tr>
+        <tr><th>Sentinel</th><td>A 1px element 120px above the scroller’s end, watched by an <code>IntersectionObserver</code> rooted in the scroller. It starts the next load before the end is reached.</td></tr>
+        <tr><th>Skeleton rows</th><td>Three placeholder rows while a block loads. They are hidden from assistive tech.</td></tr>
+        <tr><th>Status line</th><td>“Showing 40 of 100 rows”, in a polite live region.</td></tr>
+        <tr><th>Load more</th><td>A real button below the table. It is the keyboard path and the way to reach the end of the page.</td></tr>
+        <tr><th>Row positions</th><td><code>aria-rowcount</code> on the table and <code>aria-rowindex</code> on each row, since most rows are not in the page yet.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Values are ours. Loading in blocks follows AG Grid’s infinite scrolling; skeleton rows over spinners follow Carbon’s loading guidance; Load more as a fallback follows Nielsen Norman Group’s advice on infinite scroll.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Scrolling</th><td>The next block of 20 loads when the sentinel enters the scroller’s view.</td></tr>
+        <tr><th>While loading</th><td>The body is <code>aria-busy</code>, skeleton rows show, and a second request cannot start.</td></tr>
+        <tr><th>End of data</th><td>The sentinel stops loading, the button disappears and the status says all rows are loaded.</td></tr>
+        <tr><th>Sorting and filtering</th><td>Must happen on the server: client-side sorting only sees the rows loaded so far.</td></tr>
+        <tr><th>Left out</th><td>Keeping the scroll position across Back, and removing old rows. A product that scrolls this far should do both.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Focuses the scroller, then Load more.</td></tr>
+          <tr><th><kbd>↑</kbd> <kbd>↓</kbd> <kbd>Page Down</kbd></th><td>Scroll the focused region; reaching the end loads the next block.</td></tr>
+          <tr><th><kbd>Enter</kbd></th><td>On Load more: loads the next block.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>The scroller has a tab stop and a name, or a keyboard user cannot reach its rows.</li>
+          <li>The body sets <code>aria-busy</code> while rows are added, then clears it.</li>
+          <li>New rows do not move focus. The status line says what changed.</li>
+          <li>The APG feed pattern covers articles. Rows of a table keep the table roles, so this uses the table with row positions instead.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

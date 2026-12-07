@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>List and Grid Toggle</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/toggles/view-toggle">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<!-- Two radio buttons with text labels in a pill. A thumb slides under the checked label, and the results
+     re-flow as a list or a grid. The layout follows the checked radio through :has(), so no script is needed. -->
+<div class="app">
+  <div class="vt">
+    <div class="vt-bar">
+      <span class="vt-count">3 places to stay</span>
+      <div class="vt-seg" role="radiogroup" aria-label="Show results as">
+        <span class="vt-thumb" aria-hidden="true"></span>
+        <label class="vt-opt">
+          <input type="radio" name="vt" value="list" checked>
+          <svg class="icon" aria-hidden="true"><use href="#i-list"/></svg><span>List</span>
+        </label>
+        <label class="vt-opt">
+          <input type="radio" name="vt" value="grid">
+          <svg class="icon" aria-hidden="true"><use href="#i-layout-grid"/></svg><span>Grid</span>
+        </label>
+      </div>
+    </div>
+
+    <ul class="vt-results">
+      <li class="vt-item">
+        <span class="vt-photo" aria-hidden="true"></span>
+        <span class="vt-body">
+          <span class="vt-name">Alfama guesthouse</span>
+          <span class="vt-meta">Lisbon · 0.5 km from the river · Breakfast included</span>
+        </span>
+        <span class="vt-price">$96 a night</span>
+      </li>
+      <li class="vt-item">
+        <span class="vt-photo" aria-hidden="true"></span>
+        <span class="vt-body">
+          <span class="vt-name">Baixa apartment</span>
+          <span class="vt-meta">Lisbon · Lift and kitchen · Free cancellation</span>
+        </span>
+        <span class="vt-price">$128 a night</span>
+      </li>
+      <li class="vt-item">
+        <span class="vt-photo" aria-hidden="true"></span>
+        <span class="vt-body">
+          <span class="vt-name">Belém studio</span>
+          <span class="vt-meta">Lisbon · Near the tower · Balcony</span>
+        </span>
+        <span class="vt-price">$74 a night</span>
+      </li>
+    </ul>
+  </div>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Size */
+  --vt-h: 40px;                                             /* Option height */
+  --vt-pad: 14px;                                           /* Option side padding */
+  --vt-radius: 999px;                                       /* Pill */
+
+  /* @group Color */
+  --vt-track: light-dark(#eef0f4, #262930);                 /* Pill background */
+  --vt-thumb: light-dark(#ffffff, #3a3f4b);                 /* Sliding thumb under the checked option */
+  --vt-on: light-dark(#1c1d21, #ffffff);                    /* Checked label and icon: 17:1 light, above 10:1 dark */
+  --vt-off: light-dark(#4a4f5c, #c4c8d0);                   /* Unchecked label and icon */
+  --vt-line: light-dark(#e6e8ec, #2c2f36);                  /* Result dividers */
+  --vt-text: light-dark(#1c1d21, #ececef);                  /* Result names */
+  --vt-muted: light-dark(#5d6169, #a0a4ae);                 /* Result details */
+  --vt-photo: light-dark(#d9e2f0, #2f3a4d);                 /* Placeholder photo */
+  --vt-focus: light-dark(#2b59e0, #8ea6ff);                 /* Focus ring */
+
+  /* @group Motion */
+  --vt-dur: .2s;                                            /* Thumb slide and re-flow */
+  --vt-ease: cubic-bezier(.2, 0, 0, 1);                     /* Standard easing */
+}
+
+/* ---- Component ---- */
+.vt-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.vt-seg {
+  position: relative;
+  display: inline-grid;
+  grid-auto-flow: column;
+  padding: 4px;
+  border-radius: var(--vt-radius);
+  background: var(--vt-track);
+}
+.vt-thumb {
+  position: absolute;
+  inset-block: 4px;
+  inset-inline-start: 4px;
+  inline-size: calc((100% - 8px) / 2);
+  border-radius: var(--vt-radius);
+  background: var(--vt-thumb);
+  box-shadow: 0 1px 2px rgb(0 0 0 / .12);
+  transition: translate var(--vt-dur) var(--vt-ease);
+}
+/* The thumb moves one option to the right when Grid is checked */
+.vt-seg:has(input[value="grid"]:checked) .vt-thumb { translate: 100% 0; }
+.vt-opt {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  block-size: var(--vt-h);
+  padding: 0 var(--vt-pad);
+  border-radius: var(--vt-radius);
+  color: var(--vt-off);
+  font: 500 14px/20px var(--vt-font);
+  cursor: pointer;
+  transition: color var(--vt-dur) var(--vt-ease);
+}
+.vt-opt .icon {
+  inline-size: 16px;
+  block-size: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.vt-opt input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.vt-opt:has(input:checked) { color: var(--vt-on); }
+.vt-opt:has(input:focus-visible) { outline: 2px solid var(--vt-focus); outline-offset: 2px; }
+
+/* Results: a list by default, a grid when Grid is checked */
+.vt-results { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; transition: none; }
+.vt-item {
+  display: grid;
+  grid-template-columns: 96px 1fr auto;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  border-block-end: 1px solid var(--vt-line);
+}
+.vt-item:last-child { border-block-end: 0; }
+.vt-photo { display: block; inline-size: 96px; block-size: 72px; border-radius: 6px; background: var(--vt-photo); }
+.vt-body { display: grid; gap: 2px; min-inline-size: 0; }
+.vt-name { font: 600 15px/20px var(--vt-font); color: var(--vt-text); }
+.vt-meta { font: 400 13px/18px var(--vt-font); color: var(--vt-muted); }
+.vt-price { font: 600 15px/20px var(--vt-font); color: var(--vt-text); white-space: nowrap; }
+
+.vt:has(input[value="grid"]:checked) .vt-results {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.vt:has(input[value="grid"]:checked) .vt-item {
+  grid-template-columns: 1fr;
+  align-items: start;
+  gap: 10px;
+  padding: 0;
+  border-block-end: 0;
+}
+.vt:has(input[value="grid"]:checked) .vt-photo { inline-size: 100%; block-size: 96px; }
+.vt:has(input[value="grid"]:checked) .vt-price { order: 3; }
+
+/* Reduced motion: the thumb jumps */
+@media (prefers-reduced-motion: reduce) {
+  .vt-thumb, .vt-opt { transition: none; }
+}
+
+/* Forced colors: the checked option is marked by an outline */
+@media (forced-colors: active) {
+  .vt-thumb { background: Highlight; }
+  .vt-opt:has(input:checked) { color: HighlightText; }
+  .vt-opt { color: CanvasText; }
+}
+
+/* ---- Demo surface (not part of the component) ---- */
+:root { --vt-font: system-ui, sans-serif; }
+body {
+  margin: 0;
+  background: light-dark(#ffffff, #17181c);
+  color: var(--vt-text);
+  font: 400 15px/20px var(--vt-font);
+}
+.app { max-width: 640px; margin: 0 auto; padding: 20px 24px 32px; }
+.vt-count { font: 600 15px/20px var(--vt-font); color: var(--vt-text); }
+</style>
+
+<script type="text/plain" data-demo="pin">
+{
+  // The rest state is in the markup: the list is checked.
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="520" data-hint="Tab to the group and use the arrow keys. The results change layout with the choice."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Pill</th><td>Two options in a 4px-padded track, 40px high. The checked option sits on a white thumb.</td></tr>
+        <tr><th>Labels</th><td>“List” and “Grid”, text first, with a small icon. The words say what the option does; the icon only supports them.</td></tr>
+        <tr><th>Results</th><td>The same items laid out either way. The choice changes the layout, not the content.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Recreated from the idea in Booking.com’s search results, which use a radio segmented control with a sliding indicator and the words List and Grid. The icons are Tabler’s list and layout-grid. Our own colors; the checked label is 17:1 in light mode.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Exclusive</th><td>One view is always on. Two radio buttons are one choice, which is why this is not two toggle buttons.</td></tr>
+        <tr><th>Labels</th><td>Words first, then the icon. A user who reads “Grid” knows what happens without learning the icon.</td></tr>
+        <tr><th>Applies at once</th><td>The results re-flow when the choice changes; nothing is submitted.</td></tr>
+        <tr><th>Remembered</th><td>A production page should keep the choice for the next visit. This demo does not.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Enters the group at the checked option, and leaves it.</td></tr>
+          <tr><th><kbd>←</kbd> <kbd>→</kbd></th><td>Moves to the other option and selects it.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>The group is a radio group with an <code>aria-label</code> “Show results as”, so the choice has a name.</li>
+          <li>The thumb is decoration; the checked radio carries the state.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Theme Icon Button</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/toggles/theme-icon-button">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<!-- One icon button holds the theme. Both the sun and the moon are in the markup; the one for the current
+     theme shows. The button’s name includes the theme, and aria-live announces the change after a click. -->
+<div class="app">
+
+  <section class="group">
+    <h2 class="cap">A page header, light</h2>
+    <header class="bar" data-bar="light">
+      <span class="bar-title">Field notes</span>
+      <button class="tib" type="button" data-theme="light" aria-label="Theme: light" aria-live="polite" title="Switch between light and dark">
+        <svg class="icon i-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+        <svg class="icon i-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+    </header>
+  </section>
+
+  <section class="group">
+    <h2 class="cap">The same header, dark</h2>
+    <header class="bar" data-bar="dark">
+      <span class="bar-title">Field notes</span>
+      <button class="tib" type="button" data-theme="dark" aria-label="Theme: dark" aria-live="polite" title="Switch between light and dark">
+        <svg class="icon i-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+        <svg class="icon i-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+    </header>
+  </section>
+
+  <section class="group">
+    <h2 class="cap">States, light and dark, forced so they read side by side</h2>
+    <div class="states">
+      <span class="state-name">Rest</span>
+      <button class="tib" type="button" data-theme="light" aria-label="Theme: light"><svg class="icon i-sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="icon i-moon" aria-hidden="true"><use href="#i-moon"/></svg></button>
+      <button class="tib" type="button" data-theme="dark" aria-label="Theme: dark"><svg class="icon i-sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="icon i-moon" aria-hidden="true"><use href="#i-moon"/></svg></button>
+      <span class="state-name">Focus</span>
+      <button class="tib is-focus" type="button" data-theme="light" aria-label="Theme: light"><svg class="icon i-sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="icon i-moon" aria-hidden="true"><use href="#i-moon"/></svg></button>
+      <button class="tib is-focus" type="button" data-theme="dark" aria-label="Theme: dark"><svg class="icon i-sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="icon i-moon" aria-hidden="true"><use href="#i-moon"/></svg></button>
+    </div>
+  </section>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Size */
+  --tib-size: 40px;                                         /* Button diameter: a 40px target, with 24px of icon inside */
+  --tib-icon: 22px;                                         /* Sun and moon icon size */
+
+  /* @group Color: button */
+  --tib-bg: light-dark(#eef0f4, #2c2f36);                   /* Button fill */
+  --tib-fg: light-dark(#1c1d21, #ececef);                   /* Sun or moon: 17:1 on the light fill, above 10:1 in dark */
+  --tib-hover: light-dark(#e1e4eb, #383c45);                /* Hover fill */
+
+  /* @group Color: headers, fixed in both page themes so each sample shows its own theme */
+  --tib-page: light-dark(#ffffff, #ffffff);                 /* Light header background */
+  --tib-page-ink: light-dark(#1c1d21, #1c1d21);             /* Light header title */
+  --tib-light-btn: light-dark(#eef0f4, #eef0f4);            /* Light header button fill */
+  --tib-light-hover: light-dark(#e1e4eb, #e1e4eb);          /* Light header button, hovered */
+  --tib-light-fg: light-dark(#1c1d21, #1c1d21);             /* Light header icon */
+  --tib-page-dark: light-dark(#17181c, #17181c);            /* Dark header background */
+  --tib-page-dark-ink: light-dark(#ececef, #ececef);        /* Dark header title */
+  --tib-dark-btn: light-dark(#2c2f36, #2c2f36);             /* Dark header button fill */
+  --tib-dark-hover: light-dark(#383c45, #383c45);           /* Dark header button, hovered */
+  --tib-dark-fg: light-dark(#ececef, #ececef);              /* Dark header icon */
+
+  /* @group Color: other */
+  --tib-focus: light-dark(#2b59e0, #8ea6ff);                /* Focus ring */
+
+  /* @group Motion */
+  --tib-dur: .3s;                                           /* Icon crossfade and turn */
+  --tib-ease: cubic-bezier(.2, 0, 0, 1);                    /* Standard easing */
+}
+
+/* ---- Component ---- */
+.tib {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: var(--tib-size);
+  block-size: var(--tib-size);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--tib-bg);
+  color: var(--tib-fg);
+  cursor: pointer;
+  transition: background-color var(--tib-dur) var(--tib-ease);
+}
+.tib:hover { background: var(--tib-hover); }
+.tib:focus-visible, .tib.is-focus {
+  outline: 2px solid var(--tib-focus);
+  outline-offset: 2px;
+}
+.tib svg {
+  grid-area: 1 / 1;
+  inline-size: var(--tib-icon);
+  block-size: var(--tib-icon);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  transition:
+    opacity var(--tib-dur) var(--tib-ease),
+    rotate var(--tib-dur) var(--tib-ease),
+    scale var(--tib-dur) var(--tib-ease);
+}
+
+/* Light: the sun shows; the moon waits turned back and small */
+.tib[data-theme="light"] .i-moon { opacity: 0; rotate: -90deg; scale: .6; }
+.tib[data-theme="light"] .i-sun { opacity: 1; rotate: 0deg; scale: 1; }
+
+/* Dark: the moon shows; the sun turns away and shrinks */
+.tib[data-theme="dark"] .i-sun { opacity: 0; rotate: 90deg; scale: .6; }
+.tib[data-theme="dark"] .i-moon { opacity: 1; rotate: 0deg; scale: 1; }
+
+/* The demo headers take the theme: each keeps its own fixed colors */
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--tib-page);
+  color: var(--tib-page-ink);
+  box-shadow: 0 1px 3px rgb(0 0 0 / .08);
+}
+.bar[data-bar="light"] .tib { background: var(--tib-light-btn); color: var(--tib-light-fg); }
+.bar[data-bar="light"] .tib:hover { background: var(--tib-light-hover); }
+.bar[data-bar="dark"] { background: var(--tib-page-dark); color: var(--tib-page-dark-ink); }
+.bar[data-bar="dark"] .tib { background: var(--tib-dark-btn); color: var(--tib-dark-fg); }
+.bar[data-bar="dark"] .tib:hover { background: var(--tib-dark-hover); }
+.bar-title { font: 600 16px/24px system-ui, sans-serif; }
+
+/* Reduced motion: the icons swap at once */
+@media (prefers-reduced-motion: reduce) {
+  .tib, .tib svg { transition: none; }
+}
+
+/* Forced colors: the button keeps its outline */
+@media (forced-colors: active) {
+  .tib { background: Canvas; color: CanvasText; outline: 1px solid CanvasText; outline-offset: -1px; }
+}
+
+/* ---- Demo surface (not part of the component) ---- */
+body {
+  margin: 0;
+  background: light-dark(#f7f8fa, #101114);
+  color: light-dark(#1c1d21, #ececef);
+  font: 400 15px/20px system-ui, sans-serif;
+}
+.app { max-width: 640px; margin: 0 auto; padding: 20px 24px 32px; }
+.group { margin-top: 24px; }
+.group:first-child { margin-top: 0; }
+.cap {
+  margin: 0 0 12px;
+  font: 600 12px/16px system-ui, sans-serif;
+  color: light-dark(#5d6169, #a0a4ae);
+}
+.states {
+  display: grid;
+  grid-template-columns: 96px repeat(2, 40px);
+  column-gap: 24px;
+  row-gap: 12px;
+  align-items: center;
+  justify-content: start;
+}
+.states .state-name { color: light-dark(#1c1d21, #ececef); }
+</style>
+
+<script type="text/plain" data-demo="js">
+// The theme is the button’s state. A click flips it; the icon and the name follow. The sun and moon
+// are both in the markup, so CSS shows the one that matches data-theme.
+document.querySelectorAll('.tib').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const next = btn.dataset.theme === 'light' ? 'dark' : 'light';
+    btn.dataset.theme = next;
+    btn.setAttribute('aria-label', `Theme: ${next}`);
+    const bar = btn.closest('.bar');
+    if (bar) bar.dataset.bar = next;
+  });
+});
+</script>
+
+<script type="text/plain" data-demo="pin">
+{
+  // The rest state is in the markup: the first header is light, the second dark.
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="440" data-hint="Click the icon to switch. The icon and the name change together."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Button</th><td>A 40px circle, the target, with a 22px icon. No text, so it has a name.</td></tr>
+        <tr><th>Icons</th><td>A sun and a moon in one place. The one for the current theme shows; the other turns away and shrinks.</td></tr>
+        <tr><th>Name</th><td>“Theme: light” or “Theme: dark”. The current theme is in the name, so the state is read from the button.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Recreated from Google’s web.dev guidance on a theme switch component, by Adam Argyle: a button, its state held in a label, the sun and moon swapped with a mask. Our version swaps them with a turn and a crossfade. Icons are Tabler’s sun and moon.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Two states</th><td>Light and dark. The page starts from the system setting, and a click stores the user’s choice. This demo keeps the state in the page only.</td></tr>
+        <tr><th>Announcement</th><td>The button is <code>aria-live="polite"</code>, so a change to its name is read after the click. Screen readers differ on announcing changed names, so test with one.</td></tr>
+        <tr><th>Hover</th><td>The fill darkens a step. The icon does not move.</td></tr>
+        <tr><th>Reduced motion</th><td>The icons swap at once.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves to the button.</td></tr>
+          <tr><th><kbd>Space</kbd> <kbd>Enter</kbd></th><td>Switches the theme. A native button does both.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>A native <code>button</code> with a name that includes the theme. A bare “light” or “dark” would be a poor name on its own.</li>
+          <li>The icons are <code>aria-hidden</code>; the name carries the meaning.</li>
+          <li>Focus is a 2px ring outside the circle.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

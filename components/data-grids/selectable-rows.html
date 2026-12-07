@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Selectable Rows</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/data-grids/selectable-rows">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<div class="surface">
+  <!-- The bulk bar replaces the toolbar while any row is selected. -->
+  <div class="toolbar">
+    <span class="title">Accounts</span>
+    <div class="bulk" role="group" aria-label="Bulk actions" hidden>
+      <span class="count" role="status" aria-live="polite"></span>
+      <button type="button" class="bulk-btn" data-do="download"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download</button>
+      <button type="button" class="bulk-btn" data-do="delete"><svg class="icon" aria-hidden="true"><use href="#i-trash-2"/></svg>Delete</button>
+      <button type="button" class="bulk-btn" data-do="cancel">Cancel</button>
+    </div>
+  </div>
+  <table class="grid">
+    <thead>
+      <tr>
+        <th scope="col" class="pick"><label><input type="checkbox" class="all" aria-label="Select all accounts"></label></th>
+        <th scope="col">Account</th><th scope="col">Region</th><th scope="col">Status</th>
+        <th scope="col" class="act"><span class="sr">Actions</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="pick"><label><input type="checkbox" aria-label="Select Alder &amp; Pine"></label></td>
+        <th scope="row">Alder &amp; Pine</th><td>West</td><td>Active</td>
+        <td class="act"><button type="button" class="row-action" aria-label="Actions for Alder &amp; Pine"><svg class="icon" aria-hidden="true"><use href="#i-ellipsis"/></svg></button></td>
+      </tr>
+      <tr>
+        <td class="pick"><label><input type="checkbox" aria-label="Select Brightwater"></label></td>
+        <th scope="row">Brightwater</th><td>East</td><td>Paused</td>
+        <td class="act"><button type="button" class="row-action" aria-label="Actions for Brightwater"><svg class="icon" aria-hidden="true"><use href="#i-ellipsis"/></svg></button></td>
+      </tr>
+      <tr>
+        <td class="pick"><label><input type="checkbox" aria-label="Select Cobalt Works"></label></td>
+        <th scope="row">Cobalt Works</th><td>North</td><td>Active</td>
+        <td class="act"><button type="button" class="row-action" aria-label="Actions for Cobalt Works"><svg class="icon" aria-hidden="true"><use href="#i-ellipsis"/></svg></button></td>
+      </tr>
+      <tr>
+        <td class="pick"><label><input type="checkbox" aria-label="Select Dunmore Foods"></label></td>
+        <th scope="row">Dunmore Foods</th><td>South</td><td>Active</td>
+        <td class="act"><button type="button" class="row-action" aria-label="Actions for Dunmore Foods"><svg class="icon" aria-hidden="true"><use href="#i-ellipsis"/></svg></button></td>
+      </tr>
+      <tr>
+        <td class="pick"><label><input type="checkbox" aria-label="Select Ember Labs"></label></td>
+        <th scope="row">Ember Labs</th><td>West</td><td>Paused</td>
+        <td class="act"><button type="button" class="row-action" aria-label="Actions for Ember Labs"><svg class="icon" aria-hidden="true"><use href="#i-ellipsis"/></svg></button></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Surface */
+  --sr-bg: light-dark(#ffffff, #1b1c20);                  /* Table surface */
+  --sr-head-bg: light-dark(#f4f5f7, #25272c);             /* Header row fill */
+  --sr-rule: light-dark(#e3e5ea, #34363d);                /* Row divider, 1px */
+  --sr-hover: light-dark(#f4f5f7, #25272c);               /* Row under the pointer */
+
+  /* @group Selection */
+  --sr-selected: light-dark(#e6edff, #263150);            /* Selected row fill */
+  --sr-selected-hover: light-dark(#d9e3ff, #2e3b61);      /* Selected row under the pointer */
+  --sr-check: 20px;                                       /* Checkbox size; the label around it is the 44px target */
+
+  /* @group Bulk bar */
+  --sr-bar-bg: light-dark(#2a56d6, #3a64e0);              /* Bulk bar fill; white text is 5:1 or more on both */
+  --sr-bar-text: #ffffff;                                 /* Text and icons on the bar */
+  --sr-bar-hover: color-mix(in oklab, white 14%, transparent); /* Bar button hover layer */
+
+  /* @group Text */
+  --sr-text: light-dark(#1c1d21, #ececef);                /* Cell text and toolbar title; 14px, line height 20px */
+  --sr-muted: light-dark(#5d6169, #a0a4ae);               /* Row action icon at rest */
+  --sr-focus: light-dark(#2a56d6, #8fb0ff);               /* Focus ring */
+
+  /* @group Size */
+  --sr-row-h: 44px;                                       /* Row, header and toolbar height */
+}
+
+/* ---- Component ---- */
+.toolbar { display: flex; align-items: center; height: var(--sr-row-h); padding: 0 16px; background: var(--sr-bg); border-bottom: 1px solid var(--sr-rule); font: 600 14px/20px system-ui, sans-serif; color: var(--sr-text); }
+.toolbar .title { flex: 1; }
+/* Bulk mode: the bar takes the toolbar's place, full width. */
+.toolbar:has(.bulk:not([hidden])) { padding: 0; background: var(--sr-bar-bg); color: var(--sr-bar-text); }
+.toolbar:has(.bulk:not([hidden])) .title { display: none; }
+.bulk:not([hidden]) { display: flex; align-items: center; flex: 1; height: 100%; }
+.count { flex: 1; padding: 0 16px; }
+.bulk-btn { display: inline-flex; align-items: center; gap: 8px; height: 100%; padding: 0 16px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.bulk-btn:hover { background: var(--sr-bar-hover); }
+.bulk-btn:focus-visible { outline: 2px solid var(--sr-bar-text); outline-offset: -4px; }
+
+.grid { width: 100%; border-collapse: collapse; background: var(--sr-bg); color: var(--sr-text); font: 14px/20px system-ui, sans-serif; }
+.grid th, .grid td { height: var(--sr-row-h); padding: 0 16px; text-align: start; border-bottom: 1px solid var(--sr-rule); }
+.grid thead th { background: var(--sr-head-bg); font-weight: 600; }
+.grid tbody th { font-weight: 500; }
+.grid tbody tr:hover { background: var(--sr-hover); }
+/* The row follows its checkbox: no class to keep in sync. */
+.grid tbody tr:has(input:checked) { background: var(--sr-selected); }
+.grid tbody tr:has(input:checked):hover { background: var(--sr-selected-hover); }
+
+.pick { width: 44px; padding: 0 !important; }
+.pick label { display: grid; place-items: center; width: 100%; height: var(--sr-row-h); cursor: pointer; }
+.pick input { width: var(--sr-check); height: var(--sr-check); margin: 0; accent-color: var(--sr-bar-bg); cursor: pointer; }
+.pick input:focus-visible { outline: 2px solid var(--sr-focus); outline-offset: 2px; }
+.act { width: 44px; padding: 0 !important; text-align: center !important; }
+.row-action { display: grid; place-items: center; width: 44px; height: var(--sr-row-h); border: 0; background: none; color: var(--sr-muted); cursor: pointer; }
+.row-action:hover:not(:disabled) { color: var(--sr-text); }
+.row-action:focus-visible { outline: 2px solid var(--sr-focus); outline-offset: -2px; }
+/* Row actions are off while rows are selected, so the bar is the only place to act. */
+.row-action:disabled { opacity: .35; cursor: default; }
+.icon { width: 16px; height: 16px; flex: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; background: light-dark(#f3f4f6, #141518); color: light-dark(#1c1d21, #ececef); font: 14px/20px system-ui, sans-serif; }
+.surface { padding: 16px; }
+@media (forced-colors: active) { .grid tbody tr:has(input:checked) { outline: 2px solid Highlight; outline-offset: -2px; } }
+</style>
+
+<script type="text/plain" data-demo="js">
+// Keeps three things in step with the row checkboxes: the header checkbox (checked,
+// unchecked or indeterminate), the bulk bar with its count, and the disabled row actions.
+const grid = document.querySelector('.grid');
+const all = grid.querySelector('.all');
+const bulk = document.querySelector('.bulk');
+const count = document.querySelector('.count');
+const boxes = () => [...grid.querySelectorAll('tbody input[type=checkbox]')];
+
+function sync() {
+  const on = boxes().filter((b) => b.checked).length;
+  all.checked = on > 0 && on === boxes().length;
+  all.indeterminate = on > 0 && on < boxes().length;   // the third state; only script can set it
+  bulk.hidden = on === 0;
+  count.textContent = `${on} ${on === 1 ? 'account' : 'accounts'} selected`;
+  grid.querySelectorAll('.row-action').forEach((b) => { b.disabled = on > 0; });
+}
+
+all.addEventListener('change', () => { boxes().forEach((b) => { b.checked = all.checked; }); sync(); });
+grid.addEventListener('change', (e) => { if (e.target !== all) sync(); });
+bulk.addEventListener('click', (e) => {
+  const act = e.target.closest('[data-do]')?.dataset.do;
+  if (act === 'cancel') boxes().forEach((b) => { b.checked = false; });
+  if (act === 'delete') boxes().filter((b) => b.checked).forEach((b) => b.closest('tr').remove());
+  sync();
+});
+sync();
+</script>
+
+<script type="text/plain" data-demo="pin">
+// Rest state: two rows selected, so the bulk bar and the indeterminate header show.
+{
+  const first = document.querySelectorAll('tbody input[type=checkbox]');
+  first[0].click(); first[2].click();
+}
+</script>
+
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="420" data-hint="Tick a row: the bulk bar replaces the toolbar and the header checkbox goes in between. Space toggles the focused box."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Row checkbox</th><td>A native checkbox with an <code>aria-label</code> naming its row. The label around it makes a 44px target around a 20px box.</td></tr>
+        <tr><th>Header checkbox</th><td>Three states: all, none and in between. “In between” is the <code>indeterminate</code> property, which only script can set.</td></tr>
+        <tr><th>Selected row</th><td>Filled by <code>tr:has(input:checked)</code>, so the fill is always the checkbox’s state.</td></tr>
+        <tr><th>Bulk bar</th><td>Replaces the toolbar and carries the count, the actions and Cancel. It appears with the first selected row and goes with the last.</td></tr>
+        <tr><th>Row actions</th><td>Disabled while the bar is showing.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Values are ours. The three-state header, the bar replacing the toolbar and the disabled row actions follow Carbon’s data table guidance. The 20px checkbox is Carbon’s size.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Select a row</th><td>The bar appears with the count. The header goes in between, or checked once every row is selected.</td></tr>
+        <tr><th>Header checkbox</th><td>Selects every row; when all are selected it clears them.</td></tr>
+        <tr><th>Cancel</th><td>Clears the selection and returns the toolbar.</td></tr>
+        <tr><th>Delete</th><td>Removes the selected rows. In a real product, ask first or offer undo.</td></tr>
+        <tr><th>Count</th><td>A polite live region reads the new count after each change.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves through the checkboxes, then the row actions and the bar.</td></tr>
+          <tr><th><kbd>Space</kbd></th><td>Toggles the focused checkbox.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>Each checkbox is named for its row, such as “Select Brightwater”, not just “Select”.</li>
+          <li>The header checkbox exposes the in-between state to assistive tech as mixed.</li>
+          <li>Selection shows in the checkbox and the fill, so it does not rely on color alone.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

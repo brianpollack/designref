@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Carbon Form</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/forms/carbon-form">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<!-- Carbon's text input: a label above, a filled field with a 1px bottom border, helper text below. Focus is a 2px
+     outline drawn inside the field; an error replaces it with a red outline, an icon and a red message. -->
+<div class="app">
+
+  <section class="group">
+    <h2 class="cap">Contact details</h2>
+    <form class="cb-form" action="#" onsubmit="return false">
+  <div class="cb-field">
+    <label class="cb-label" for="c-name">Full name</label>
+    <div class="cb-wrap"><input class="cb-input" id="c-name" type="text" aria-describedby="c-name-help" autocomplete="name" required></div>
+    <p class="cb-helper" id="c-name-help">As it appears on your account.</p>
+  </div>
+  <div class="cb-field">
+    <label class="cb-label" for="c-email">Email address</label>
+    <div class="cb-wrap"><input class="cb-input" id="c-email" type="email" value="ada@" aria-invalid="true" aria-describedby="c-email-err" autocomplete="email" required><svg class="icon cb-err-icon" aria-hidden="true"><use href="#i-warning--filled"/></svg></div>
+    <p class="cb-error" id="c-email-err"><span class="cb-sr">Error: </span>Enter an email address in the correct format.</p>
+  </div>
+  <div class="cb-field">
+    <label class="cb-label" for="c-phone">Phone number <span class="cb-opt">(optional)</span></label>
+    <div class="cb-wrap"><input class="cb-input" id="c-phone" type="tel" aria-describedby="c-phone-help" autocomplete="tel"></div>
+    <p class="cb-helper" id="c-phone-help">Used only for sign-in codes.</p>
+  </div>
+      <button class="cb-button" type="submit">Save changes</button>
+    </form>
+  </section>
+
+  <section class="group">
+    <h2 class="cap">Sizes: small 32, medium 40, large 48</h2>
+    <div class="cb-form">
+  <div class="cb-field" data-size="sm">
+    <label class="cb-label" for="s-sm">Small</label>
+    <div class="cb-wrap"><input class="cb-input" id="s-sm" type="text" placeholder="Placeholder text"></div>
+  </div>
+  <div class="cb-field" data-size="md">
+    <label class="cb-label" for="s-md">Medium</label>
+    <div class="cb-wrap"><input class="cb-input" id="s-md" type="text" placeholder="Placeholder text"></div>
+  </div>
+  <div class="cb-field" data-size="lg">
+    <label class="cb-label" for="s-lg">Large</label>
+    <div class="cb-wrap"><input class="cb-input" id="s-lg" type="text" placeholder="Placeholder text"></div>
+  </div>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2 class="cap">States, forced so they read side by side</h2>
+    <div class="cb-form">
+  <div class="cb-field">
+    <label class="cb-label" for="t-rest">Resting</label>
+    <div class="cb-wrap"><input class="cb-input" id="t-rest" type="text" placeholder="Placeholder text"></div>
+  </div>
+  <div class="cb-field is-focus">
+    <label class="cb-label" for="t-focus">Focused</label>
+    <div class="cb-wrap"><input class="cb-input" id="t-focus" type="text" value="Ada Lovelace"></div>
+  </div>
+  <div class="cb-field">
+    <label class="cb-label" for="t-dis">Disabled</label>
+    <div class="cb-wrap"><input class="cb-input" id="t-dis" type="text" value="Not editable" disabled></div>
+  </div>
+    </div>
+  </section>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Size */
+  --cb-h-sm: 32px;                                          /* Input height, small (layout size sm) */
+  --cb-h-md: 40px;                                          /* Input height, medium: the default (layout size md) */
+  --cb-h-lg: 48px;                                          /* Input height, large (layout size lg) */
+  --cb-pad: 16px;                                           /* Side padding, fixed across sizes (spacing-05) */
+  --cb-gap: 24px;                                           /* Space between fields (spacing-06) */
+  --cb-label-gap: 8px;                                      /* Label to field (spacing-03) */
+  --cb-border: 1px;                                         /* Bottom border */
+  --cb-focus: 2px;                                          /* Focus and error outline, drawn inside the field */
+  --cb-icon: 16px;                                          /* Error icon */
+
+  /* @group Color: field */
+  --cb-field: light-dark(#f4f4f4, #262626);                 /* Field fill (field-01: gray 10 in White, gray 90 in Gray 100) */
+  --cb-border-strong: light-dark(#8d8d8d, #6f6f6f);         /* Bottom border (border-strong-01: gray 50, gray 60) */
+  --cb-text: light-dark(#161616, #f4f4f4);                  /* Entered text (text-primary: gray 100, gray 10) */
+  --cb-label: light-dark(#525252, #c6c6c6);                 /* Label (text-secondary: gray 70, gray 30) */
+  --cb-helper: light-dark(#6f6f6f, #a8a8a8);                /* Helper text (text-helper: gray 60, gray 40) */
+  --cb-placeholder: light-dark(#525252, #c6c6c6);           /* Placeholder: text-secondary here, 7.1:1 on the field in White; see the specs note */
+  --cb-focus-color: light-dark(#0f62fe, #ffffff);           /* Focus outline (focus: blue 60 in White, white in Gray 100) */
+  --cb-surface: light-dark(#ffffff, #161616);               /* Page (background: white, gray 100) */
+
+  /* @group Color: error and disabled */
+  --cb-error: light-dark(#da1e28, #fa4d56);                 /* Error outline and icon (support-error: red 60, red 50) */
+  --cb-error-text: light-dark(#da1e28, #ff8389);            /* Error message (text-error: red 60, red 40) */
+  --cb-dis: light-dark(rgb(22 22 22 / .25), rgb(244 244 244 / .25));   /* Disabled text (text-disabled: 25 percent of text-primary) */
+
+  /* @group Color: button */
+  --cb-button-bg: light-dark(#0f62fe, #0f62fe);             /* Primary button (button-primary: blue 60 in both themes) */
+  --cb-button-ink: light-dark(#ffffff, #ffffff);            /* Primary button label: 5.0:1 */
+
+  /* @group Motion */
+  --cb-dur: 70ms;                                           /* Fill and outline change (duration-fast-01) */
+}
+
+/* ---- Component ---- */
+.cb-field { --h: var(--cb-h-md); display: grid; min-inline-size: 0; }
+.cb-field[data-size="sm"] { --h: var(--cb-h-sm); }
+.cb-field[data-size="lg"] { --h: var(--cb-h-lg); }
+.cb-label { margin-block-end: var(--cb-label-gap); font: 400 12px/16px var(--cb-font); letter-spacing: .32px; color: var(--cb-label); }
+.cb-opt { color: var(--cb-helper); }
+.cb-wrap { position: relative; }
+.cb-input {
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: var(--h);
+  padding: 0 var(--cb-pad);
+  border: 0;
+  border-block-end: var(--cb-border) solid var(--cb-border-strong);
+  border-radius: 0;
+  background: var(--cb-field);
+  color: var(--cb-text);
+  caret-color: var(--cb-text);
+  font: 400 14px/18px var(--cb-font);
+  letter-spacing: .16px;
+  transition: background-color var(--cb-dur) cubic-bezier(.2, 0, .38, .9), outline var(--cb-dur) cubic-bezier(.2, 0, .38, .9);
+}
+.cb-input::placeholder { color: var(--cb-placeholder); opacity: 1; }
+.cb-input:focus, .is-focus .cb-input { outline: var(--cb-focus) solid var(--cb-focus-color); outline-offset: calc(-1 * var(--cb-focus)); }
+.cb-input[aria-invalid="true"] { outline: var(--cb-focus) solid var(--cb-error); outline-offset: calc(-1 * var(--cb-focus)); padding-inline-end: calc(var(--cb-pad) + var(--cb-icon) + 8px); }
+.cb-input[aria-invalid="true"]:focus { outline-color: var(--cb-error); }
+.cb-err-icon { position: absolute; inset-block-start: 50%; inset-inline-end: var(--cb-pad); translate: 0 -50%; inline-size: var(--cb-icon); block-size: var(--cb-icon); fill: var(--cb-error); stroke: none; pointer-events: none; }
+.cb-helper { margin: 4px 0 0; font: 400 12px/16px var(--cb-font); letter-spacing: .32px; color: var(--cb-helper); }
+.cb-error { margin: 4px 0 0; font: 400 12px/16px var(--cb-font); letter-spacing: .32px; color: var(--cb-error-text); }
+.cb-sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.cb-input:disabled { color: var(--cb-dis); border-block-end-color: transparent; cursor: not-allowed; -webkit-text-fill-color: var(--cb-dis); }
+
+/* Primary button, Carbon's own: blue, square, 48px */
+.cb-button {
+  appearance: none;
+  justify-self: start;
+  block-size: 48px;
+  padding: 0 64px 0 16px;
+  border: 0;
+  border-radius: 0;
+  background: var(--cb-button-bg);
+  color: var(--cb-button-ink);
+  font: 400 14px/18px var(--cb-font);
+  letter-spacing: .16px;
+  text-align: start;
+  cursor: pointer;
+}
+.cb-button:focus-visible { outline: 2px solid var(--cb-focus-color); outline-offset: -2px; box-shadow: inset 0 0 0 3px var(--cb-surface); }
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .cb-input { transition: none; }
+}
+
+/* Forced colors: Carbon's field has no full border, so give it one, and keep the outline for focus */
+@media (forced-colors: active) {
+  .cb-input { border: 1px solid ButtonText; }
+  .cb-input:focus, .is-focus .cb-input { outline-color: Highlight; }
+  .cb-input[aria-invalid="true"] { outline-color: Mark; }
+  .cb-input:disabled { border-color: GrayText; }
+  .cb-button { border: 1px solid ButtonText; }
+}
+
+/* ---- Demo surface (not part of the component) ---- */
+:root { --cb-font: "IBM Plex Sans", system-ui, sans-serif; }
+body { margin: 0; background: var(--cb-surface); color: var(--cb-text); font: 400 14px/18px var(--cb-font); }
+.app { max-width: 640px; margin: 0 auto; padding: 20px 24px 32px; }
+.group { margin-top: 32px; }
+.group:first-child { margin-top: 0; }
+.cap { margin: 0 0 16px; font: 400 12px/16px var(--cb-font); letter-spacing: .32px; color: var(--cb-label); }
+.cb-form { display: grid; gap: var(--cb-gap); max-inline-size: 28rem; }
+</style>
+
+<script type="text/plain" data-demo="pin">
+{
+  // The rest state is in the markup: the contact form with its email error showing.
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="980" data-hint="Tab through the fields. Focus is a 2px outline inside the field."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Label</th><td>Above the field, in 12px secondary text. Carbon requires it unless there is an approved accessibility exemption. “(optional)” follows the label when a field is optional.</td></tr>
+        <tr><th>Field</th><td>A filled box with square corners and a 1px strong border along the bottom only. 40px high by default, with a fixed 16px of side padding at every size.</td></tr>
+        <tr><th>Helper text</th><td>Optional, 12px, below the field. When the field is in error it gives way to the error message.</td></tr>
+        <tr><th>Error</th><td>A 2px red outline inside the field, a 16px icon at the end, and a red message below.</td></tr>
+        <tr><th>Sizes</th><td>Small 32, medium 40 and large 48px.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Values are Carbon’s, read from the text input styles and the White and Gray 100 theme tokens, resolved to hex. One deliberate change: Carbon’s text-placeholder token is text-primary at 40 percent, about 2.5:1 on the field fill in White, so the placeholder here uses text-secondary, 7.1:1. The button is Carbon’s primary button at 48px.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Label outside</th><td>Carbon’s default places the label and helper text outside the field. A floating style exists in the fluid input, but the default is the one to start from.</td></tr>
+        <tr><th>Focus</th><td>A 2px outline in the focus color, drawn inside the field edge so nothing shifts. In Gray 100 the focus color is white.</td></tr>
+        <tr><th>Error</th><td>The outline is red and stays red while the field is focused. The message sits below with its own color, so the state is not red alone: the icon and the text carry it too.</td></tr>
+        <tr><th>Disabled</th><td>Text falls to 25 percent, the bottom border is removed, and the cursor says not-allowed.</td></tr>
+        <tr><th>Placeholder</th><td>Optional, and never the label. Carbon’s own placeholder color is below 4.5:1 on its field, which is a reason to keep it short and not to rely on it.</td></tr>
+        <tr><th>Reduced motion</th><td>The fill and outline change at once.</td></tr>
+        <tr><th>Forced colors</th><td>The field gets a full border, because the single bottom border is lost, and focus uses Highlight.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves to the next field. The focused field takes the 2px outline.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>Every input has a visible <code>label</code> tied to it; the optional mark is text inside the label.</li>
+          <li>Helper and error text are linked with <code>aria-describedby</code>; the error opens with a hidden “Error:”.</li>
+          <li>The bottom border is <code>#8d8d8d</code> on the field, 3.3:1 against white, which meets the 3:1 a boundary needs; the filled field is the larger shape that shows where to type.</li>
+          <li>Focus is a 2px outline, drawn inside the field, which holds in forced colors.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

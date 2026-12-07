@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Keyboard Data Grid</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/data-grids/keyboard-data-grid">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<div class="surface">
+  <!-- Native table markup with the grid role: one tab stop, cells move with the arrow keys. -->
+  <table class="grid" role="grid" aria-label="Stock">
+    <thead>
+      <tr aria-rowindex="1">
+        <th role="columnheader" scope="col">Item</th>
+        <th role="columnheader" scope="col" class="num">Qty</th>
+        <th role="columnheader" scope="col" class="num">Price</th>
+        <th role="columnheader" scope="col" class="num">Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr aria-rowindex="2">
+        <td role="gridcell" tabindex="-1">Notebook</td>
+        <td role="gridcell" tabindex="-1" class="num">12</td>
+        <td role="gridcell" tabindex="-1" class="num">4.50</td>
+        <td role="gridcell" tabindex="-1" class="num" aria-readonly="true">54.00</td>
+      </tr>
+      <tr aria-rowindex="3">
+        <td role="gridcell" tabindex="-1">Pen set</td>
+        <td role="gridcell" tabindex="-1" class="num">30</td>
+        <td role="gridcell" tabindex="-1" class="num">2.25</td>
+        <td role="gridcell" tabindex="-1" class="num" aria-readonly="true">67.50</td>
+      </tr>
+      <tr aria-rowindex="4">
+        <td role="gridcell" tabindex="-1">Stapler</td>
+        <td role="gridcell" tabindex="-1" class="num">8</td>
+        <td role="gridcell" tabindex="-1" class="num">9.00</td>
+        <td role="gridcell" tabindex="-1" class="num" aria-readonly="true">72.00</td>
+      </tr>
+      <tr aria-rowindex="5">
+        <td role="gridcell" tabindex="-1">Desk lamp</td>
+        <td role="gridcell" tabindex="-1" class="num">5</td>
+        <td role="gridcell" tabindex="-1" class="num">24.00</td>
+        <td role="gridcell" tabindex="-1" class="num" aria-readonly="true">120.00</td>
+      </tr>
+      <tr aria-rowindex="6">
+        <td role="gridcell" tabindex="-1">Whiteboard</td>
+        <td role="gridcell" tabindex="-1" class="num">3</td>
+        <td role="gridcell" tabindex="-1" class="num">48.00</td>
+        <td role="gridcell" tabindex="-1" class="num" aria-readonly="true">144.00</td>
+      </tr>
+      <tr aria-rowindex="7">
+        <td role="gridcell" tabindex="-1">Sticky notes</td>
+        <td role="gridcell" tabindex="-1" class="num">60</td>
+        <td role="gridcell" tabindex="-1" class="num">1.20</td>
+        <td role="gridcell" tabindex="-1" class="num" aria-readonly="true">72.00</td>
+      </tr>
+      <tr aria-rowindex="8">
+        <td role="gridcell" tabindex="-1">Binder</td>
+        <td role="gridcell" tabindex="-1" class="num">20</td>
+        <td role="gridcell" tabindex="-1" class="num">3.75</td>
+        <td role="gridcell" tabindex="-1" class="num" aria-readonly="true">75.00</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="status" role="status" aria-live="polite">Arrow keys move. Enter or F2 edits. Escape stops editing.</p>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Surface */
+  --kg-bg: light-dark(#ffffff, #1b1c20);                  /* Grid surface */
+  --kg-head-bg: light-dark(#f4f5f7, #25272c);             /* Header row fill */
+  --kg-rule: light-dark(#e3e5ea, #34363d);                /* Cell dividers, 1px */
+  --kg-readonly: light-dark(#f8f9fb, #202226);            /* Fill of a read-only column */
+
+  /* @group Text */
+  --kg-text: light-dark(#1c1d21, #ececef);                /* Cell text; 14px, line height 20px */
+  --kg-muted: light-dark(#5d6169, #a0a4ae);               /* Status line */
+
+  /* @group Active cell */
+  --kg-focus: light-dark(#2a56d6, #8fb0ff);               /* Ring on the active cell, 2px inside the cell */
+  --kg-edit-bg: light-dark(#ffffff, #12131a);             /* Fill of the cell being edited */
+
+  /* @group Size */
+  --kg-row-h: 44px;                                       /* Row height */
+  --kg-pad-x: 16px;                                       /* Cell padding, start and end */
+}
+
+/* ---- Component ---- */
+.grid { width: 100%; border-collapse: collapse; background: var(--kg-bg); color: var(--kg-text); font: 14px/20px system-ui, sans-serif; }
+.grid th, .grid td { height: var(--kg-row-h); padding: 0 var(--kg-pad-x); text-align: start; border: 1px solid var(--kg-rule); }
+.grid thead th { background: var(--kg-head-bg); font-weight: 600; }
+.grid td[aria-readonly="true"] { background: var(--kg-readonly); }
+.num { text-align: end !important; font-variant-numeric: tabular-nums; }
+/* Only the active cell is focusable; its ring is drawn inside so neighbors never hide it. */
+.grid td:focus-visible, .grid td:focus { outline: 2px solid var(--kg-focus); outline-offset: -2px; }
+.grid td.editing { padding: 0; background: var(--kg-edit-bg); }
+.grid td.editing input { width: 100%; height: calc(var(--kg-row-h) - 2px); box-sizing: border-box; padding: 0 var(--kg-pad-x); border: 0; background: none; color: inherit; font: inherit; text-align: inherit; outline: 2px solid var(--kg-focus); outline-offset: -2px; }
+
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; background: light-dark(#f3f4f6, #141518); color: light-dark(#1c1d21, #ececef); font: 14px/20px system-ui, sans-serif; }
+.surface { padding: 16px; }
+.status { margin: 8px 0 0; font-size: 13px; color: var(--kg-muted); }
+@media (forced-colors: active) { .grid td:focus { outline-color: Highlight; } }
+</style>
+
+<script type="text/plain" data-demo="js">
+// The APG grid model: one cell has tabindex 0 (the grid's single tab stop), every other
+// cell has -1. Arrow keys move that "active" cell and focus it. Enter or F2 swaps a
+// cell's text for an input; Enter commits, Escape cancels, and both give the keys back.
+const grid = document.querySelector('.grid');
+const status = document.querySelector('.status');
+const rows = [...grid.rows];                                  // header row is row 0, not navigable
+const cellAt = (r, c) => rows[r]?.cells[c];
+let pos = { r: 1, c: 0 };
+let editing = null;                                           // { cell, before } while an input is open
+
+function activate(r, c, focus = true) {
+  r = Math.max(1, Math.min(rows.length - 1, r));
+  c = Math.max(0, Math.min(rows[0].cells.length - 1, c));
+  cellAt(pos.r, pos.c).tabIndex = -1;
+  pos = { r, c };
+  const cell = cellAt(r, c);
+  cell.tabIndex = 0;
+  if (focus) cell.focus({ preventScroll: true });
+}
+
+function startEdit(cell) {
+  if (cell.getAttribute('aria-readonly') === 'true') { status.textContent = 'This column is read-only.'; return; }
+  const input = document.createElement('input');
+  input.value = cell.textContent.trim();
+  input.setAttribute('aria-label', `${rows[0].cells[cell.cellIndex].textContent}, row ${pos.r}`);
+  editing = { cell, before: input.value };
+  cell.classList.add('editing');
+  cell.replaceChildren(input);
+  input.focus({ preventScroll: true });
+  input.select();
+  status.textContent = 'Editing. Enter saves, Escape cancels.';
+}
+
+function stopEdit(save) {
+  if (!editing) return;
+  const { cell, before } = editing;
+  const value = save ? cell.querySelector('input').value.trim() || before : before;
+  editing = null;
+  cell.classList.remove('editing');
+  cell.textContent = value;
+  if (save) recalc(cell.parentElement);
+  cell.focus({ preventScroll: true });
+  status.textContent = save ? 'Saved.' : 'Edit cancelled.';
+}
+
+// Total = Qty x Price, so the read-only column proves edits flow through.
+function recalc(row) {
+  const n = (i) => parseFloat(row.cells[i].textContent.replace(/,/g, '')) || 0;
+  row.cells[3].textContent = (n(1) * n(2)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+grid.addEventListener('keydown', (e) => {
+  if (editing) {
+    if (e.key === 'Enter') { e.preventDefault(); stopEdit(true); }
+    else if (e.key === 'Escape') { e.preventDefault(); stopEdit(false); }
+    else if (e.key === 'F2') { e.preventDefault(); stopEdit(true); }
+    return;                                                   // arrows etc. belong to the input
+  }
+  const { r, c } = pos, ctrl = e.ctrlKey || e.metaKey;
+  const last = rows[0].cells.length - 1;
+  const moves = {
+    ArrowRight: [r, c + 1], ArrowLeft: [r, c - 1], ArrowDown: [r + 1, c], ArrowUp: [r - 1, c],
+    Home: ctrl ? [1, 0] : [r, 0], End: ctrl ? [rows.length - 1, last] : [r, last],
+    PageDown: [r + 5, c], PageUp: [r - 5, c],                 // APG's third example moves five rows
+  };
+  if (moves[e.key]) { e.preventDefault(); activate(...moves[e.key]); }
+  else if (e.key === 'Enter' || e.key === 'F2') { e.preventDefault(); startEdit(cellAt(r, c)); }
+});
+
+// Any way of focusing a cell (click, Tab, a screen reader's cursor) makes it the active one.
+grid.addEventListener('focusin', (e) => {
+  const cell = e.target.closest('td');
+  if (cell && !editing && cell !== cellAt(pos.r, pos.c)) activate(cell.parentElement.rowIndex, cell.cellIndex, false);
+});
+grid.addEventListener('dblclick', (e) => { const cell = e.target.closest('td'); if (cell && !editing) startEdit(cell); });
+activate(1, 0, false);
+</script>
+
+<script type="text/plain" data-demo="pin">
+// Rest state: the first cell is the tab stop; nothing is focused, so loading never scrolls.
+{ }
+</script>
+
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="400" data-hint="Click a cell, then use the arrow keys. Enter or F2 edits a cell; Total is read-only."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Grid</th><td>A <code>table</code> with <code>role="grid"</code> and a label. The grid itself is not focusable.</td></tr>
+        <tr><th>Cells</th><td><code>role="gridcell"</code>. One has <code>tabindex="0"</code>; the rest have <code>-1</code>. That cell is the grid’s only tab stop.</td></tr>
+        <tr><th>Headers</th><td><code>role="columnheader"</code>, outside the navigable rows here.</td></tr>
+        <tr><th>Read-only cell</th><td><code>aria-readonly="true"</code> on a cell whose value is computed. It is skipped by editing, not by navigation.</td></tr>
+        <tr><th>Editing cell</th><td>The text is swapped for a text input that fills the cell. Navigation keys stop until it closes.</td></tr>
+        <tr><th>Row index</th><td><code>aria-rowindex</code> is set because the header is its own row. If rows are hidden or paged out, also set <code>aria-rowcount</code>.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Values are ours. The keys, roles and tab behavior follow the APG grid pattern.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>One tab stop</th><td>Tab enters the grid on the active cell and the next Tab leaves it, so a long grid does not trap a keyboard user.</td></tr>
+        <tr><th>Moving</th><td>An arrow key moves one cell and does not wrap at an edge.</td></tr>
+        <tr><th>Editing</th><td>Enter or F2 opens the cell. Enter saves, Escape cancels, and focus returns to the cell either way.</td></tr>
+        <tr><th>Computed value</th><td>Saving Qty or Price recalculates Total in the same row.</td></tr>
+        <tr><th>Pointer</th><td>A click focuses a cell, which makes it active; a double-click edits it.</td></tr>
+        <tr><th>Left out</th><td>Sorting, range selection and column resizing. See Sortable Table and Selectable Rows.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></th><td>Move one cell.</td></tr>
+          <tr><th><kbd>Home</kbd> / <kbd>End</kbd></th><td>First or last cell in the row.</td></tr>
+          <tr><th><kbd>Ctrl</kbd> + <kbd>Home</kbd> / <kbd>End</kbd></th><td>First cell of the first row, or last cell of the last row.</td></tr>
+          <tr><th><kbd>Page Up</kbd> / <kbd>Page Down</kbd></th><td>Five rows up or down. The pattern leaves the number to the author.</td></tr>
+          <tr><th><kbd>Enter</kbd> / <kbd>F2</kbd></th><td>Edit the cell. While editing, Enter saves.</td></tr>
+          <tr><th><kbd>Esc</kbd></th><td>Cancel the edit and return to moving.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>Use a grid only when cells are interactive. For static data, a plain table is better: every cell is read as usual and nothing needs a key map.</li>
+          <li>The edit input is labelled with its column and row, since a bare input in a cell has no name.</li>
+          <li>Status text is a polite live region, so saves and cancellations are announced.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

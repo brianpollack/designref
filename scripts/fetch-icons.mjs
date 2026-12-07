@@ -6,7 +6,8 @@
  *   node scripts/fetch-icons.mjs
  *
  * For every library in assets/icon-libraries.js that has a `source`, it fetches:
- *   - the library's `examples` (the comparison table on icons.html), and
+ *   - the library's `examples` (the comparison table on icons.html),
+ *   - every COLLECTIONS item that names the library (the subject sets on icons.html), and
  *   - every #i-<name> used on a concept page whose catalog entry has `icons: '<library>'`.
  * Run it after adding an icon to a demo or an example. Prints one line per icon, then writes
  * the file in one go, so a failed download leaves the previous file untouched.
@@ -30,11 +31,15 @@ for (const f of ['assets/catalog.js', 'assets/icon-libraries.js']) {
 }
 const C = sandbox.window.CATALOG;
 const L = sandbox.window.ICON_LIBRARIES.libraries;
+const COLLECTIONS = sandbox.window.ICON_LIBRARIES.COLLECTIONS ?? [];
 
 /** Icon names each library needs: its examples plus whatever its concept pages reference. */
 const wanted = {};
 for (const [id, lib] of Object.entries(L)) {
   if (lib.source) wanted[id] = new Set(Object.values(lib.examples ?? {}));
+}
+for (const c of COLLECTIONS) {
+  for (const g of c.groups) for (const [, name, set = 'lucide'] of g.items) wanted[set]?.add(name);
 }
 for (const section of C.sections) {
   for (const cat of section.categories) {

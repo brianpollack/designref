@@ -3,6 +3,8 @@
  *
  * Loaded only by icons.html, after site.js (it uses window.Site helpers). Renders into
  * [data-icons-page]:
+ *   0. One section per COLLECTIONS entry (id = collection id): icons by subject, grouped, each
+ *      tile labelled with what it means and its name in its own library.
  *   1. A comparison table: one row per EXAMPLE_ROWS entry, one column per shipped library,
  *      so the same idea can be compared across sets.
  *   2. One section per library (id = library id, the sidebar's anchors): owner, license,
@@ -13,7 +15,8 @@
   'use strict';
 
   const C = window.CATALOG;
-  const { EXAMPLE_ROWS, libraries } = window.ICON_LIBRARIES;
+  const IL = window.ICON_LIBRARIES;
+  const { EXAMPLE_ROWS, libraries } = IL;
   const S = window.SOURCES;
 
   /** Concepts that draw their icons from library `id`, as links. Lucide is the default. */
@@ -34,6 +37,27 @@
 
   /** One icon tile: the glyph, then its name in the library's own spelling. */
   const tile = (id, name) => `<li>${Icons.svg(name, 'icon', id)}<code>${Site.esc(name)}</code></li>`;
+
+  /**
+   * One collection tile: glyph, what it means, then the name to use. Icons from a library
+   * other than Lucide, or drawn for this site, say so after the name.
+   */
+  function collectionTile([label, name, set = 'lucide']) {
+    const origin = Icons.DRAWN[name] && set === 'lucide' ? 'drawn' : set === 'lucide' ? '' : libraries[set].name.split(' ')[0];
+    return `<li>${Icons.svg(name, 'icon', set)}<span class="icon-label">${Site.esc(label)}</span>`
+      + `<code>${Site.esc(name)}${origin ? ` · ${Site.esc(origin)}` : ''}</code></li>`;
+  }
+
+  function collectionSection(c) {
+    const groups = c.groups.map(g => `<h3>${Site.esc(g.title)}</h3><ul class="icon-grid">${g.items.map(collectionTile).join('')}</ul>`).join('');
+    const count = c.groups.reduce((n, g) => n + g.items.length, 0);
+    return `
+      <section class="ruled collection" id="${c.id}">
+        <h2>${Site.esc(c.name)}<span class="count">${count} icons</span></h2>
+        <p class="spec-note">${Site.esc(c.summary)}</p>
+        ${groups}
+      </section>`;
+  }
 
   function compareTable(ids) {
     const head = ids.map(id => `<th><a href="#${id}">${Site.esc(libraries[id].name)}</a></th>`).join('');
@@ -79,7 +103,7 @@
   function render(root) {
     const ids = Object.keys(libraries);
     const shipped = ids.filter(id => libraries[id].shipped !== false);
-    root.outerHTML = compareTable(shipped) + ids.map(librarySection).join('');
+    root.outerHTML = (IL.COLLECTIONS ?? []).map(collectionSection).join('') + compareTable(shipped) + ids.map(librarySection).join('');
   }
 
   function boot() {

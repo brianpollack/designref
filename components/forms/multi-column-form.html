@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Multi-Column Form</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/forms/multi-column-form">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<!-- A twelve-column grid inside a container. Only short, related fields share a row. Each field spans three rows
+     of the parent grid as a subgrid (label, hint, input), so inputs in one row line up even when only one of them
+     has a hint. A container query folds every field to a full row when the form is narrow. -->
+<div class="app">
+
+  <section class="group">
+    <h2 class="cap">Shipping address, in the page’s width</h2>
+    <div class="mc">
+      <form class="mc-grid" action="#" onsubmit="return false">
+        <div class="mc-field" style="--span: 6">
+          <label class="mc-label" for="a-fn">First name</label>
+          <input id="a-fn" class="mc-input" name="given-name" autocomplete="given-name" required>
+        </div>
+        <div class="mc-field" style="--span: 6">
+          <label class="mc-label" for="a-ln">Last name</label>
+          <input id="a-ln" class="mc-input" name="family-name" autocomplete="family-name" required>
+        </div>
+        <div class="mc-field" style="--span: 12">
+          <label class="mc-label" for="a-l1">Address</label>
+          <input id="a-l1" class="mc-input" name="address-line1" autocomplete="address-line1" required>
+        </div>
+        <div class="mc-field" style="--span: 12">
+          <label class="mc-label" for="a-l2">Apartment, suite or unit <span class="mc-opt">(optional)</span></label>
+          <input id="a-l2" class="mc-input" name="address-line2" autocomplete="address-line2">
+        </div>
+        <div class="mc-field" style="--span: 6">
+          <label class="mc-label" for="a-city">City</label>
+          <input id="a-city" class="mc-input" name="address-level2" autocomplete="address-level2" required>
+        </div>
+        <div class="mc-field" style="--span: 3">
+          <label class="mc-label" for="a-state">State</label>
+          <input id="a-state" class="mc-input" name="address-level1" autocomplete="address-level1" required>
+        </div>
+        <div class="mc-field" style="--span: 3">
+          <label class="mc-label" for="a-zip">ZIP code</label>
+          <input id="a-zip" class="mc-input" name="postal-code" autocomplete="postal-code" inputmode="numeric" required>
+        </div>
+        <div class="mc-field" style="--span: 6">
+          <label class="mc-label" for="a-country">Country</label>
+          <select id="a-country" class="mc-input" name="country" autocomplete="country" required>
+            <option value="">Choose one</option><option>United States</option><option>Canada</option><option>United Kingdom</option>
+          </select>
+        </div>
+        <div class="mc-field" style="--span: 6">
+          <label class="mc-label" for="a-tel">Phone number <span class="mc-opt">(optional)</span></label>
+          <p class="mc-hint" id="a-tel-hint">For the courier only.</p>
+          <input id="a-tel" class="mc-input" type="tel" name="tel" autocomplete="tel" inputmode="tel" aria-describedby="a-tel-hint">
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2 class="cap">The same form in a 340px container: every field takes a full row</h2>
+    <div class="mc mc--narrow">
+      <form class="mc-grid" action="#" onsubmit="return false">
+        <div class="mc-field" style="--span: 6">
+          <label class="mc-label" for="b-fn">First name</label>
+          <input id="b-fn" class="mc-input" name="given-name" autocomplete="given-name" required>
+        </div>
+        <div class="mc-field" style="--span: 6">
+          <label class="mc-label" for="b-ln">Last name</label>
+          <input id="b-ln" class="mc-input" name="family-name" autocomplete="family-name" required>
+        </div>
+        <div class="mc-field" style="--span: 6">
+          <label class="mc-label" for="b-city">City</label>
+          <input id="b-city" class="mc-input" name="address-level2" autocomplete="address-level2" required>
+        </div>
+        <div class="mc-field" style="--span: 3">
+          <label class="mc-label" for="b-state">State</label>
+          <input id="b-state" class="mc-input" name="address-level1" autocomplete="address-level1" required>
+        </div>
+        <div class="mc-field" style="--span: 3">
+          <label class="mc-label" for="b-zip">ZIP code</label>
+          <input id="b-zip" class="mc-input" name="postal-code" autocomplete="postal-code" inputmode="numeric" required>
+        </div>
+      </form>
+    </div>
+  </section>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Size */
+  --mc-cols: 12;                                            /* Columns in the grid; a field spans a number of them */
+  --mc-col-gap: 16px;                                       /* Space between columns */
+  --mc-row-gap: 20px;                                       /* Space between rows of fields */
+  --mc-h: 44px;                                             /* Input height */
+  --mc-radius: 8px;                                         /* Input corner */
+  --mc-pad: 12px;                                           /* Input side padding */
+  --mc-fold: 30rem;                                         /* Container width under which every field takes a full row */
+
+  /* @group Color */
+  --mc-field: light-dark(#ffffff, #1f2126);                 /* Input fill */
+  --mc-line: light-dark(#8a8f99, #6b7280);                  /* Input outline: 3.2:1 on white, 3.3:1 on the dark fill */
+  --mc-line-hover: light-dark(#4a4f5c, #a0a4ae);            /* Input outline on hover */
+  --mc-text: light-dark(#1c1d21, #ececef);                  /* Labels and entered text */
+  --mc-muted: light-dark(#5d6169, #a0a4ae);                 /* Hints and the optional marks */
+  --mc-accent: light-dark(#2b59e0, #8ea6ff);                /* Focus ring */
+  --mc-invalid: light-dark(#b42318, #ff8a80);               /* Outline of an input the user has made invalid */
+
+  /* @group Motion */
+  --mc-dur: .15s;                                           /* Outline change */
+}
+
+/* ---- Component ---- */
+.mc { container-type: inline-size; }
+.mc--narrow { max-inline-size: 340px; }
+
+/* The grid. Rows are sized by what is in them, so each form row is as tall as its tallest label, hint and input. */
+.mc-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--mc-cols), minmax(0, 1fr));
+  column-gap: var(--mc-col-gap);
+}
+
+/* Each field spans three parent rows and adopts them: label, hint, input. Inputs in one row therefore line up
+   even if only one field in the row has a hint. */
+.mc-field {
+  grid-column: span var(--span, 12);
+  grid-row: span 3;
+  display: grid;
+  grid-template-rows: subgrid;
+  min-inline-size: 0;
+}
+.mc-label { grid-row: 1; margin-block-end: 6px; font: 600 14px/20px var(--mc-font); color: var(--mc-text); }
+.mc-opt { font-weight: 400; color: var(--mc-muted); }
+.mc-hint { grid-row: 2; margin: -2px 0 6px; font: 400 14px/20px var(--mc-font); color: var(--mc-muted); }
+.mc-input {
+  grid-row: 3;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: var(--mc-h);
+  margin-block-end: var(--mc-row-gap);
+  padding: 0 var(--mc-pad);
+  border: 1px solid var(--mc-line);
+  border-radius: var(--mc-radius);
+  background: var(--mc-field);
+  color: var(--mc-text);
+  font: 400 16px/24px var(--mc-font);
+  transition: border-color var(--mc-dur);
+}
+.mc-input:hover { border-color: var(--mc-line-hover); }
+.mc-input:focus-visible { outline: 2px solid var(--mc-accent); outline-offset: 1px; border-color: var(--mc-accent); }
+.mc-input:user-invalid { border-color: var(--mc-invalid); }
+
+/* Narrow: the container, not the screen, decides. Every field takes the whole row, so the form becomes one column. */
+@container (width < 30rem) {
+  .mc-field { grid-column: 1 / -1; }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .mc-input { transition: none; }
+}
+
+/* Forced colors */
+@media (forced-colors: active) {
+  .mc-input { border-color: ButtonText; }
+  .mc-input:focus-visible { outline-color: Highlight; }
+  .mc-input:user-invalid { border-color: Mark; border-width: 2px; }
+}
+
+/* ---- Demo surface (not part of the component) ---- */
+:root { --mc-font: system-ui, sans-serif; }
+body {
+  margin: 0;
+  background: light-dark(#ffffff, #17181c);
+  color: var(--mc-text);
+  font: 400 15px/20px var(--mc-font);
+}
+.app { max-width: 640px; margin: 0 auto; padding: 20px 24px 32px; }
+.group { margin-top: 28px; }
+.group:first-child { margin-top: 0; }
+.cap {
+  margin: 0 0 14px;
+  font: 600 12px/16px var(--mc-font);
+  color: light-dark(#5d6169, #a0a4ae);
+}
+</style>
+
+<script type="text/plain" data-demo="pin">
+{
+  // The rest state is in the markup: both forms empty.
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="800" data-hint="Tab through the fields. The second form is the first one at 340px wide."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Grid</th><td>Twelve columns with a 16px gap. A field takes a span of them through <code>--span</code>.</td></tr>
+        <tr><th>Rows</th><td>Each field spans three parent rows and adopts them as a subgrid: label, hint, input. The row is as tall as the tallest label, hint and input in it.</td></tr>
+        <tr><th>Widths</th><td>Matched to the answer. City is half the row; State and ZIP are a quarter each; the address line is full.</td></tr>
+        <tr><th>Container</th><td>The form’s container sets the fold, not the screen: under 30rem every field takes a full row.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Our own values. The input outline is 3.2:1 on white and 3.3:1 in dark.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>One column first</th><td>NN/g’s guidance is a single column: multiple columns interrupt the vertical momentum of moving down a form. Share a row only for short fields people read as one thing: a first and last name, a city, state and postcode.</td></tr>
+        <tr><th>Reading order</th><td>Source order is visual order, left to right and top to bottom, so Tab goes the way the eye does. The grid never reorders fields.</td></tr>
+        <tr><th>Subgrid alignment</th><td>When the phone field has a hint, the country field next to it still has its input on the same line. Without subgrid, the inputs would sit at different heights.</td></tr>
+        <tr><th>Container fold</th><td>A container query folds the form to one column in a narrow panel, a modal or a sidebar, whatever the screen width.</td></tr>
+        <tr><th>Width follows the answer</th><td>A ZIP code is five digits, so its field is a quarter of the row; GOV.UK likewise sizes an input to the answer it expects.</td></tr>
+        <tr><th>Autofill</th><td>Address tokens (<code>address-line1</code>, <code>address-level2</code>, <code>postal-code</code>, <code>country</code>) fill the whole set from one saved address.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves left to right, then down, the same as the reading order.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>Each field keeps its own label above it, whichever column it is in. Labels are never shared between two fields.</li>
+          <li>The optional marks are text: “(optional)”.</li>
+          <li>The folded form keeps the same order and the same labels, so no information is lost on a narrow screen.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

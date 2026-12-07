@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resizable Columns</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/data-grids/resizable-columns">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<div class="surface">
+  <p class="status" role="status" aria-live="polite">Drag a header edge, or focus a handle and press an arrow key.</p>
+  <div class="scroller">
+    <!-- table-layout: fixed takes each width from its col element, so a resize is one value. -->
+    <table class="grid">
+      <colgroup><col style="width:200px"><col style="width:110px"><col style="width:100px"><col style="width:140px"><col style="width:120px"></colgroup>
+      <thead>
+        <tr>
+          <th scope="col">Customer<span class="handle" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize Customer column" aria-valuemin="80" aria-valuemax="400" aria-valuenow="200"></span></th>
+          <th scope="col">Region<span class="handle" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize Region column" aria-valuemin="80" aria-valuemax="400" aria-valuenow="110"></span></th>
+          <th scope="col" class="num">Orders<span class="handle" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize Orders column" aria-valuemin="80" aria-valuemax="400" aria-valuenow="100"></span></th>
+          <th scope="col" class="num">Amount<span class="handle" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize Amount column" aria-valuemin="80" aria-valuemax="400" aria-valuenow="140"></span></th>
+          <th scope="col">Terms<span class="handle" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize Terms column" aria-valuemin="80" aria-valuemax="400" aria-valuenow="120"></span></th>
+        </tr>
+      </thead>
+      <tbody>
+      <tr><th scope="row">Alder &amp; Pine</th><td>West</td><td class="num">14</td><td class="num" data-v="4820.0">$4,820.00</td><td>Net 30</td></tr>
+      <tr><th scope="row">Brightwater</th><td>East</td><td class="num">3</td><td class="num" data-v="612.5">$612.50</td><td>Prepaid</td></tr>
+      <tr><th scope="row">Cobalt Works</th><td>North</td><td class="num">27</td><td class="num" data-v="12940.0">$12,940.00</td><td>Net 60</td></tr>
+      <tr><th scope="row">Dunmore Foods</th><td>South</td><td class="num">9</td><td class="num" data-v="2175.25">$2,175.25</td><td>Net 30</td></tr>
+      <tr><th scope="row">Ember Labs</th><td>West</td><td class="num">41</td><td class="num" data-v="9034.0">$9,034.00</td><td>Net 15</td></tr>
+      <tr><th scope="row">Fernhill</th><td>East</td><td class="num">6</td><td class="num" data-v="1480.0">$1,480.00</td><td>Prepaid</td></tr>
+      <tr><th scope="row">Garnet Co.</th><td>North</td><td class="num">19</td><td class="num" data-v="7310.4">$7,310.40</td><td>Net 30</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Surface */
+  --rc-bg: light-dark(#ffffff, #1b1c20);                  /* Table surface */
+  --rc-head-bg: light-dark(#f4f5f7, #25272c);             /* Header row fill */
+  --rc-rule: light-dark(#e3e5ea, #34363d);                /* Row divider, 1px */
+
+  /* @group Handle */
+  --rc-handle-w: 24px;                                    /* Hit width of the handle, centered on the header's end edge */
+  --rc-handle-line: light-dark(#8a8f99, #7c818c);         /* The line at rest */
+  --rc-handle-active: light-dark(#2a56d6, #8fb0ff);       /* The line while hovered, focused or dragged */
+  --rc-min: 80px;                                         /* Narrowest a column goes */
+  --rc-max: 400px;                                        /* Widest a column goes */
+  --rc-key-step: 10px;                                    /* One arrow key; Shift moves five times that */
+
+  /* @group Text */
+  --rc-text: light-dark(#1c1d21, #ececef);                /* Cell text; 14px, line height 20px */
+  --rc-muted: light-dark(#5d6169, #a0a4ae);               /* Status line */
+
+  /* @group Size */
+  --rc-row-h: 44px;                                       /* Row height */
+}
+
+/* ---- Component ---- */
+.scroller { overflow-x: auto; background: var(--rc-bg); }
+.grid { width: 100%; border-collapse: collapse; background: var(--rc-bg); color: var(--rc-text); font: 14px/20px system-ui, sans-serif; }
+.grid th, .grid td { height: var(--rc-row-h); padding: 0 16px; text-align: start; border-bottom: 1px solid var(--rc-rule); }
+.grid thead th { background: var(--rc-head-bg); font-weight: 600; }
+.grid tbody th { font-weight: 500; }
+.num { text-align: end !important; font-variant-numeric: tabular-nums; }
+/* Fixed layout: widths come from <col>, and cells clip instead of widening the column. */
+.grid { table-layout: fixed; width: auto; }
+.grid th, .grid td { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.grid thead th { position: relative; overflow: visible; }
+
+.handle { position: absolute; inset-block: 0; inset-inline-end: calc(var(--rc-handle-w) / -2); z-index: 1; width: var(--rc-handle-w); cursor: col-resize; touch-action: none; }
+.handle::after { content: ''; position: absolute; inset-block: 25%; inset-inline: calc(50% - 1px); background: var(--rc-handle-line); border-radius: 1px; }
+.handle:is(:hover, :focus-visible, [data-drag])::after { background: var(--rc-handle-active); inset-inline: calc(50% - 1.5px); inset-block: 0; }
+.handle:focus-visible { outline: none; }
+.grid th:last-child .handle { inset-inline-end: 0; }
+
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; background: light-dark(#f3f4f6, #141518); color: light-dark(#1c1d21, #ececef); font: 14px/20px system-ui, sans-serif; }
+.surface { padding: 16px; display: grid; gap: 12px; }
+.status { margin: 0; font-size: 13px; color: var(--rc-muted); }
+body[data-resizing] { cursor: col-resize; user-select: none; }
+</style>
+
+<script type="text/plain" data-demo="js">
+// Resizing is one number per column: the width on its <col>. The handle is a focusable
+// separator (APG window splitter): aria-valuenow is the width in px. Pointer drags use
+// pointer capture so the drag survives leaving the handle.
+const table = document.querySelector('.grid');
+const cols = [...table.querySelectorAll('col')];
+const status = document.querySelector('.status');
+const MIN = 80, MAX = 400, STEP = 10;
+
+function setWidth(handle, w) {
+  const th = handle.closest('th');
+  w = Math.round(Math.max(MIN, Math.min(MAX, w)));
+  cols[th.cellIndex].style.width = w + 'px';
+  handle.setAttribute('aria-valuenow', w);
+  // A fixed table needs its own width, or it would stay as wide as the container.
+  table.style.width = cols.reduce((s, c) => s + parseFloat(c.style.width), 0) + 'px';
+  return w;
+}
+const say = (h, w) => {
+  status.textContent = `${h.closest('th').firstChild.textContent} column ${w} pixels wide.`;
+};
+
+// The widest text in a column. A range around each cell's text node gives its natural width;
+// scrollWidth would not do, because it never reports less than the cell's current width.
+const textWidth = (cell) => {
+  const range = document.createRange();
+  range.selectNodeContents(cell.firstChild);                       // the text, not the header's handle
+  return range.getBoundingClientRect().width;
+};
+function fit(handle) {
+  const i = handle.closest('th').cellIndex;
+  const wide = Math.ceil(Math.max(...[...table.rows].map((r) => textWidth(r.cells[i])))) + 32;   // 16px padding each side
+  say(handle, setWidth(handle, wide));
+}
+
+table.querySelectorAll('.handle').forEach((h) => {
+  let startX, startW;
+  h.addEventListener('pointerdown', (e) => {
+    startX = e.clientX; startW = parseFloat(cols[h.closest('th').cellIndex].style.width);
+    h.setPointerCapture(e.pointerId); h.dataset.drag = ''; document.body.dataset.resizing = '';
+  });
+  h.addEventListener('pointermove', (e) => { if ('drag' in h.dataset) setWidth(h, startW + e.clientX - startX); });
+  h.addEventListener('pointerup', () => { delete h.dataset.drag; delete document.body.dataset.resizing; say(h, h.getAttribute('aria-valuenow')); });
+  h.addEventListener('dblclick', () => fit(h));
+  h.addEventListener('keydown', (e) => {
+    const now = Number(h.getAttribute('aria-valuenow')), step = e.shiftKey ? STEP * 5 : STEP;
+    const next = { ArrowRight: now + step, ArrowLeft: now - step, Home: MIN, End: MAX }[e.key];
+    if (next === undefined && e.key !== 'Enter') return;
+    e.preventDefault();
+    if (e.key === 'Enter') fit(h); else say(h, setWidth(h, next));
+  });
+});
+table.querySelectorAll('.handle').forEach((h) => setWidth(h, Number(h.getAttribute('aria-valuenow'))));
+</script>
+
+<script type="text/plain" data-demo="pin">
+// Rest state: the widths as the markup ships.
+{ }
+</script>
+
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="420" data-hint="Drag the edge between two headers. Or Tab to a handle and use ← and →; double-click fits the column."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Handle</th><td>A 24px-wide separator centered on the header’s end edge. Its line is thin at rest and thickens on hover, focus and drag.</td></tr>
+        <tr><th>Role</th><td><code>role="separator"</code> with <code>aria-orientation="vertical"</code>, focusable, with <code>aria-valuenow</code> as the width in pixels and <code>aria-valuemin</code> and <code>aria-valuemax</code> as the limits.</td></tr>
+        <tr><th>Layout</th><td><code>table-layout: fixed</code> with a <code>col</code> per column. A resize sets one width.</td></tr>
+        <tr><th>Table width</th><td>The sum of the columns, so the wrapper scrolls sideways when they exceed it.</td></tr>
+        <tr><th>Cells</th><td>One line each, clipped with an ellipsis, so a narrow column never reflows rows.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Values are ours. The separator roles and keys follow the APG window splitter pattern; dragging a header’s edge and double-clicking to fit follow AG Grid’s column sizing. The 80 and 400px limits are ours.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Drag</th><td>The column follows the pointer between its minimum and maximum. The pointer is captured, so leaving the handle does not stop it.</td></tr>
+        <tr><th>Arrow keys</th><td>←→ change the width by 10px; with Shift, by 50px.</td></tr>
+        <tr><th>Home / End</th><td>The narrowest and widest the column goes.</td></tr>
+        <tr><th>Double-click or Enter</th><td>Fits the column to its widest cell.</td></tr>
+        <tr><th>Announcement</th><td>After a drag ends or a key is pressed, the status line says the column and its width in pixels.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves to the next handle.</td></tr>
+          <tr><th><kbd>←</kbd> <kbd>→</kbd></th><td>Narrow or widen by 10px.</td></tr>
+          <tr><th><kbd>Shift</kbd> + <kbd>←</kbd> <kbd>→</kbd></th><td>Narrow or widen by 50px.</td></tr>
+          <tr><th><kbd>Home</kbd> / <kbd>End</kbd></th><td>Narrowest or widest.</td></tr>
+          <tr><th><kbd>Enter</kbd></th><td>Fit to content.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>Each handle is named for its column, such as “Resize Customer column”.</li>
+          <li>The width is exposed as <code>aria-valuenow</code>, so a screen reader can say it.</li>
+          <li>Dragging is never the only way: every handle works from the keyboard.</li>
+          <li>The APG window splitter page is marked as a revision in progress, so the keys here are the ones it names, not a finished standard.</li>
+          <li>The handle is 24px wide, the minimum target size, with the thin line drawn inside it.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

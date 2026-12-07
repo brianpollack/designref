@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Material 3 Form</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/forms/material-3-form">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<!-- Material 3 outlined text fields. The label rests inside the field and floats into the outline, as a notch,
+     when the field is focused or has text. The placeholder is transparent until the label has floated, so the two
+     never overlap. Every state comes from :focus, :placeholder-shown and :user-invalid, with no script. -->
+<div class="app">
+
+  <section class="group">
+    <h2 class="cap">Contact form</h2>
+    <form class="m3f" action="#" onsubmit="return false">
+      <div class="m3f-field">
+        <div class="m3f-box">
+          <input id="c-name" class="m3f-input" name="name" autocomplete="name" placeholder="Your full name" required>
+          <label class="m3f-label" for="c-name">Name</label>
+        </div>
+      </div>
+
+      <div class="m3f-field">
+        <div class="m3f-box">
+          <input id="c-email" class="m3f-input" type="email" name="email" autocomplete="email" inputmode="email" placeholder="name@example.com" required aria-describedby="c-email-support">
+          <label class="m3f-label" for="c-email">Email</label>
+        </div>
+        <p class="m3f-support" id="c-email-support">We reply to this address</p>
+      </div>
+
+      <div class="m3f-field">
+        <div class="m3f-box">
+          <textarea id="c-msg" class="m3f-input m3f-input--area" name="message" placeholder="What can we help with?" required></textarea>
+          <label class="m3f-label" for="c-msg">Message</label>
+        </div>
+      </div>
+
+      <button class="m3f-button" type="submit">Send message</button>
+    </form>
+  </section>
+
+  <section class="group">
+    <h2 class="cap">States, forced so they read side by side</h2>
+    <div class="m3f-states">
+      <div class="m3f-field">
+        <div class="m3f-box">
+          <input id="s-rest" class="m3f-input" placeholder="Placeholder" aria-labelledby="s-rest-l"><label class="m3f-label" id="s-rest-l" for="s-rest">Resting</label>
+        </div>
+        <p class="m3f-support">Empty: the label rests in the field</p>
+      </div>
+      <div class="m3f-field">
+        <div class="m3f-box is-focus">
+          <input id="s-focus" class="m3f-input" placeholder="Placeholder"><label class="m3f-label" for="s-focus">Focused</label>
+        </div>
+        <p class="m3f-support">The label floats and the placeholder shows</p>
+      </div>
+      <div class="m3f-field">
+        <div class="m3f-box">
+          <input id="s-filled" class="m3f-input" value="Ada Lovelace" placeholder="Placeholder"><label class="m3f-label" for="s-filled">Filled</label>
+        </div>
+        <p class="m3f-support">The label stays floated</p>
+      </div>
+      <div class="m3f-field">
+        <div class="m3f-box">
+          <input id="s-error" class="m3f-input" type="email" value="name@" aria-invalid="true" aria-describedby="s-error-support" placeholder="Placeholder"><label class="m3f-label" for="s-error">Error</label>
+          <svg class="icon m3f-trail" aria-hidden="true"><use href="#i-error"/></svg>
+        </div>
+        <p class="m3f-support m3f-support--error" id="s-error-support"><span class="m3f-sr">Error: </span>Enter an email address in the correct format</p>
+      </div>
+      <fieldset class="m3f-set" disabled>
+        <div class="m3f-field">
+          <div class="m3f-box">
+            <input id="s-disabled" class="m3f-input" value="Not editable" disabled placeholder="Placeholder"><label class="m3f-label" for="s-disabled">Disabled</label>
+          </div>
+          <p class="m3f-support">Dimmed, and skipped by Tab</p>
+        </div>
+      </fieldset>
+    </div>
+  </section>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Size */
+  --m3f-h: 56px;                                            /* Field height (TextFieldDefaults.MinHeight) */
+  --m3f-w: 280px;                                           /* Field minimum width (TextFieldDefaults.MinWidth) */
+  --m3f-pad: 16px;                                          /* Text padding, start and end (TextFieldPadding) */
+  --m3f-radius: 4px;                                        /* Outlined container corner (ContainerShape: CornerExtraSmall) */
+  --m3f-outline: 1px;                                       /* Outline, resting and hovered (OutlineWidth) */
+  --m3f-focus-outline: 3px;                                 /* Outline when focused (FocusOutlineWidth) */
+  --m3f-support-gap: 4px;                                   /* Space above the supporting text (SupportingTopPadding) */
+  --m3f-icon: 24px;                                         /* Trailing icon (TrailingIconSize) */
+  --m3f-gap: 24px;                                          /* Space between fields in the demo */
+
+  /* @group Color: field, resting */
+  --m3f-surface: light-dark(#fef7ff, #141218);              /* Surface the field sits on, and the label’s notch fill (surface) */
+  --m3f-outline-color: light-dark(#79747e, #938f99);        /* Outline (OutlineColor: outline) */
+  --m3f-input: light-dark(#1d1b20, #e6e0e9);                /* Entered text (InputColor: on-surface) */
+  --m3f-label: light-dark(#49454f, #cac4d0);                /* Label, supporting text and placeholder (LabelColor, SupportingColor, InputPlaceholderColor: on-surface-variant) */
+  --m3f-hover: light-dark(#1d1b20, #e6e0e9);                /* Outline and label on hover (HoverOutlineColor: on-surface) */
+
+  /* @group Color: focus and error */
+  --m3f-primary: light-dark(#6750a4, #d0bcff);              /* Outline, label and caret when focused (FocusOutlineColor, FocusLabelColor, CaretColor: primary) */
+  --m3f-error: light-dark(#b3261e, #f2b8b5);                /* Outline, label, icon and supporting text in error (ErrorOutlineColor, ErrorLabelColor: error) */
+  --m3f-error-hover: light-dark(#410e0b, #f9dedc);          /* Outline in error when hovered (ErrorHoverOutlineColor: on-error-container) */
+
+  /* @group Color: disabled */
+  --m3f-dis-text: light-dark(rgb(29 27 32 / .38), rgb(230 224 233 / .38));      /* Disabled text, label and supporting text (opacity 0.38 on on-surface) */
+  --m3f-dis-outline: light-dark(rgb(29 27 32 / .12), rgb(230 224 233 / .12));   /* Disabled outline (opacity 0.12 on on-surface) */
+
+  /* @group Color: button */
+  --m3f-button-bg: light-dark(#6750a4, #d0bcff);            /* Filled button container (primary) */
+  --m3f-button-ink: light-dark(#ffffff, #381e72);           /* Filled button label (on-primary) */
+
+  /* @group Motion */
+  --m3f-dur: .15s;                                          /* Label float and outline change */
+  --m3f-ease: cubic-bezier(.2, 0, 0, 1);                    /* Standard easing */
+}
+
+/* ---- Component ---- */
+.m3f-box { position: relative; min-inline-size: var(--m3f-w); }
+.m3f-input {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: var(--m3f-h);
+  padding: 0 var(--m3f-pad);
+  border: var(--m3f-outline) solid var(--m3f-outline-color);
+  border-radius: var(--m3f-radius);
+  background: transparent;
+  color: var(--m3f-input);
+  caret-color: var(--m3f-primary);
+  font: 400 16px/24px var(--m3f-font);
+  letter-spacing: .5px;
+  transition: border-color var(--m3f-dur), box-shadow var(--m3f-dur);
+}
+.m3f-input--area {
+  block-size: auto;
+  field-sizing: content;
+  min-block-size: calc(3lh + 2 * var(--m3f-pad));
+  max-block-size: calc(8lh + 2 * var(--m3f-pad));
+  padding-block: var(--m3f-pad);
+  resize: none;
+}
+
+/* The label rests where a placeholder would sit. Floating moves it onto the outline: the label’s own background cuts the notch. */
+.m3f-label {
+  position: absolute;
+  inset-block-start: calc((var(--m3f-h) - 24px) / 2);
+  inset-inline-start: calc(var(--m3f-pad) - 4px);
+  z-index: 1;
+  padding-inline: 4px;
+  color: var(--m3f-label);
+  font: 400 16px/24px var(--m3f-font);
+  letter-spacing: .5px;
+  transform-origin: left center;
+  pointer-events: none;
+  transition: transform var(--m3f-dur) var(--m3f-ease), color var(--m3f-dur);
+}
+
+/* Floated: the field is focused, or it is not empty. The placeholder is transparent until then. */
+.m3f-input::placeholder { color: transparent; opacity: 1; }
+.m3f-input:focus::placeholder,
+.is-focus .m3f-input::placeholder { color: var(--m3f-label); }
+.m3f-box:has(.m3f-input:is(:focus, :not(:placeholder-shown))) .m3f-label,
+.m3f-box.is-focus .m3f-label {
+  background: var(--m3f-surface);
+  transform: translateY(calc(var(--m3f-h) / -2)) scale(.75);
+}
+.m3f-box:has(.m3f-input--area:is(:focus, :not(:placeholder-shown))) .m3f-label { transform: translateY(-28px) scale(.75); }
+
+/* Hover, focus, error */
+.m3f-box:hover .m3f-input:not(:disabled) { border-color: var(--m3f-hover); }
+.m3f-input:focus,
+.is-focus .m3f-input {
+  outline: none;
+  border-color: var(--m3f-primary);
+  box-shadow: 0 0 0 calc(var(--m3f-focus-outline) - var(--m3f-outline)) var(--m3f-primary);
+}
+.m3f-box:has(.m3f-input:focus) .m3f-label,
+.m3f-box.is-focus .m3f-label { color: var(--m3f-primary); }
+
+/* Error: the platform’s own check, once the person has acted, or aria-invalid set by script */
+.m3f-input:user-invalid,
+.m3f-input[aria-invalid="true"] { border-color: var(--m3f-error); }
+.m3f-box:hover .m3f-input:user-invalid:not(:focus),
+.m3f-box:hover .m3f-input[aria-invalid="true"]:not(:focus) { border-color: var(--m3f-error-hover); }
+.m3f-input:user-invalid:focus,
+.m3f-input[aria-invalid="true"]:focus { box-shadow: 0 0 0 calc(var(--m3f-focus-outline) - var(--m3f-outline)) var(--m3f-error); }
+.m3f-box:has(.m3f-input:user-invalid) .m3f-label,
+.m3f-box:has(.m3f-input[aria-invalid="true"]) .m3f-label { color: var(--m3f-error); }
+.m3f-trail {
+  position: absolute;
+  inset-block-start: calc((var(--m3f-h) - var(--m3f-icon)) / 2);
+  inset-inline-end: 12px;
+  inline-size: var(--m3f-icon);
+  block-size: var(--m3f-icon);
+  fill: var(--m3f-error);
+  pointer-events: none;
+}
+.m3f-box:has(.m3f-trail) .m3f-input { padding-inline-end: calc(var(--m3f-pad) + var(--m3f-icon) + 12px); }
+
+/* Supporting text: 12px, 4px below the field, indented to the text */
+.m3f-support {
+  margin: var(--m3f-support-gap) var(--m3f-pad) 0;
+  color: var(--m3f-label);
+  font: 400 12px/16px var(--m3f-font);
+  letter-spacing: .4px;
+}
+.m3f-support--error { color: var(--m3f-error); }
+.m3f-sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Disabled: everything at 38 percent, the outline at 12 percent */
+.m3f-input:disabled { border-color: var(--m3f-dis-outline); color: var(--m3f-dis-text); }
+.m3f-box:has(.m3f-input:disabled) .m3f-label { color: var(--m3f-dis-text); }
+.m3f-field:has(.m3f-input:disabled) .m3f-support { color: var(--m3f-dis-text); }
+
+/* Filled button, to Material 3's baseline: a pill, 40dp visible inside a 48dp hit area */
+.m3f-button {
+  appearance: none;
+  justify-self: start;
+  block-size: 48px;
+  padding: 0 24px;
+  border: 4px solid transparent;
+  border-radius: 999px;
+  background: var(--m3f-button-bg) padding-box;
+  color: var(--m3f-button-ink);
+  font: 500 14px/20px var(--m3f-font);
+  letter-spacing: .1px;
+  cursor: pointer;
+}
+.m3f-button:focus-visible { outline: 2px solid var(--m3f-primary); outline-offset: 0; }
+
+/* Reduced motion: the label jumps to its place */
+@media (prefers-reduced-motion: reduce) {
+  .m3f-label, .m3f-input { transition: none; }
+}
+
+/* Forced colors: box-shadow does not survive, so focus uses an outline; the label notch uses Canvas */
+@media (forced-colors: active) {
+  .m3f-input { border-color: ButtonText; }
+  .m3f-input:focus, .is-focus .m3f-input { outline: 2px solid Highlight; box-shadow: none; }
+  .m3f-input:user-invalid, .m3f-input[aria-invalid="true"] { border-color: Mark; border-width: 2px; }
+  .m3f-box:has(.m3f-input:is(:focus, :not(:placeholder-shown))) .m3f-label { background: Canvas; color: CanvasText; }
+  .m3f-button { border-color: ButtonText; background-clip: border-box; }
+}
+
+/* ---- Demo surface (not part of the component) ---- */
+:root { --m3f-font: "Roboto Flex", Roboto, system-ui, sans-serif; }
+body {
+  margin: 0;
+  background: var(--m3f-surface);
+  color: var(--m3f-input);
+  font: 400 14px/20px var(--m3f-font);
+}
+.app { max-width: 640px; margin: 0 auto; padding: 24px; }
+.group { margin-top: 40px; }
+.group:first-child { margin-top: 8px; }
+.cap {
+  margin: 0 0 20px;
+  font: 500 12px/16px var(--m3f-font);
+  letter-spacing: .4px;
+  color: var(--m3f-label);
+}
+.m3f { display: grid; gap: var(--m3f-gap); max-inline-size: 28rem; }
+/* A disabled fieldset marks its contents as disabled for the rules check, which exempts them from contrast; the box is removed */
+.m3f-set { display: contents; border: 0; margin: 0; padding: 0; min-inline-size: 0; }
+.m3f-states { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--m3f-w), 1fr)); gap: 32px 24px; }
+</style>
+
+<script type="text/plain" data-demo="pin">
+{
+  // The rest state is in the markup: the form is empty, with the labels resting in their fields.
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="1000" data-hint="Focus a field: its label floats into the outline. Type an invalid email and leave it."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Container</th><td>An outlined box, 56dp high and at least 280dp wide, with 4dp corners. The outline is 1dp, and 3dp when focused.</td></tr>
+        <tr><th>Label</th><td>Rests inside the field at 16sp. When the field is focused or filled it shrinks to 12sp and sits on the outline, which it interrupts as a notch.</td></tr>
+        <tr><th>Input text</th><td>16sp, body large, in on-surface. The caret is primary.</td></tr>
+        <tr><th>Placeholder</th><td>Shows only when the label has floated: when the field is focused and empty. It is in on-surface-variant.</td></tr>
+        <tr><th>Supporting text</th><td>12sp, 4dp below the field, indented 16dp to the text. In error it takes the error color.</td></tr>
+        <tr><th>Trailing icon</th><td>A 24dp error icon at the end, shown only in the error state.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Values are Material 3’s, read from Compose’s OutlinedTextFieldTokens, TextFieldDefaults and TextFieldImpl and the color files. The token file gives the focused outline as 3dp; Compose’s own default is 2dp, and the token value is used here. The button is the filled button at 40dp inside a 48dp hit area.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Label and placeholder</th><td>One slot, two jobs, never at once. At rest the label is the field’s only text. Once focused, the label floats away and the placeholder appears in its place. A placeholder here is an example, not the label.</td></tr>
+        <tr><th>:placeholder-shown</th><td>With the placeholder transparent at rest, <code>:placeholder-shown</code> means “empty”, and <code>:focus</code> or <code>:not(:placeholder-shown)</code> means “float the label”. No script.</td></tr>
+        <tr><th>Hover</th><td>The outline goes to on-surface. In error it goes to on-error-container.</td></tr>
+        <tr><th>Focus</th><td>The outline thickens to 3dp in primary and the label takes primary. Here the thickening is a box-shadow, so the field does not change size.</td></tr>
+        <tr><th>Error</th><td>Outline, label, icon and supporting text turn error. <code>:user-invalid</code> gives the outline and label once the person has acted. The message and <code>aria-invalid</code> need script; see Validation and Errors.</td></tr>
+        <tr><th>Disabled</th><td>Text, label and supporting text at 38 percent, outline at 12 percent. A disabled field is skipped by Tab.</td></tr>
+        <tr><th>Reduced motion</th><td>The label jumps instead of sliding.</td></tr>
+        <tr><th>Forced colors</th><td>Focus is an outline in Highlight, because shadows are removed. The label’s notch uses Canvas.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves to the next field, then the button.</td></tr>
+          <tr><th><kbd>Enter</kbd></th><td>Submits the form from a single-line field.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>The label is a real <code>label</code> tied to its input; floating changes how it looks, not what it is, so the name is always available.</li>
+          <li>The label stays visible after the person types, unlike a placeholder.</li>
+          <li>Supporting text is linked with <code>aria-describedby</code>, so it is read with the field; the error text has a hidden “Error:” first.</li>
+          <li>The fields are 56dp high and the button has a 48dp hit area, as Material’s 48dp minimum asks.</li>
+          <li>Error is not color alone: the icon and the supporting text say so.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

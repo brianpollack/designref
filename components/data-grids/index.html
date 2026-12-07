@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Data Grids & Tables</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+</head>
+<!-- Category page. Title, summary and the concept list come from assets/catalog.js. -->
+<body data-page="components/data-grids">
+  <main>
+    <div class="page">
+      <header class="page-header" data-auto></header>
+
+      <section data-concepts></section>
+
+      <section class="ruled">
+        <h2>Choosing one</h2>
+        <table class="kv long-keys">
+          <thead><tr><th>You need…</th><th>Reach for</th></tr></thead>
+          <tbody>
+            <tr><th>People to read and order records</th><td><a href="sortable-table.html">Sortable Table</a></td></tr>
+            <tr><th>People to act on several records at once</th><td><a href="selectable-rows.html">Selectable Rows</a></td></tr>
+            <tr><th>People to move through and edit cells with the keyboard</th><td><a href="keyboard-data-grid.html">Keyboard Data Grid</a></td></tr>
+            <tr><th>Rows that nest, with totals, all comparable in one view</th><td><a href="tree-grid.html">Tree Grid</a></td></tr>
+            <tr><th>A tree to choose a branch and a grid to read what is in it</th><td><a href="tree-and-grid.html">Tree and Grid</a></td></tr>
+            <tr><th>Levels that are each a task of their own, one at a time</th><td><a href="drill-down-grid.html">Drill-Down Grid</a></td></tr>
+            <tr><th>Long or wide data that must stay readable while it scrolls</th><td><a href="density-pinned-header.html">Density and Pinned Header</a></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="ruled">
+        <h2>Table or grid?</h2>
+        <table class="kv long-keys">
+          <thead><tr><th>Question</th><th>Answer</th></tr></thead>
+          <tbody>
+            <tr><th>Is the data only read, sorted or filtered?</th><td>A native <code>table</code>. Cells are not focusable and need no key map.</td></tr>
+            <tr><th>Are the cells editable or otherwise interactive?</th><td>A <code>role="grid"</code> with one tab stop and arrow-key movement.</td></tr>
+            <tr><th>Is it a spreadsheet?</th><td>Carbon says a data table is not a replacement for a spreadsheet application.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="ruled" data-core>
+        <h2>Core libraries</h2>
+      </section>
+
+      <section class="ruled prose">
+        <h2>The modern stack</h2>
+        <p>A table needs little script. These platform features cover most of it.</p>
+        <ul>
+          <li><strong>The native <code>table</code></strong> with <code>caption</code>, <code>scope</code> and row headers gives screen readers the structure for free.</li>
+          <li><strong><code>aria-sort</code></strong> marks the one sorted header; only the reordering needs script.</li>
+          <li><strong><code>:has()</code></strong> fills a selected row from its checkbox and swaps the toolbar for the bulk bar, with no class to keep in sync.</li>
+          <li><strong><code>position: sticky</code></strong> pins the header and first column inside a scrolling wrapper, with no scroll listener.</li>
+          <li><strong>One custom property</strong> sets the row height, so density is a single attribute.</li>
+        </ul>
+        <p>What still needs script: sorting rows, the header checkbox’s in-between state, and a grid’s roving focus and cell editing. Column resizing and virtual scrolling are not covered here.</p>
+      </section>
+
+      <section class="ruled prose" data-sources>
+        <h2>Sources</h2>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

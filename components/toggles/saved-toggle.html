@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Save Toggle</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/toggles/saved-toggle">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<!-- A real button with aria-pressed. Its label stays “Save”; the state is the pressed attribute, and the icon
+     changes from outline to filled so the state shows without color. The name adds the item, so a screen
+     reader hears “Save Lisbon” rather than a bare “Save” three times. -->
+<div class="app">
+
+  <section class="group">
+    <h2 class="cap">In a list</h2>
+    <ul class="list">
+      <li class="row">
+        <span class="row-title">Lisbon, a long weekend</span>
+        <button class="sv" type="button" aria-pressed="false" aria-label="Save Lisbon, a long weekend">
+          <svg class="icon i-off" aria-hidden="true"><use href="#i-bookmark_24_regular"/></svg><svg class="icon i-on" aria-hidden="true"><use href="#i-bookmark_24_filled"/></svg>
+          <span>Save</span>
+        </button>
+      </li>
+      <li class="row">
+        <span class="row-title">Kyoto in spring</span>
+        <button class="sv" type="button" aria-pressed="true" aria-label="Save Kyoto in spring">
+          <svg class="icon i-off" aria-hidden="true"><use href="#i-bookmark_24_regular"/></svg><svg class="icon i-on" aria-hidden="true"><use href="#i-bookmark_24_filled"/></svg>
+          <span>Save</span>
+        </button>
+      </li>
+      <li class="row">
+        <span class="row-title">A cabin at Lake Tahoe</span>
+        <button class="sv" type="button" aria-pressed="false" aria-label="Save A cabin at Lake Tahoe">
+          <svg class="icon i-off" aria-hidden="true"><use href="#i-bookmark_24_regular"/></svg><svg class="icon i-on" aria-hidden="true"><use href="#i-bookmark_24_filled"/></svg>
+          <span>Save</span>
+        </button>
+      </li>
+    </ul>
+  </section>
+
+  <section class="group">
+    <h2 class="cap">States, not saved and saved, forced so they read side by side</h2>
+    <div class="states">
+      <span></span><span class="cap">Not saved</span><span class="cap">Saved</span>
+
+      <span class="state-name">Rest</span>
+      <button class="sv" type="button" aria-pressed="false"><svg class="icon i-off" aria-hidden="true"><use href="#i-bookmark_24_regular"/></svg><svg class="icon i-on" aria-hidden="true"><use href="#i-bookmark_24_filled"/></svg><span>Save</span></button>
+      <button class="sv" type="button" aria-pressed="true"><svg class="icon i-off" aria-hidden="true"><use href="#i-bookmark_24_regular"/></svg><svg class="icon i-on" aria-hidden="true"><use href="#i-bookmark_24_filled"/></svg><span>Save</span></button>
+
+      <span class="state-name">Hover</span>
+      <button class="sv is-hover" type="button" aria-pressed="false"><svg class="icon i-off" aria-hidden="true"><use href="#i-bookmark_24_regular"/></svg><svg class="icon i-on" aria-hidden="true"><use href="#i-bookmark_24_filled"/></svg><span>Save</span></button>
+      <button class="sv is-hover" type="button" aria-pressed="true"><svg class="icon i-off" aria-hidden="true"><use href="#i-bookmark_24_regular"/></svg><svg class="icon i-on" aria-hidden="true"><use href="#i-bookmark_24_filled"/></svg><span>Save</span></button>
+
+      <span class="state-name">Focus</span>
+      <button class="sv is-focus" type="button" aria-pressed="false"><svg class="icon i-off" aria-hidden="true"><use href="#i-bookmark_24_regular"/></svg><svg class="icon i-on" aria-hidden="true"><use href="#i-bookmark_24_filled"/></svg><span>Save</span></button>
+      <button class="sv is-focus" type="button" aria-pressed="true"><svg class="icon i-off" aria-hidden="true"><use href="#i-bookmark_24_regular"/></svg><svg class="icon i-on" aria-hidden="true"><use href="#i-bookmark_24_filled"/></svg><span>Save</span></button>
+
+      <span class="state-name">Disabled</span>
+      <button class="sv" type="button" aria-pressed="false" disabled><svg class="icon i-off" aria-hidden="true"><use href="#i-bookmark_24_regular"/></svg><svg class="icon i-on" aria-hidden="true"><use href="#i-bookmark_24_filled"/></svg><span>Save</span></button>
+      <button class="sv" type="button" aria-pressed="true" disabled><svg class="icon i-off" aria-hidden="true"><use href="#i-bookmark_24_regular"/></svg><svg class="icon i-on" aria-hidden="true"><use href="#i-bookmark_24_filled"/></svg><span>Save</span></button>
+    </div>
+  </section>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Size */
+  --sv-h: 36px;                                             /* Button height */
+  --sv-pad: 14px;                                           /* Trailing padding; the leading side is 12px */
+  --sv-gap: 6px;                                            /* Icon to label gap */
+  --sv-icon: 18px;                                          /* Bookmark icon */
+
+  /* @group Color: not saved */
+  --sv-bg: light-dark(#ffffff, #23252b);                    /* Button fill when not saved */
+  --sv-line: light-dark(#8a8f99, #9aa0ab);                  /* Outline when not saved: 3.2:1 on white */
+  --sv-fg: light-dark(#242424, #f3f3f3);                    /* Icon and label when not saved */
+  --sv-hover: light-dark(#eef1f7, #2d3038);                 /* Hover wash when not saved */
+
+  /* @group Color: saved */
+  --sv-on-bg: light-dark(#2b59e0, #8ea6ff);                 /* Fill when saved */
+  --sv-on-fg: light-dark(#ffffff, #1b2a63);                 /* Icon and label when saved: 5.8:1 in both themes */
+
+  /* @group Color: other */
+  --sv-focus: light-dark(#2b59e0, #8ea6ff);                 /* Focus ring */
+  --sv-dis: light-dark(rgb(36 36 36 / .38), rgb(243 243 243 / .38));   /* Disabled label and outline; exempt from contrast */
+
+  /* @group Motion */
+  --sv-dur: .15s;                                           /* Fill change */
+}
+
+/* ---- Component ---- */
+.sv {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sv-gap);
+  block-size: var(--sv-h);
+  padding: 0 var(--sv-pad) 0 12px;
+  border: 1px solid var(--sv-line);
+  border-radius: 999px;
+  background: var(--sv-bg);
+  color: var(--sv-fg);
+  font: 500 14px/20px var(--sv-font);
+  cursor: pointer;
+  transition: background-color var(--sv-dur), color var(--sv-dur), border-color var(--sv-dur);
+}
+.sv svg {
+  inline-size: var(--sv-icon);
+  block-size: var(--sv-icon);
+  fill: currentColor;
+  stroke: none;
+}
+.sv .i-on { display: none; }
+.sv[aria-pressed="true"] {
+  background: var(--sv-on-bg);
+  border-color: var(--sv-on-bg);
+  color: var(--sv-on-fg);
+}
+.sv[aria-pressed="true"] .i-off { display: none; }
+.sv[aria-pressed="true"] .i-on { display: block; }
+
+/* Hover washes the unsaved button; the saved one darkens a step */
+.sv:hover:not(:disabled),
+.sv.is-hover { background: var(--sv-hover); }
+.sv[aria-pressed="true"]:hover:not(:disabled),
+.sv[aria-pressed="true"].is-hover { background: var(--sv-on-bg); filter: brightness(.95); }
+
+/* Focus: a 2px ring outside the button */
+.sv:focus-visible,
+.sv.is-focus {
+  outline: 2px solid var(--sv-focus);
+  outline-offset: 2px;
+}
+
+/* Disabled: neutral, and it stops responding */
+.sv:disabled { color: var(--sv-dis); border-color: var(--sv-dis); background: transparent; cursor: default; }
+.sv[aria-pressed="true"]:disabled { background: var(--sv-dis); border-color: transparent; color: var(--sv-bg); }
+
+/* ---- Demo surface (not part of the component) ---- */
+:root { --sv-font: system-ui, sans-serif; }
+body {
+  margin: 0;
+  background: light-dark(#ffffff, #17181c);
+  color: light-dark(#1c1d21, #ececef);
+  font: 400 15px/20px var(--sv-font);
+}
+.app { max-width: 640px; margin: 0 auto; padding: 20px 24px 32px; }
+.group { margin-top: 24px; }
+.group:first-child { margin-top: 0; }
+.cap {
+  margin: 0 0 12px;
+  font: 600 12px/16px var(--sv-font);
+  color: light-dark(#5d6169, #a0a4ae);
+}
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-block-end: 1px solid light-dark(#e6e8ec, #2c2f36);
+}
+.row:last-child { border-block-end: 0; }
+.row-title { font-size: 15px; line-height: 20px; }
+.states {
+  display: grid;
+  grid-template-columns: 96px repeat(2, max-content);
+  column-gap: 32px;
+  row-gap: 10px;
+  align-items: center;
+  justify-content: start;
+}
+.states .cap { margin: 0; }
+.states .state-name { color: light-dark(#1c1d21, #ececef); }
+
+/* Reduced motion: the fill changes at once */
+@media (prefers-reduced-motion: reduce) {
+  .sv { transition: none; }
+}
+
+/* Forced colors: the button keeps its outline; pressed uses Highlight */
+@media (forced-colors: active) {
+  .sv { background: Canvas; color: CanvasText; border-color: CanvasText; }
+  .sv[aria-pressed="true"] { background: Highlight; color: HighlightText; border-color: Highlight; }
+  .sv:disabled { color: GrayText; border-color: GrayText; }
+}
+</style>
+
+<script type="text/plain" data-demo="js">
+// A native button does not keep its own pressed state, so flip aria-pressed on each click.
+// The label never changes: the CSS reads aria-pressed for the fill and the filled icon.
+document.addEventListener('click', e => {
+  const b = e.target.closest('.sv');
+  if (!b || b.disabled) return;
+  b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
+});
+</script>
+
+<script type="text/plain" data-demo="pin">
+{
+  // The rest state is in the markup: Kyoto is saved, the other two are not.
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="440" data-hint="Click or Tab to a Save button and press Space. The label stays Save; the icon fills when saved."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Button</th><td>A 36px pill with a 1px outline. The label is “Save” in every state.</td></tr>
+        <tr><th>Icon</th><td>An 18px bookmark: outline when not saved, filled when saved.</td></tr>
+        <tr><th>Name</th><td>“Save” plus the item, in <code>aria-label</code>. The visible label is at the start of the name, which WCAG asks for.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Our own values. The saved fill is 5.8:1 against its icon and label in both themes. The unsaved outline is 3.2:1 on white, which just meets the 3:1 WCAG asks of a component boundary.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Saves at once</th><td>Saving is immediate and needs no submit. If saving needs a server round trip, show that in the list, not on the button.</td></tr>
+        <tr><th>Label stays</th><td>“Save” does not become “Saved”, because a toggle that changes its label announces two things at once. The pressed state carries the change.</td></tr>
+        <tr><th>Undo</th><td>Removing a saved item is the same button pressed again. Add an undo message only if removing discards something.</td></tr>
+        <tr><th>Hover</th><td>An unsaved button takes a light wash; a saved one darkens a step.</td></tr>
+        <tr><th>Disabled</th><td>Neutral colors, no hover, and the pressed state still shows.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves to the next Save button.</td></tr>
+          <tr><th><kbd>Space</kbd></th><td>Presses the button, which changes its pressed state.</td></tr>
+          <tr><th><kbd>Enter</kbd></th><td>Also presses a button.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>The button is a native <code>button</code> with <code>aria-pressed</code>, so a screen reader announces “Save, toggle button, not pressed”.</li>
+          <li>The icons are <code>aria-hidden</code>: the pressed state already says what the filled icon means.</li>
+          <li>The name includes the item, so a list of Save buttons is not a list of identical names.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

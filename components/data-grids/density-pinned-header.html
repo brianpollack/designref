@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Density and Pinned Header</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/data-grids/density-pinned-header">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<div class="surface">
+  <div class="bar" role="group" aria-label="Row density">
+    <button type="button" class="density" aria-pressed="false" data-d="compact">Compact</button>
+    <button type="button" class="density" aria-pressed="true" data-d="default">Default</button>
+    <button type="button" class="density" aria-pressed="false" data-d="comfortable">Comfortable</button>
+  </div>
+  <!-- The scroller is focusable so a keyboard user can scroll it. -->
+  <div class="scroller" data-density="default" tabindex="0" role="region" aria-label="Accounts, scrollable">
+    <table class="grid">
+      <thead>
+        <tr><th scope="col">Account</th><th scope="col">Region</th><th scope="col" class="num">Orders</th><th scope="col" class="num">Amount</th><th scope="col">Terms</th><th scope="col">Since</th><th scope="col">Owner</th></tr>
+      </thead>
+      <tbody>
+      <tr><th scope="row">Alder &amp; Pine</th><td>West</td><td>10</td><td>$500.00</td><td>Net 30</td><td>2026-01-10</td><td>Ana</td></tr>
+      <tr><th scope="row">Brightwater</th><td>East</td><td>17</td><td>$1,873.00</td><td>Prepaid</td><td>2026-02-11</td><td>Ben</td></tr>
+      <tr><th scope="row">Cobalt Works</th><td>North</td><td>24</td><td>$3,246.00</td><td>Net 60</td><td>2026-03-12</td><td>Chen</td></tr>
+      <tr><th scope="row">Dunmore Foods</th><td>South</td><td>31</td><td>$4,619.00</td><td>Net 15</td><td>2026-04-13</td><td>Dee</td></tr>
+      <tr><th scope="row">Ember Labs</th><td>West</td><td>38</td><td>$5,992.00</td><td>Net 30</td><td>2026-05-14</td><td>Ana</td></tr>
+      <tr><th scope="row">Fernhill</th><td>East</td><td>45</td><td>$7,365.00</td><td>Prepaid</td><td>2026-06-15</td><td>Ben</td></tr>
+      <tr><th scope="row">Garnet Co.</th><td>North</td><td>12</td><td>$8,738.00</td><td>Net 60</td><td>2026-07-16</td><td>Chen</td></tr>
+      <tr><th scope="row">Harbor Mill</th><td>South</td><td>19</td><td>$1,111.00</td><td>Net 15</td><td>2026-08-17</td><td>Dee</td></tr>
+      <tr><th scope="row">Ironwood</th><td>West</td><td>26</td><td>$2,484.00</td><td>Net 30</td><td>2026-09-18</td><td>Ana</td></tr>
+      <tr><th scope="row">Juniper Bay</th><td>East</td><td>33</td><td>$3,857.00</td><td>Prepaid</td><td>2026-01-19</td><td>Ben</td></tr>
+      <tr><th scope="row">Kestrel</th><td>North</td><td>40</td><td>$5,230.00</td><td>Net 60</td><td>2026-02-20</td><td>Chen</td></tr>
+      <tr><th scope="row">Lumen Ltd</th><td>South</td><td>47</td><td>$6,603.00</td><td>Net 15</td><td>2026-03-21</td><td>Dee</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Row height: the header row matches the row size */
+  --dp-row-compact: 32px;                                 /* Compact row, Carbon sm */
+  --dp-row-default: 40px;                                 /* Default row, Carbon md (its default size) */
+  --dp-row-comfortable: 48px;                             /* Comfortable row, Carbon lg */
+
+  /* @group Cells */
+  --dp-pad-x: 16px;                                       /* Cell padding, start and end (Carbon $spacing-05) */
+  --dp-head-font: 600 14px/20px system-ui, sans-serif;    /* Column header: 14px, semibold */
+  --dp-cell-font: 400 14px/20px system-ui, sans-serif;    /* Row text: 14px, regular */
+
+  /* @group Color: roles follow Carbon’s names; the values are ours */
+  --dp-layer: light-dark(#ffffff, #262626);               /* Row background (layer) */
+  --dp-head-bg: light-dark(#e8e8e8, #393939);             /* Column header fill (layer-accent) */
+  --dp-border: light-dark(#e0e0e0, #393939);              /* Row border, 1px (border-subtle) */
+  --dp-hover: light-dark(#e8e8e8, #333333);               /* Row under the pointer (layer-hover) */
+  --dp-text: light-dark(#161616, #f4f4f4);                /* Header and cell text */
+  --dp-muted: light-dark(#525252, #c6c6c6);               /* Quiet text */
+  --dp-focus: light-dark(#0f62fe, #ffffff);               /* Focus ring */
+  --dp-pin-edge: light-dark(#c6c6c6, #525252);            /* Shadow edge beside the pinned column */
+}
+
+/* ---- Component ---- */
+.scroller { --row-h: var(--dp-row-default); max-height: 320px; overflow: auto; background: var(--dp-layer); }
+.scroller[data-density="compact"] { --row-h: var(--dp-row-compact); }
+.scroller[data-density="comfortable"] { --row-h: var(--dp-row-comfortable); }
+.scroller:focus-visible { outline: 2px solid var(--dp-focus); outline-offset: -2px; }
+
+/* separate, not collapse: sticky cells keep their borders only in the separate model. */
+.grid { width: 100%; min-width: 760px; border-collapse: separate; border-spacing: 0; color: var(--dp-text); font: var(--dp-cell-font); }
+.grid th, .grid td { height: var(--row-h); padding: 0 var(--dp-pad-x); text-align: start; white-space: nowrap; border-bottom: 1px solid var(--dp-border); background: var(--dp-layer); }
+.grid thead th { position: sticky; top: 0; z-index: 2; background: var(--dp-head-bg); font: var(--dp-head-font); }
+/* The first column stays while the rest scrolls sideways. */
+.grid tbody th { position: sticky; inset-inline-start: 0; z-index: 1; font-weight: 400; box-shadow: 1px 0 0 var(--dp-pin-edge); }
+.grid thead th:first-child { inset-inline-start: 0; z-index: 3; box-shadow: 1px 0 0 var(--dp-pin-edge); }
+.grid tbody tr:hover :is(td, th) { background: var(--dp-hover); }
+.num { text-align: end !important; font-variant-numeric: tabular-nums; }
+
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; background: light-dark(#f4f4f4, #161616); color: var(--dp-text); font: 14px/20px system-ui, sans-serif; }
+.surface { padding: 16px; display: grid; gap: 12px; }
+.bar { display: flex; gap: 8px; }
+.density { min-height: 48px; padding: 0 16px; border: 1px solid var(--dp-border); background: transparent; color: inherit; font: 500 14px/20px system-ui, sans-serif; cursor: pointer; }
+.density[aria-pressed="true"] { background: var(--dp-head-bg); }
+.density:focus-visible { outline: 2px solid var(--dp-focus); outline-offset: 2px; }
+@media (forced-colors: active) { .grid thead th { border-bottom-color: CanvasText; } }
+</style>
+
+<script type="text/plain" data-demo="js">
+// Sets data-density on the scroller. The row height is a custom property chosen by that
+// attribute, so the header and every row change together with no per-row work.
+const scroller = document.querySelector('.scroller');
+document.querySelectorAll('.density').forEach((b) => b.addEventListener('click', () => {
+  scroller.dataset.density = b.dataset.d;
+  document.querySelectorAll('.density').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+}));
+</script>
+
+<script type="text/plain" data-demo="pin">
+// Rest state: default density, scrolled a little so the pinned header and column both show.
+{
+  const s = document.querySelector('.scroller');
+  s.scrollTop = 48; s.scrollLeft = 60;
+}
+</script>
+
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="470" data-hint="Switch density, then scroll the table both ways. The header and the first column stay put."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Scroller</th><td>A wrapper with <code>overflow: auto</code> and a height cap. It is focusable and labelled, so the keyboard can scroll it.</td></tr>
+        <tr><th>Pinned header</th><td><code>position: sticky; top: 0</code> on each column header, over the body rows.</td></tr>
+        <tr><th>Pinned column</th><td>The row header cell is sticky at the start edge, with a 1px edge so it reads as separate from the cells passing beneath it.</td></tr>
+        <tr><th>Corner</th><td>The top-left header sits above both, with a higher <code>z-index</code>.</td></tr>
+        <tr><th>Density</th><td>One custom property, <code>--row-h</code>, set by <code>data-density</code>. Rows and header read it.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Row heights, the header matching the row size, 14px type and 16px cell padding come from Carbon’s data table pages. The color roles borrow Carbon’s names; the values are ours. Compact, default and comfortable are Carbon’s sm, md and lg sizes.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Density</th><td>Changes row and header height only. Text size, padding and the data stay the same.</td></tr>
+        <tr><th>Header</th><td>Stays at the top while rows scroll, and its height follows the density.</td></tr>
+        <tr><th>First column</th><td>Stays at the start edge while columns scroll sideways.</td></tr>
+        <tr><th>Row hover</th><td>Fills the whole row, including the pinned cell, so the row reads as one.</td></tr>
+        <tr><th>Sizes not shown</th><td>Carbon also defines 24px for very dense layouts and 64px for rows with two lines.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Focuses the scrolling region, then the density buttons in order.</td></tr>
+          <tr><th><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd></th><td>Scroll the focused region.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>A scrolling region needs a tab stop and a name, or a keyboard user cannot reach the rows it hides.</li>
+          <li>Pinned cells are opaque, so scrolled text never shows through them.</li>
+          <li>The density buttons are 48px tall so they stay easy to hit even when the rows are compact.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

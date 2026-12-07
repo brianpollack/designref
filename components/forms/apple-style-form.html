@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Apple-Style Form</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/forms/apple-style-form">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<!-- An inset grouped form, as on iOS: rows in a rounded group on a grouped background, a fixed-width label on the
+     left and the field on the right. Each row carries a label and a placeholder together, and the placeholder only shows
+     an example. A clear button appears while a field has text and focus. -->
+<div class="app">
+  <form class="ap" action="#" onsubmit="return false">
+
+    <h2 class="ap-head">Account</h2>
+    <div class="ap-group">
+      <div class="ap-row">
+        <label class="ap-label" for="a-name">Name</label>
+        <input class="ap-input" id="a-name" type="text" placeholder="Ada Lovelace" autocomplete="name">
+        <button class="ap-clear" type="button" aria-label="Clear" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="ap-row">
+        <label class="ap-label" for="a-email">Email</label>
+        <input class="ap-input" id="a-email" type="email" placeholder="name@example.com" autocomplete="email" inputmode="email" spellcheck="false">
+        <button class="ap-clear" type="button" aria-label="Clear" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="ap-row">
+        <label class="ap-label" for="a-pw">Password</label>
+        <input class="ap-input" id="a-pw" type="password" placeholder="Required" autocomplete="new-password" minlength="12" aria-describedby="a-pw-note">
+        <button class="ap-clear" type="button" aria-label="Clear" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </div>
+    </div>
+    <p class="ap-foot" id="a-pw-note">At least 12 characters. Password managers can fill this field.</p>
+
+    <h2 class="ap-head">Profile</h2>
+    <div class="ap-group">
+      <div class="ap-row">
+        <label class="ap-label" for="p-user">Username</label>
+        <input class="ap-input" id="p-user" type="text" placeholder="Optional" autocomplete="username" autocapitalize="none" spellcheck="false">
+        <button class="ap-clear" type="button" aria-label="Clear" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="ap-row ap-row--area">
+        <label class="ap-label" for="p-bio">About</label>
+        <textarea class="ap-input ap-input--area" id="p-bio" rows="2" placeholder="A few words"></textarea>
+      </div>
+    </div>
+    <p class="ap-foot">Shown on your public profile.</p>
+
+    <button class="ap-button" type="submit">Create account</button>
+  </form>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Size */
+  --ap-row-h: 44px;                                         /* Row height: a 44px hit region, as Apple gives controls */
+  --ap-pad: 16px;                                           /* Row side padding */
+  --ap-label-w: 7rem;                                       /* Label column, fixed, so the fields start on one line */
+  --ap-radius: 10px;                                        /* Group corner */
+  --ap-sep-inset: 16px;                                     /* Hairline inset from the leading edge */
+  --ap-button-h: 50px;                                      /* Button height */
+
+  /* @group Color */
+  --ap-bg: light-dark(#f2f2f7, #000000);                    /* Grouped background */
+  --ap-group: light-dark(#ffffff, #1c1c1e);                 /* Row group fill */
+  --ap-sep: light-dark(rgb(60 60 67 / .29), rgb(84 84 88 / .65));   /* Hairline between rows */
+  --ap-label-ink: light-dark(#000000, #ffffff);             /* Labels and entered text */
+  --ap-secondary: light-dark(rgb(60 60 67 / .75), rgb(235 235 245 / .7));   /* Section heads, footers and placeholders: darker than iOS’s own 60 percent, which is 3.4:1 on white */
+  --ap-accent: light-dark(#0060df, #4da3ff);                /* Button fill and caret: 5.6:1 with a white label in light mode */
+  --ap-accent-ink: light-dark(#ffffff, #00152e);            /* Button label */
+  --ap-red: light-dark(#d70015, #ff6961);                   /* Invalid text */
+
+  /* @group Motion */
+  --ap-dur: .15s;                                           /* Clear button appearing */
+}
+
+/* ---- Component ---- */
+.ap { display: grid; max-inline-size: 28rem; margin-inline: auto; }
+.ap-head { margin: 24px var(--ap-pad) 8px; font: 400 13px/18px var(--ap-font); letter-spacing: .1px; color: var(--ap-secondary); text-transform: none; }
+.ap-head:first-child { margin-block-start: 0; }
+.ap-foot { margin: 8px var(--ap-pad) 0; font: 400 13px/18px var(--ap-font); color: var(--ap-secondary); text-wrap: pretty; }
+.ap-group { background: var(--ap-group); border-radius: var(--ap-radius); overflow: hidden; }
+
+.ap-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-block-size: var(--ap-row-h);
+  padding-inline: var(--ap-pad);
+}
+/* The hairline starts at the label, not the edge, and the last row has none */
+.ap-row + .ap-row::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: var(--ap-sep-inset) 0;
+  block-size: 1px;
+  background: var(--ap-sep);
+}
+.ap-label { flex: none; inline-size: var(--ap-label-w); font: 400 17px/22px var(--ap-font); color: var(--ap-label-ink); }
+.ap-input {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  block-size: var(--ap-row-h);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ap-label-ink);
+  caret-color: var(--ap-accent);
+  font: 400 17px/22px var(--ap-font);
+  outline: none;
+}
+.ap-input::placeholder { color: var(--ap-secondary); opacity: 1; }
+.ap-input:user-invalid { color: var(--ap-red); }
+.ap-input--area { block-size: auto; field-sizing: content; min-block-size: 2lh; max-block-size: 6lh; padding-block: 11px; resize: none; }
+.ap-row--area { align-items: flex-start; padding-block: 0; }
+.ap-row--area .ap-label { padding-block: 11px; }
+
+/* Focus is the caret and the row, not a ring: the group is one surface. A keyboard user still sees an outline. */
+.ap-row:focus-within { background: light-dark(rgb(0 0 0 / .03), rgb(255 255 255 / .06)); }
+.ap-input:focus-visible { outline: 2px solid var(--ap-accent); outline-offset: -2px; border-radius: 6px; }
+
+/* Clear button: shown while the field has focus and text. Text means the placeholder is no longer shown. */
+.ap-clear {
+  appearance: none;
+  display: none;
+  flex: none;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  margin-inline-end: -6px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ap-secondary);
+  cursor: pointer;
+}
+.ap-clear svg { inline-size: 16px; block-size: 16px; fill: none; stroke: currentColor; stroke-width: 2.5; }
+.ap-row:focus-within:has(.ap-input:not(:placeholder-shown)) .ap-clear { display: grid; }
+
+/* The button: a full-width rounded rectangle under the form */
+.ap-button {
+  appearance: none;
+  margin-block-start: 28px;
+  block-size: var(--ap-button-h);
+  border: 0;
+  border-radius: 12px;
+  background: var(--ap-accent);
+  color: var(--ap-accent-ink);
+  font: 600 17px/22px var(--ap-font);
+  cursor: pointer;
+}
+.ap-button:focus-visible { outline: 2px solid var(--ap-accent); outline-offset: 3px; }
+.ap-button:active { filter: brightness(.9); }   /* Pressed: the fill dims a step */
+
+/* Reduced motion: nothing animates here */
+/* Forced colors: the group gets a border and the hairlines use system colors */
+@media (forced-colors: active) {
+  .ap-group { border: 1px solid CanvasText; }
+  .ap-row + .ap-row::before { background: CanvasText; }
+  .ap-button { border: 1px solid ButtonText; }
+  .ap-input:focus-visible { outline-color: Highlight; }
+}
+
+/* ---- Demo surface (not part of the component) ---- */
+:root { --ap-font: -apple-system, "SF Pro Text", system-ui, "Helvetica Neue", sans-serif; }
+body { margin: 0; background: var(--ap-bg); color: var(--ap-label-ink); font: 400 17px/22px var(--ap-font); }
+.app { max-width: 640px; margin: 0 auto; padding: 24px; }
+</style>
+
+<script type="text/plain" data-demo="js">
+// The clear button is the one thing script does: it empties its own field and keeps focus there.
+document.addEventListener('mousedown', e => {
+  const btn = e.target.closest('.ap-clear');
+  if (!btn) return;
+  e.preventDefault();                       // keep the field focused through the click
+  const input = btn.closest('.ap-row').querySelector('.ap-input');
+  input.value = '';
+  input.focus({ preventScroll: true });
+});
+</script>
+
+<script type="text/plain" data-demo="pin">
+{
+  // The rest state is in the markup: the grouped sign-up form, empty.
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="760" data-hint="Tab through the rows. Type in a field to see the clear button."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Group</th><td>A rounded rectangle, 10px corners, on a grouped background that is a step darker (light) or black (dark). The rows share one surface.</td></tr>
+        <tr><th>Row</th><td>At least 44px high, 16px of side padding. A fixed 7rem label column, then the field filling the rest.</td></tr>
+        <tr><th>Hairline</th><td>Between rows, starting 16px in from the leading edge, so it lines up with the label and not the group’s edge.</td></tr>
+        <tr><th>Section head and footer</th><td>13px secondary text above and below a group. The footer carries instructions for the group: here the password rule.</td></tr>
+        <tr><th>Clear button</th><td>A 28px round button at the trailing end, shown while the field has focus and text.</td></tr>
+        <tr><th>Button</th><td>A full-width rounded rectangle, 50px high, under the last group.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Our own values, inspired by Apple’s grouped forms: Apple’s page gives no pixel values for text fields, so none are quoted from it. Secondary text is darker than iOS’s own 60 percent gray, which is 3.4:1 on white; this one is 5.2:1. The accent is darker than system blue so a white label clears 4.5:1. Rows are 44px, the hit region Apple gives controls.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Label and placeholder</th><td>Apple: a text field can show placeholder text, but because it disappears on typing, include a separate label. Every row here has both, and the placeholder only shows an example or “Required”.</td></tr>
+        <tr><th>Size</th><td>Apple: match the size of a field to the quantity of anticipated text. Short answers get one-line rows; the About row is a text view that grows, one to three lines.</td></tr>
+        <tr><th>Vertical stack</th><td>Apple: stack fields vertically where possible, with consistent widths, and space them so each field is clearly tied to its label.</td></tr>
+        <tr><th>Secure field</th><td>Apple: always use a secure text field for sensitive data such as a password. The password row is <code>type="password"</code> with <code>autocomplete="new-password"</code>.</td></tr>
+        <tr><th>Validation</th><td>Apple: check an email when people move on to another field; check a username or password before they move on. A bad value turns its text red through <code>:user-invalid</code>.</td></tr>
+        <tr><th>Keyboard</th><td>Apple: show the keyboard that fits the content. The email row uses <code>inputmode="email"</code>.</td></tr>
+        <tr><th>Clear button</th><td>Apple: a clear control lets people empty a field without repeated Delete taps. It appears only once there is text.</td></tr>
+        <tr><th>Leading and trailing</th><td>Apple: use the leading end to say what a field is for and the trailing end for extra features. This form uses the leading end for the label and the trailing end for the clear button.</td></tr>
+        <tr><th>Pressed</th><td>The button’s fill dims a step while it is held.</td></tr>
+        <tr><th>Forced colors</th><td>The group gets a real border, and the hairlines use system colors.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves from row to row. The clear button is skipped, because a keyboard user can select all and delete.</td></tr>
+          <tr><th><kbd>Enter</kbd></th><td>Submits the form from a single-line field.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>Every row has a visible <code>label</code> tied to its field. The label sits to the left, and the placeholder is not relied on.</li>
+          <li>The clear button has a name, “Clear”, and is a convenience for pointer and touch: it is not in the tab order, and keyboard users clear a field by selecting and deleting.</li>
+          <li>The row, not a ring, shows focus visually: the background shifts and the caret is the accent. Keyboard focus also draws a 2px outline inside the field.</li>
+          <li>The password rule is a footer linked to the field with <code>aria-describedby</code>.</li>
+          <li>The invalid state is red text, and the text itself is the value; a message belongs under the group, as the Validation and Errors page shows.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

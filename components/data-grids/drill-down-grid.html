@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Drill-Down Grid</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/data-grids/drill-down-grid">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<div class="surface">
+  <nav class="crumbs" aria-label="Library path"><ol></ol></nav>
+  <!-- One table. Its rows and columns are replaced as you go in; the heading names the level. -->
+  <h3 class="level" tabindex="-1"></h3>
+  <table class="grid">
+    <thead></thead>
+    <tbody></tbody>
+  </table>
+  <p class="status" role="status" aria-live="polite"></p>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Surface */
+  --dd-bg: light-dark(#ffffff, #1b1c20);                  /* Grid surface */
+  --dd-head-bg: light-dark(#f4f5f7, #25272c);             /* Header row */
+  --dd-rule: light-dark(#e3e5ea, #34363d);                /* Row divider, 1px */
+  --dd-hover: light-dark(#eef0f4, #2a2d33);               /* Row under the pointer */
+
+  /* @group Text */
+  --dd-text: light-dark(#1c1d21, #ececef);                /* Cell text; 14px, line height 20px */
+  --dd-muted: light-dark(#5d6169, #a0a4ae);               /* Separators and status */
+  --dd-link: light-dark(#2a56d6, #8fb0ff);                /* Breadcrumb links and focus ring */
+
+  /* @group Size */
+  --dd-row-h: 48px;                                       /* Row height; group rows are whole-row targets */
+}
+
+/* ---- Component ---- */
+.crumbs ol { display: flex; flex-wrap: wrap; align-items: center; margin: 0; padding: 0; list-style: none; min-height: 44px; font: 14px/20px system-ui, sans-serif; }
+.crumbs li + li::before { content: '›'; margin-inline: 8px; color: var(--dd-muted); }
+.crumbs a { color: var(--dd-link); text-decoration: none; display: inline-block; padding: 12px 0; }
+.crumbs a:hover { text-decoration: underline; }
+.crumbs a:focus-visible, .level:focus-visible { outline: 2px solid var(--dd-link); outline-offset: 2px; }
+.crumbs [aria-current] { font-weight: 600; }
+.level { margin: 4px 0 8px; font: 600 16px/24px system-ui, sans-serif; }
+
+.grid { width: 100%; border-collapse: collapse; background: var(--dd-bg); color: var(--dd-text); font: 14px/20px system-ui, sans-serif; }
+.grid th, .grid td { height: var(--dd-row-h); padding: 0 16px; text-align: start; border-bottom: 1px solid var(--dd-rule); }
+.grid thead th { background: var(--dd-head-bg); font-weight: 600; }
+.num { text-align: end !important; font-variant-numeric: tabular-nums; }
+.grid tbody tr:hover { background: var(--dd-hover); }
+
+/* A group row is one big button: the name is the target and the whole row answers to it. */
+.grid td:has(.drill) { padding: 0; }
+.drill { display: flex; align-items: center; justify-content: space-between; width: 100%; height: var(--dd-row-h); padding: 0 16px; border: 0; background: none; color: inherit; font: 500 14px/20px system-ui, sans-serif; text-align: start; cursor: pointer; }
+.drill .icon { width: 16px; height: 16px; color: var(--dd-muted); flex: none; }
+.drill:focus-visible { outline: 2px solid var(--dd-link); outline-offset: -2px; }
+
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; background: light-dark(#f3f4f6, #141518); color: light-dark(#1c1d21, #ececef); font: 14px/20px system-ui, sans-serif; }
+.surface { padding: 16px; display: grid; gap: 4px; }
+.status { margin: 8px 0 0; font-size: 13px; color: var(--dd-muted); }
+</style>
+
+<script type="text/plain" data-demo="js">
+// One grid, three levels: categories, genres, titles. `path` holds the indexes taken so
+// far, so rendering is a pure function of it and the breadcrumb is just its prefixes.
+const LIB = [{"name": "Books", "kids": [{"name": "Comedy", "items": [["Good Omens", "Pratchett & Gaiman", 1990, 4.3], ["Bossypants", "Tina Fey", 2011, 3.9], ["Three Men in a Boat", "Jerome K. Jerome", 1889, 3.8]]}, {"name": "Thrillers", "items": [["Gone Girl", "Gillian Flynn", 2012, 4.1], ["The Da Vinci Code", "Dan Brown", 2003, 3.8], ["The Girl with the Dragon Tattoo", "Stieg Larsson", 2005, 4.1]]}, {"name": "Mystery", "items": [["And Then There Were None", "Agatha Christie", 1939, 4.3], ["The Name of the Rose", "Umberto Eco", 1980, 4.1]]}]}, {"name": "Movies", "kids": [{"name": "Drama", "items": [["The Godfather", "Francis Ford Coppola", 1972, 4.7], ["Parasite", "Bong Joon-ho", 2019, 4.5]]}, {"name": "Sci-Fi", "items": [["Blade Runner", "Ridley Scott", 1982, 4.4], ["Arrival", "Denis Villeneuve", 2016, 4.2]]}]}, {"name": "Music", "kids": [{"name": "Jazz", "items": [["Kind of Blue", "Miles Davis", 1959, 4.8], ["A Love Supreme", "John Coltrane", 1965, 4.7]]}, {"name": "Rock", "items": [["Rumours", "Fleetwood Mac", 1977, 4.5], ["Abbey Road", "The Beatles", 1969, 4.6]]}]}];
+const crumbs = document.querySelector('.crumbs ol');
+const heading = document.querySelector('.level');
+const thead = document.querySelector('thead');
+const tbody = document.querySelector('tbody');
+const status = document.querySelector('.status');
+const CHEV = '<svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg>';
+let path = [];
+
+const items = (n) => n.items ?? n.kids.flatMap(items);
+const avg = (n) => (items(n).reduce((s, i) => s + i[3], 0) / items(n).length).toFixed(1);
+const node = (p) => p.reduce((n, i) => (n.kids ?? n)[i], { kids: LIB, name: 'Library' });
+
+function render(focus) {
+  const here = node(path);
+  const leaf = !!here.items;
+  heading.textContent = here.name;
+  thead.innerHTML = leaf
+    ? '<tr><th scope="col">Title</th><th scope="col">Creator</th><th scope="col" class="num">Year</th><th scope="col" class="num">Score</th></tr>'
+    : `<tr><th scope="col">${path.length ? 'Genre' : 'Category'}</th><th scope="col" class="num">Titles</th><th scope="col" class="num">Average score</th></tr>`;
+  tbody.innerHTML = leaf
+    ? here.items.map((i) => `<tr><th scope="row">${i[0]}</th><td>${i[1]}</td><td class="num">${i[2]}</td><td class="num">${i[3].toFixed(1)}</td></tr>`).join('')
+    : (here.kids).map((k, n) => `<tr><td><button type="button" class="drill" data-i="${n}"><span>${k.name}</span>${CHEV}</button></td><td class="num">${items(k).length}</td><td class="num">${avg(k)}</td></tr>`).join('');
+  // Breadcrumb: every level but the last links back; the last is plain text.
+  const names = ['Library', ...path.map((_, k) => node(path.slice(0, k + 1)).name)];
+  crumbs.innerHTML = names.map((n, k) => k === names.length - 1
+    ? `<li><span aria-current="page">${n}</span></li>` : `<li><a href="#" data-depth="${k}">${n}</a></li>`).join('');
+  status.textContent = leaf ? `${here.name}: ${here.items.length} titles.` : `${here.name}: ${here.kids.length} ${path.length ? 'genres' : 'categories'}.`;
+  // Focus goes to the new level's heading, so a screen reader hears where it landed; going
+  // back up returns to the row you came from.
+  if (focus) (focus === 'heading' ? heading : tbody.querySelector(`[data-i="${focus}"]`)).focus({ preventScroll: true });
+}
+
+tbody.addEventListener('click', (e) => {
+  const b = e.target.closest('.drill'); if (!b) return;
+  path.push(Number(b.dataset.i)); render('heading');
+});
+crumbs.addEventListener('click', (e) => {
+  const a = e.target.closest('a'); if (!a) return;
+  e.preventDefault();
+  const depth = Number(a.dataset.depth), from = path[depth];
+  path = path.slice(0, depth); render(String(from));
+});
+render();
+</script>
+
+<script type="text/plain" data-demo="pin">
+// Rest state: Books > Comedy opened one level at a time, so the breadcrumb has two steps.
+{
+  document.querySelector('.drill').click();
+  document.querySelector('.drill').click();
+}
+</script>
+
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="520" data-hint="Choose Books, then Comedy. The grid is replaced each time; the breadcrumb takes you back up."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Breadcrumb</th><td>A labelled <code>nav</code> with an ordered list. Every ancestor is a link; the current level is text with <code>aria-current="page"</code>.</td></tr>
+        <tr><th>Level heading</th><td>Names the level you are in and takes focus after each move, so assistive tech announces the new place.</td></tr>
+        <tr><th>Group row</th><td>The whole row is one button, with a chevron at the end. It shows the count and average beneath it, so you know what you will find.</td></tr>
+        <tr><th>Item row</th><td>At the last level the rows are plain data and the columns change to Title, Creator, Year and Score.</td></tr>
+        <tr><th>Status line</th><td>“Comedy: 3 titles”, in a live region.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Values are ours, and the scores are invented sample data. The breadcrumb follows the APG breadcrumb pattern and Nielsen Norman Group’s advice that the current page is not a link. The other way to go deeper, expanding a row into a detail panel, is AG Grid’s master detail.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Drill in</th><td>A click or Enter on a group row replaces the grid with that group’s children.</td></tr>
+        <tr><th>Drill out</th><td>A breadcrumb link goes straight to any ancestor, and focus returns to the row you came from.</td></tr>
+        <tr><th>Different columns</th><td>Groups show totals; titles show detail. The table’s header changes with the level.</td></tr>
+        <tr><th>When to prefer it</th><td>When each level is its own task, or the levels are too large to show nested. Prefer the Tree Grid when the user needs to compare across levels.</td></tr>
+        <tr><th>Left out</th><td>Keeping the path in the URL, so Back and links work. A real product should.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves through the breadcrumb links, then the group rows.</td></tr>
+          <tr><th><kbd>Enter</kbd> / <kbd>Space</kbd></th><td>On a group row: go in. On a breadcrumb link: go back up to it.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>Each group row is a real button, so it is announced as a button with the group’s name.</li>
+          <li>The current level is not a link, so there is no link that goes nowhere.</li>
+          <li>Focus moves to the level heading after a drill, and back to the originating row on the way out.</li>
+          <li>Changing the table’s contents is announced with a polite status line, not by moving the screen reader’s cursor.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

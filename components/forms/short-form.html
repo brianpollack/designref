@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Short Form</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/forms/short-form">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<!-- Two short forms in a narrow column. autocomplete tokens (username, current-password, new-password) tell a
+     password manager what each field is. Paste is never blocked. The show-password control is a toggle
+     button: its label stays the same, and aria-pressed says whether the password is visible. -->
+<div class="app">
+
+  <section class="group">
+    <h2 class="cap">Sign in</h2>
+    <form class="sf" action="#" onsubmit="return false">
+      <div class="sf-field">
+        <label class="sf-label" for="si-email">Email address</label>
+        <input id="si-email" class="sf-input" type="email" name="email" autocomplete="username" inputmode="email" spellcheck="false" required>
+      </div>
+
+      <div class="sf-field">
+        <label class="sf-label" for="si-pw">Password</label>
+        <span class="sf-wrap">
+          <input id="si-pw" class="sf-input sf-input--reveal" type="password" name="password" autocomplete="current-password" required>
+          <button class="sf-reveal" type="button" aria-controls="si-pw" aria-pressed="false" aria-label="Show password">
+            <svg class="icon i-show" aria-hidden="true"><use href="#i-eye"/></svg>
+            <svg class="icon i-hide" aria-hidden="true"><use href="#i-eye-off"/></svg>
+          </button>
+        </span>
+      </div>
+
+      <label class="sf-check"><input type="checkbox" name="remember"> <span>Keep me signed in on this device</span></label>
+
+      <div class="sf-actions">
+        <button class="sf-button" type="submit">Sign in</button>
+        <a class="sf-link" href="#">Forgot your password?</a>
+      </div>
+    </form>
+  </section>
+
+  <section class="group">
+    <h2 class="cap">Create an account</h2>
+    <form class="sf" action="#" onsubmit="return false">
+      <div class="sf-field">
+        <label class="sf-label" for="ca-name">Full name</label>
+        <input id="ca-name" class="sf-input" type="text" name="name" autocomplete="name" required>
+      </div>
+
+      <div class="sf-field">
+        <label class="sf-label" for="ca-email">Email address</label>
+        <input id="ca-email" class="sf-input" type="email" name="email" autocomplete="email" inputmode="email" spellcheck="false" required>
+      </div>
+
+      <div class="sf-field">
+        <label class="sf-label" for="ca-pw">Password</label>
+        <p class="sf-hint" id="ca-pw-hint">At least 12 characters. A phrase of a few words works well, and you can paste from a password manager.</p>
+        <span class="sf-wrap">
+          <input id="ca-pw" class="sf-input sf-input--reveal" type="password" name="new-password" autocomplete="new-password" minlength="12" required aria-describedby="ca-pw-hint">
+          <button class="sf-reveal" type="button" aria-controls="ca-pw" aria-pressed="false" aria-label="Show password">
+            <svg class="icon i-show" aria-hidden="true"><use href="#i-eye"/></svg>
+            <svg class="icon i-hide" aria-hidden="true"><use href="#i-eye-off"/></svg>
+          </button>
+        </span>
+      </div>
+
+      <div class="sf-actions">
+        <button class="sf-button" type="submit">Create account</button>
+      </div>
+    </form>
+  </section>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Size */
+  --sf-w: 24rem;                                            /* Form width: a short form stays narrow, about 24rem */
+  --sf-h: 44px;                                             /* Input and button height */
+  --sf-radius: 8px;                                         /* Input and button corner */
+  --sf-pad: 12px;                                           /* Input side padding */
+  --sf-gap: 20px;                                           /* Space between fields */
+  --sf-icon: 20px;                                          /* Show-password icon */
+  --sf-reveal: 36px;                                        /* Show-password button: a 36px target inside the 44px field */
+
+  /* @group Color */
+  --sf-field: light-dark(#ffffff, #1f2126);                 /* Input fill */
+  --sf-line: light-dark(#8a8f99, #6b7280);                  /* Input outline: 3.2:1 on white, 3.3:1 on the dark fill */
+  --sf-line-hover: light-dark(#4a4f5c, #a0a4ae);            /* Input outline on hover */
+  --sf-text: light-dark(#1c1d21, #ececef);                  /* Label and entered text */
+  --sf-muted: light-dark(#5d6169, #a0a4ae);                 /* Hint text and the show-password icon */
+  --sf-accent: light-dark(#2b59e0, #8ea6ff);                /* Focus ring, links and the checkbox */
+  --sf-invalid: light-dark(#b42318, #ff8a80);               /* Outline of an input the user has made invalid */
+  --sf-button-bg: light-dark(#2b59e0, #8ea6ff);             /* Button fill */
+  --sf-button-ink: light-dark(#ffffff, #1b2a63);            /* Button label: 5.8:1 in both themes */
+
+  /* @group Motion */
+  --sf-dur: .15s;                                           /* Outline change */
+}
+
+/* ---- Component ---- */
+.sf { display: grid; gap: var(--sf-gap); max-inline-size: var(--sf-w); }
+.sf-label { display: block; margin-block-end: 6px; font: 600 14px/20px var(--sf-font); color: var(--sf-text); }
+.sf-hint { margin: -2px 0 8px; font: 400 14px/20px var(--sf-font); color: var(--sf-muted); text-wrap: pretty; }
+.sf-wrap { position: relative; display: block; }
+.sf-input {
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: var(--sf-h);
+  padding: 0 var(--sf-pad);
+  border: 1px solid var(--sf-line);
+  border-radius: var(--sf-radius);
+  background: var(--sf-field);
+  color: var(--sf-text);
+  font: 400 16px/24px var(--sf-font);
+  transition: border-color var(--sf-dur);
+}
+.sf-input--reveal { padding-inline-end: calc(var(--sf-reveal) + 8px); }
+.sf-input:hover { border-color: var(--sf-line-hover); }
+.sf-input:focus-visible { outline: 2px solid var(--sf-accent); outline-offset: 1px; border-color: var(--sf-accent); }
+.sf-input:user-invalid { border-color: var(--sf-invalid); }
+
+/* Show-password: a toggle button inside the field. The label never changes; the icon and aria-pressed do. */
+.sf-reveal {
+  appearance: none;
+  position: absolute;
+  inset-block: 4px;
+  inset-inline-end: 4px;
+  display: grid;
+  place-items: center;
+  inline-size: var(--sf-reveal);
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--sf-muted);
+  cursor: pointer;
+}
+.sf-reveal:hover { color: var(--sf-text); }
+.sf-reveal:focus-visible { outline: 2px solid var(--sf-accent); outline-offset: -1px; }
+.sf-reveal svg { inline-size: var(--sf-icon); block-size: var(--sf-icon); fill: none; stroke: currentColor; stroke-width: 2; }
+.sf-reveal .i-hide { display: none; }
+.sf-reveal[aria-pressed="true"] .i-show { display: none; }
+.sf-reveal[aria-pressed="true"] .i-hide { display: block; }
+.sf-reveal[aria-pressed="true"] { color: var(--sf-text); }
+
+/* The platform's own checkbox, tinted with the accent. accent-color keeps its native behavior. */
+.sf-check { display: flex; align-items: center; gap: 10px; min-block-size: 24px; font: 400 15px/20px var(--sf-font); color: var(--sf-text); cursor: pointer; }
+.sf-check input { inline-size: 20px; block-size: 20px; margin: 0; accent-color: var(--sf-accent); }
+
+.sf-actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.sf-button {
+  appearance: none;
+  block-size: var(--sf-h);
+  padding: 0 24px;
+  border: 0;
+  border-radius: var(--sf-radius);
+  background: var(--sf-button-bg);
+  color: var(--sf-button-ink);
+  font: 600 15px/20px var(--sf-font);
+  cursor: pointer;
+}
+.sf-button:focus-visible { outline: 2px solid var(--sf-accent); outline-offset: 2px; }
+.sf-link { color: var(--sf-accent); font: 400 15px/20px var(--sf-font); text-underline-offset: 3px; }
+.sf-link:focus-visible { outline: 2px solid var(--sf-accent); outline-offset: 2px; border-radius: 2px; }
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .sf-input { transition: none; }
+}
+
+/* Forced colors */
+@media (forced-colors: active) {
+  .sf-input { border-color: ButtonText; }
+  .sf-input:focus-visible { outline-color: Highlight; }
+  .sf-input:user-invalid { border-color: Mark; border-width: 2px; }
+  .sf-button { border: 1px solid ButtonText; }
+}
+
+/* ---- Demo surface (not part of the component) ---- */
+:root { --sf-font: system-ui, sans-serif; }
+body {
+  margin: 0;
+  background: light-dark(#ffffff, #17181c);
+  color: var(--sf-text);
+  font: 400 15px/20px var(--sf-font);
+}
+.app { max-width: 640px; margin: 0 auto; padding: 20px 24px 32px; }
+.group { margin-top: 36px; }
+.group:first-child { margin-top: 0; }
+.cap {
+  margin: 0 0 14px;
+  font: 600 12px/16px var(--sf-font);
+  color: light-dark(#5d6169, #a0a4ae);
+}
+</style>
+
+<script type="text/plain" data-demo="js">
+// A password field’s type is the only thing script changes. The button keeps its label and sets aria-pressed,
+// so a screen reader hears "Show password, toggle button, pressed" and the label does not need to swap.
+document.querySelectorAll('.sf-reveal').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const input = document.getElementById(btn.getAttribute('aria-controls'));
+    const show = btn.getAttribute('aria-pressed') !== 'true';
+    btn.setAttribute('aria-pressed', show);
+    input.type = show ? 'text' : 'password';
+  });
+});
+</script>
+
+<script type="text/plain" data-demo="pin">
+{
+  // The rest state is in the markup: both forms empty, passwords hidden.
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="780" data-hint="Press the eye in a password field. Tab through each form to see focus."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Fields</th><td>Each has its own label above it. Three or four fields is a short form: more than that is a long form.</td></tr>
+        <tr><th>Width</th><td>A short form stays about 24rem wide, so the labels, fields and button stay in one scan line.</td></tr>
+        <tr><th>Password field</th><td>Holds a show-password toggle inside the field’s right edge. The input is padded so text never runs under it.</td></tr>
+        <tr><th>Hint</th><td>On the new-password field only, between the label and the input: the rule (12 characters) before the person breaks it.</td></tr>
+        <tr><th>Actions</th><td>The primary button, then the secondary link, in reading order.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Our own values. The input outline is 3.2:1 on white and 3.3:1 in dark; the button label is 5.8:1 in both themes.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Autocomplete</th><td><code>username</code>, <code>current-password</code> and <code>new-password</code> let a password manager fill the right field, offer to save, and suggest a strong password.</td></tr>
+        <tr><th>Paste</th><td>Never blocked. Typing a long random password from memory is a cognitive function test, and WCAG’s accessible authentication criterion asks that it not be required without an alternative.</td></tr>
+        <tr><th>Show password</th><td>A toggle button: its label stays “Show password” and <code>aria-pressed</code> carries on or off. Script only swaps the input’s <code>type</code>.</td></tr>
+        <tr><th>Invalid outline</th><td>An email or password that fails its rule is outlined after the person leaves it, through <code>:user-invalid</code>. The Validation and Errors page adds the message.</td></tr>
+        <tr><th>Reduced motion</th><td>The outline changes at once.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves email, password, the eye button, the checkbox, the button, the link.</td></tr>
+          <tr><th><kbd>Space</kbd></th><td>Presses the eye button, or toggles the checkbox.</td></tr>
+          <tr><th><kbd>Enter</kbd></th><td>Submits the form from a field.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>Every field has a visible label and an <code>autocomplete</code> token, which also meets WCAG’s input purpose criterion for fields about the person.</li>
+          <li>The eye button’s name is “Show password”, a name that starts with its visible state words, and its icons are decorative.</li>
+          <li>The eye button is a 36px target inside a 44px field, above the 24px minimum.</li>
+          <li>The hint is linked with <code>aria-describedby</code>, so the 12-character rule is read with the field.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

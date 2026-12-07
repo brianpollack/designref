@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tailwind Admin Menu</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/navigation/tailwind-admin-menu">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+
+     Tailwind page (catalog `stack: 'tailwind'`): the CSS block is compiled by Tailwind's
+     browser build in each frame, and the dark frame's <html> gets class="dark". The markup
+     uses utility classes, so the component reads as a Tailwind snippet to copy.
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<div class="flex min-h-[460px] gap-6">
+  <!-- Icon rail: 64px, icons only. -->
+  <aside class="flex w-16 flex-col items-center overflow-hidden rounded bg-sidebar text-sidebar-muted">
+    <a href="#" class="mt-3 flex h-12 w-12 items-center justify-center text-sidebar-foreground" aria-label="Admin home"><svg class="icon size-7"><use href="#i-house"/></svg></a>
+    <nav class="mt-3 flex flex-col items-center border-t border-sidebar-rule pt-2" aria-label="Rail">
+      <a href="#" class="mt-2 flex h-12 w-12 items-center justify-center rounded hover:bg-sidebar-hover hover:text-sidebar-hover-fg" aria-label="Search"><svg class="icon size-6"><use href="#i-search"/></svg></a>
+      <a href="#" class="mt-2 flex h-12 w-12 items-center justify-center rounded bg-sidebar-active text-sidebar-active-fg" aria-current="page" aria-label="Insights"><svg class="icon size-6"><use href="#i-star"/></svg></a>
+      <a href="#" class="mt-2 flex h-12 w-12 items-center justify-center rounded hover:bg-sidebar-hover hover:text-sidebar-hover-fg" aria-label="Docs"><svg class="icon size-6"><use href="#i-file-text"/></svg></a>
+    </nav>
+    <a href="#" class="mt-auto flex h-16 w-full items-center justify-center bg-sidebar-footer hover:bg-sidebar-hover" aria-label="Account"><svg class="icon size-6"><use href="#i-users"/></svg></a>
+  </aside>
+
+  <!-- Wide panel: 160px, icons with labels, and a dot on the item with news. -->
+  <aside class="flex w-40 flex-col items-center overflow-hidden rounded bg-sidebar text-sidebar-muted">
+    <a href="#" class="flex w-full items-center px-3 pt-3 text-sidebar-foreground"><svg class="icon size-8"><use href="#i-house"/></svg><span class="ml-2 text-sm font-bold">Admin</span></a>
+    <nav class="flex w-full flex-col items-center px-2" aria-label="Main">
+      <div class="mt-3 flex w-full flex-col items-center border-t border-sidebar-rule">
+        <a href="#" class="mt-2 flex h-12 w-full items-center rounded px-3 hover:bg-sidebar-hover hover:text-sidebar-hover-fg"><svg class="icon size-6"><use href="#i-house"/></svg><span class="ml-2 text-sm font-medium">Dashboard</span></a>
+        <a href="#" class="mt-2 flex h-12 w-full items-center rounded px-3 hover:bg-sidebar-hover hover:text-sidebar-hover-fg"><svg class="icon size-6"><use href="#i-search"/></svg><span class="ml-2 text-sm font-medium">Search</span></a>
+        <a href="#" class="mt-2 flex h-12 w-full items-center rounded bg-sidebar-active px-3 text-sidebar-active-fg" aria-current="page"><svg class="icon size-6"><use href="#i-star"/></svg><span class="ml-2 text-sm font-medium">Insights</span></a>
+        <a href="#" class="mt-2 flex h-12 w-full items-center rounded px-3 hover:bg-sidebar-hover hover:text-sidebar-hover-fg"><svg class="icon size-6"><use href="#i-file-text"/></svg><span class="ml-2 text-sm font-medium">Docs</span></a>
+      </div>
+      <div class="mt-2 flex w-full flex-col items-center border-t border-sidebar-rule">
+        <a href="#" class="mt-2 flex h-12 w-full items-center rounded px-3 hover:bg-sidebar-hover hover:text-sidebar-hover-fg"><svg class="icon size-6"><use href="#i-layout-grid"/></svg><span class="ml-2 text-sm font-medium">Products</span></a>
+        <a href="#" class="mt-2 flex h-12 w-full items-center rounded px-3 hover:bg-sidebar-hover hover:text-sidebar-hover-fg"><svg class="icon size-6"><use href="#i-settings"/></svg><span class="ml-2 text-sm font-medium">Settings</span></a>
+        <!-- The dot marks an item with something new; it is decoration, so the count is in the label. -->
+        <a href="#" class="relative mt-2 flex h-12 w-full items-center rounded px-3 hover:bg-sidebar-hover hover:text-sidebar-hover-fg"><svg class="icon size-6"><use href="#i-inbox"/></svg><span class="ml-2 text-sm font-medium">Messages</span><span class="absolute top-2 left-2 size-2 rounded-full bg-sidebar-dot" aria-hidden="true"></span></a>
+      </div>
+    </nav>
+    <a href="#" class="mt-auto flex h-16 w-full items-center justify-center bg-sidebar-footer hover:bg-sidebar-hover hover:text-sidebar-hover-fg"><svg class="icon size-6"><use href="#i-users"/></svg><span class="ml-2 text-sm font-medium">Account</span></a>
+  </aside>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* Tailwind v4: the dark variant follows the .dark class the harness sets on the dark frame. */
+@custom-variant dark (&:is(.dark *));
+
+/* Map each token to a utility: bg-sidebar, text-sidebar-muted, hover:bg-sidebar-hover and so on. */
+@theme inline {
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-hover: var(--sidebar-hover);
+  --color-sidebar-hover-fg: var(--sidebar-hover-fg);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-sidebar-active-fg: var(--sidebar-active-fg);
+  --color-sidebar-footer: var(--sidebar-footer);
+  --color-sidebar-rule: var(--sidebar-rule);
+  --color-sidebar-dot: var(--sidebar-dot);
+}
+
+:root {
+  color-scheme: light dark;
+
+  /* @group Surface */
+  --sidebar: light-dark(#f3f4f6, #111827);                    /* Panel and rail surface (gray-100 / gray-900) */
+  --sidebar-footer: light-dark(#e5e7eb, #1f2937);             /* Account bar at the foot (gray-200 / gray-800) */
+  --sidebar-rule: light-dark(#d1d5db, #374151);               /* Dividers between groups (gray-300 / gray-700) */
+
+  /* @group Text */
+  --sidebar-foreground: light-dark(#374151, #e5e7eb);         /* Brand and labels (gray-700 / gray-200) */
+  --sidebar-muted: light-dark(#374151, #9ca3af);              /* Icons at rest (gray-700 / gray-400) */
+
+  /* @group States: the dark values are the pen’s; the light hover text and active text are ours */
+  --sidebar-hover: light-dark(#d1d5db, #374151);              /* Hover fill (gray-300 / gray-700) */
+  --sidebar-hover-fg: light-dark(#111827, #d1d5db);           /* Hover text and icon (ours in light / gray-300) */
+  --sidebar-active: light-dark(#e5e7eb, #374151);             /* Current page fill (gray-200 / gray-700) */
+  --sidebar-active-fg: light-dark(#111827, #e5e7eb);          /* Current page text and icon (ours in light / gray-200) */
+
+  /* @group Accent */
+  --sidebar-dot: light-dark(#4f46e5, #6366f1);                /* New-item dot (indigo-600 / indigo-500) */
+}
+
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; background: light-dark(#ffffff, #030712); color: light-dark(#111827, #f9fafb); font: 14px/20px system-ui, sans-serif; }
+.icon { flex: none; }
+@media (forced-colors: active) { [aria-current="page"] { outline: 2px solid Highlight; } }
+</style>
+
+<script type="text/plain" data-demo="pin">
+// Rest state: both panels as they first appear. Nothing to open.
+{ }
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="520" data-hint="Two menus from one set of classes: a 64px rail and a 160px panel. Each page’s dark and light frames use the same markup."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Rail</th><td><code>w-16</code>: icons only, 48px targets, a divider between groups, and the account bar at the foot.</td></tr>
+        <tr><th>Panel</th><td><code>w-40</code>: the same icons with labels. Rows are 48px tall.</td></tr>
+        <tr><th>Current page</th><td><code>bg-sidebar-active</code> and <code>aria-current="page"</code>.</td></tr>
+        <tr><th>Dot</th><td>A 8px dot in the top-left corner of an item with news. It is decoration, so the item’s label says what is new.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">The dark values are the Tailwind gray and indigo colors the “App Admin Menus + Light/Dark Modes” CodePen (by robstinson) uses: gray-900 surface, gray-400 icons, gray-700 hover and active, gray-200 active text, and indigo-500 dot. The light values, the light hover and active text, and the light footer are ours. Icons are Lucide, not the pen’s paths. The pen’s license is not stated on its page, so the class lists are not copied.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Dark and light</th><td>Each token is one <code>light-dark()</code> pair. The dark frame adds <code>class="dark"</code> to the page, and the <code>dark:</code> variant follows it. Nothing else changes.</td></tr>
+        <tr><th>Hover</th><td>A rest row takes the hover fill and the hover text color. The account bar takes the hover fill only.</td></tr>
+        <tr><th>Current page</th><td>One row takes the active fill and text. The rail and the panel mark the same page, so one page is current in each.</td></tr>
+        <tr><th>Collapse</th><td>Not included here. The Pro Sidebar concept covers a collapsing version in CSS.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves through the links in order: rail, then panel.</td></tr>
+          <tr><th><kbd>Enter</kbd></th><td>Follows the link.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>The rail links are icon-only, so each has an <code>aria-label</code>.</li>
+          <li>The panel labels are visible text, and the dot is <code>aria-hidden</code>.</li>
+          <li>Forced-colors mode keeps the current page visible with an outline.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

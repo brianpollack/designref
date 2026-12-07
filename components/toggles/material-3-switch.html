@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Material 3 Switch</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/toggles/material-3-switch">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<!-- A native checkbox with role="switch": Space toggles it, the browser holds its state, and CSS draws
+     the track from :checked. The input covers the whole label, so the 48dp row is the hit area. -->
+<div class="app">
+
+  <section class="group">
+    <h2 class="cap">With icons in the handle</h2>
+    <div class="stack">
+      <label class="m3s">
+        <input type="checkbox" role="switch">
+        <span class="m3s-text">Notifications</span>
+        <span class="m3s-track"><span class="m3s-handle"><svg class="icon i-on" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon i-off" aria-hidden="true"><use href="#i-close"/></svg></span></span>
+      </label>
+      <label class="m3s">
+        <input type="checkbox" role="switch" checked>
+        <span class="m3s-text">Location sharing</span>
+        <span class="m3s-track"><span class="m3s-handle"><svg class="icon i-on" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon i-off" aria-hidden="true"><use href="#i-close"/></svg></span></span>
+      </label>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2 class="cap">Without icons</h2>
+    <div class="stack">
+      <label class="m3s">
+        <input type="checkbox" role="switch" checked>
+        <span class="m3s-text">Dark theme</span>
+        <span class="m3s-track"><span class="m3s-handle"></span></span>
+      </label>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2 class="cap">States, off and on, forced so they read side by side</h2>
+    <div class="states">
+      <span></span><span class="cap">Off</span><span class="cap">On</span>
+
+      <span class="state-name">Rest</span>
+      <label class="m3s"><input type="checkbox" role="switch" aria-label="Rest, off"><span class="m3s-track"><span class="m3s-handle"><svg class="icon i-on" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon i-off" aria-hidden="true"><use href="#i-close"/></svg></span></span></label>
+      <label class="m3s"><input type="checkbox" role="switch" checked aria-label="Rest, on"><span class="m3s-track"><span class="m3s-handle"><svg class="icon i-on" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon i-off" aria-hidden="true"><use href="#i-close"/></svg></span></span></label>
+
+      <span class="state-name">Hover</span>
+      <label class="m3s is-hover"><input type="checkbox" role="switch" aria-label="Hover, off"><span class="m3s-track"><span class="m3s-handle"><svg class="icon i-on" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon i-off" aria-hidden="true"><use href="#i-close"/></svg></span></span></label>
+      <label class="m3s is-hover"><input type="checkbox" role="switch" checked aria-label="Hover, on"><span class="m3s-track"><span class="m3s-handle"><svg class="icon i-on" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon i-off" aria-hidden="true"><use href="#i-close"/></svg></span></span></label>
+
+      <span class="state-name">Pressed</span>
+      <label class="m3s is-pressed"><input type="checkbox" role="switch" aria-label="Pressed, off"><span class="m3s-track"><span class="m3s-handle"><svg class="icon i-on" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon i-off" aria-hidden="true"><use href="#i-close"/></svg></span></span></label>
+      <label class="m3s is-pressed"><input type="checkbox" role="switch" checked aria-label="Pressed, on"><span class="m3s-track"><span class="m3s-handle"><svg class="icon i-on" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon i-off" aria-hidden="true"><use href="#i-close"/></svg></span></span></label>
+
+      <span class="state-name">Focus</span>
+      <label class="m3s is-focus"><input type="checkbox" role="switch" aria-label="Focus, off"><span class="m3s-track"><span class="m3s-handle"><svg class="icon i-on" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon i-off" aria-hidden="true"><use href="#i-close"/></svg></span></span></label>
+      <label class="m3s is-focus"><input type="checkbox" role="switch" checked aria-label="Focus, on"><span class="m3s-track"><span class="m3s-handle"><svg class="icon i-on" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon i-off" aria-hidden="true"><use href="#i-close"/></svg></span></span></label>
+
+      <span class="state-name">Disabled</span>
+      <label class="m3s"><input type="checkbox" role="switch" disabled aria-label="Disabled, off"><span class="m3s-track"><span class="m3s-handle"><svg class="icon i-on" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon i-off" aria-hidden="true"><use href="#i-close"/></svg></span></span></label>
+      <label class="m3s"><input type="checkbox" role="switch" checked disabled aria-label="Disabled, on"><span class="m3s-track"><span class="m3s-handle"><svg class="icon i-on" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon i-off" aria-hidden="true"><use href="#i-close"/></svg></span></span></label>
+    </div>
+  </section>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Size */
+  --m3s-track-w: 52px;                                      /* Track width (TrackWidth) */
+  --m3s-track-h: 32px;                                      /* Track height (TrackHeight) */
+  --m3s-outline: 2px;                                       /* Outline of the off track (TrackOutlineWidth) */
+  --m3s-handle-off: 16px;                                   /* Handle diameter, off (UnselectedHandleWidth) */
+  --m3s-handle-on: 24px;                                    /* Handle diameter, on (SelectedHandleWidth) */
+  --m3s-handle-press: 28px;                                 /* Handle diameter while pressed (PressedHandleWidth) */
+  --m3s-icon: 16px;                                         /* Icon in the handle, on and off (SelectedIconSize, UnselectedIconSize) */
+  --m3s-state: 40px;                                        /* State layer around the handle (StateLayerSize) */
+  --m3s-target: 48px;                                       /* Minimum touch target; the state layer sits inside it */
+
+  /* @group Color: on */
+  --m3s-on-track: light-dark(#6750a4, #d0bcff);             /* Track when on (SelectedTrackColor: primary) */
+  --m3s-on-handle: light-dark(#ffffff, #381e72);            /* Handle when on (SelectedHandleColor: on-primary) */
+  --m3s-on-icon: light-dark(#21005d, #eaddff);              /* Icon when on (SelectedIconColor: on-primary-container) */
+  --m3s-on-hover: light-dark(#eaddff, #4f378b);             /* Handle when on and hovered (SelectedHoverHandleColor: primary-container) */
+
+  /* @group Color: off */
+  --m3s-off-track: light-dark(#e6e0e9, #36343b);            /* Track when off (UnselectedTrackColor: surface-container-highest) */
+  --m3s-off-outline: light-dark(#79747e, #938f99);          /* Outline of the off track (UnselectedTrackOutlineColor: outline) */
+  --m3s-off-handle: light-dark(#79747e, #938f99);           /* Handle when off (UnselectedHandleColor: outline) */
+  --m3s-off-hover: light-dark(#49454f, #cac4d0);            /* Handle when off and hovered (UnselectedHoverHandleColor: on-surface-variant) */
+  --m3s-off-icon: light-dark(#e6e0e9, #36343b);             /* Icon when off (UnselectedIconColor: surface-container-highest) */
+
+  /* @group Color: other */
+  --m3s-surface: light-dark(#fef7ff, #141218);              /* Page surface (surface) */
+  --m3s-text: light-dark(#1d1b20, #e6e0e9);                 /* Label (on-surface) */
+  --m3s-focus: light-dark(#625b71, #ccc2dc);                /* Focus indicator (FocusIndicatorColor: secondary) */
+
+  /* @group Color: disabled */
+  --m3s-dis-track: light-dark(rgb(29 27 32 / .12), rgb(230 224 233 / .12));   /* Disabled track, both states (DisabledTrackOpacity 0.12 on on-surface) */
+  --m3s-dis-handle: light-dark(rgb(29 27 32 / .38), rgb(230 224 233 / .38));  /* Disabled handle when off (DisabledUnselectedHandleOpacity 0.38) */
+  --m3s-dis-handle-on: light-dark(#fef7ff, #141218);        /* Disabled handle when on (DisabledSelectedHandleColor: surface) */
+  --m3s-dis-text: light-dark(rgb(29 27 32 / .38), rgb(230 224 233 / .38));   /* Disabled label (on-surface at 0.38) */
+
+  /* @group Motion */
+  --m3s-ease: cubic-bezier(.2, 0, 0, 1);                    /* Standard easing for the handle and track */
+  --m3s-dur: .2s;                                           /* Handle slide and track fill */
+}
+
+/* ---- Component ---- */
+.m3s {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  min-block-size: var(--m3s-target);
+  cursor: pointer;
+  color: var(--m3s-text);
+}
+.m3s input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.m3s-track {
+  position: relative;
+  flex: none;
+  inline-size: var(--m3s-track-w);
+  block-size: var(--m3s-track-h);
+  border-radius: 999px;
+  background: var(--m3s-off-track);
+  box-shadow: inset 0 0 0 var(--m3s-outline) var(--m3s-off-outline);
+  transition: background-color var(--m3s-dur) var(--m3s-ease);
+}
+.m3s-handle {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  inline-size: var(--m3s-handle-off);
+  block-size: var(--m3s-handle-off);
+  inset-inline-start: calc((var(--m3s-track-h) - var(--m3s-handle-off)) / 2);
+  border-radius: 50%;
+  background: var(--m3s-off-handle);
+  color: var(--m3s-off-icon);
+  transition:
+    inline-size var(--m3s-dur) var(--m3s-ease),
+    block-size var(--m3s-dur) var(--m3s-ease),
+    inset-inline-start var(--m3s-dur) var(--m3s-ease),
+    background-color var(--m3s-dur) var(--m3s-ease);
+}
+.m3s-handle svg {
+  inline-size: var(--m3s-icon);
+  block-size: var(--m3s-icon);
+  fill: currentColor;
+}
+.m3s .i-on { display: none; }
+.m3s .i-off { display: block; }
+
+/* On: track fills, handle grows and moves to the far end */
+.m3s input:checked ~ .m3s-track { background: var(--m3s-on-track); box-shadow: none; }
+.m3s input:checked ~ .m3s-track .m3s-handle {
+  inline-size: var(--m3s-handle-on);
+  block-size: var(--m3s-handle-on);
+  inset-inline-start: calc(var(--m3s-track-w) - var(--m3s-handle-on) - (var(--m3s-track-h) - var(--m3s-handle-on)) / 2);
+  background: var(--m3s-on-handle);
+  color: var(--m3s-on-icon);
+}
+.m3s input:checked ~ .m3s-track .i-on { display: block; }
+.m3s input:checked ~ .m3s-track .i-off { display: none; }
+
+/* Hover: the handle changes color, not size */
+.m3s:hover input:not(:checked) ~ .m3s-track .m3s-handle,
+.m3s.is-hover input:not(:checked) ~ .m3s-track .m3s-handle { background: var(--m3s-off-hover); }
+.m3s:hover input:checked ~ .m3s-track .m3s-handle,
+.m3s.is-hover input:checked ~ .m3s-track .m3s-handle { background: var(--m3s-on-hover); }
+
+/* Pressed: the handle grows to 28dp in both states */
+.m3s:active .m3s-handle,
+.m3s.is-pressed .m3s-handle {
+  inline-size: var(--m3s-handle-press);
+  block-size: var(--m3s-handle-press);
+  inset-inline-start: calc((var(--m3s-track-h) - var(--m3s-handle-press)) / 2);
+}
+.m3s:active input:checked ~ .m3s-track .m3s-handle,
+.m3s.is-pressed input:checked ~ .m3s-track .m3s-handle {
+  inset-inline-start: calc(var(--m3s-track-w) - var(--m3s-handle-press) - (var(--m3s-track-h) - var(--m3s-handle-press)) / 2);
+}
+
+/* Focus: a ring around the track, in the secondary color */
+.m3s input:focus-visible ~ .m3s-track,
+.m3s.is-focus .m3s-track {
+  outline: 2px solid var(--m3s-focus);
+  outline-offset: 2px;
+}
+
+/* Disabled: the track fades to 12 percent; the handle to 38 percent when off, and stays solid when on */
+.m3s input:disabled { cursor: default; }
+.m3s input:disabled ~ .m3s-text { color: var(--m3s-dis-text); }
+.m3s input:disabled:not(:checked) ~ .m3s-track { background: var(--m3s-dis-track); box-shadow: none; }
+.m3s input:disabled:not(:checked) ~ .m3s-track .m3s-handle { background: var(--m3s-dis-handle); color: var(--m3s-dis-track); }
+.m3s input:disabled:checked ~ .m3s-track { background: var(--m3s-dis-track); }
+.m3s input:disabled:checked ~ .m3s-track .m3s-handle { background: var(--m3s-dis-handle-on); color: var(--m3s-dis-handle); }
+
+/* ---- Demo surface (not part of the component) ---- */
+body {
+  margin: 0;
+  background: var(--m3s-surface);
+  color: var(--m3s-text);
+  font: 400 14px/20px "Roboto Flex", Roboto, system-ui, sans-serif;
+}
+.app { max-width: 640px; margin: 0 auto; padding: 20px 24px 32px; }
+.group { margin-top: 24px; }
+.group:first-child { margin-top: 0; }
+.cap {
+  margin: 0 0 12px;
+  font: 500 12px/16px "Roboto Flex", Roboto, system-ui, sans-serif;
+  letter-spacing: .4px;
+  color: light-dark(#49454f, #cac4d0);
+}
+.stack { display: grid; gap: 8px; justify-items: start; }
+
+/* States: one row per state, the Off and On switches in columns under their headings */
+.states {
+  display: grid;
+  grid-template-columns: 96px repeat(2, max-content);
+  column-gap: 48px;
+  row-gap: 4px;
+  align-items: center;
+  justify-content: start;
+}
+.states .cap { margin: 0; }
+.states .state-name { color: var(--m3s-text); }
+
+/* Reduced motion: the handle and track jump to the new state */
+@media (prefers-reduced-motion: reduce) {
+  .m3s-track, .m3s-handle { transition: none; }
+}
+
+/* Forced colors: no box-shadow or background survives, so the track and handle draw in system colors */
+@media (forced-colors: active) {
+  .m3s-track { background: Canvas; box-shadow: none; outline: 2px solid CanvasText; outline-offset: -2px; }
+  .m3s-handle { background: CanvasText; color: Canvas; }
+  .m3s input:checked ~ .m3s-track { background: Highlight; outline-color: Highlight; }
+  .m3s input:checked ~ .m3s-track .m3s-handle { background: HighlightText; color: Highlight; }
+  .m3s input:disabled ~ .m3s-track, .m3s input:disabled ~ .m3s-track .m3s-handle { color: GrayText; outline-color: GrayText; }
+}
+</style>
+
+<script type="text/plain" data-demo="pin">
+{
+  // The rest state is in the markup: one switch on, one off, the rest with icons as drawn.
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="640" data-hint="Tab to a switch and press Space. Each row is a 48dp target."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Track</th><td>A 52 × 32dp pill. Off, it is surface-container-highest with a 2dp outline; on, it fills with primary.</td></tr>
+        <tr><th>Handle</th><td>A circle that sits at the start when off (16dp) and the end when on (24dp). It grows to 28dp while pressed.</td></tr>
+        <tr><th>Icon</th><td>A 16dp check in the handle when on, and a close when off. Optional: the switch works without one.</td></tr>
+        <tr><th>State layer</th><td>A 40dp circle around the handle that shows hover, focus and press. It sits inside a 48dp target.</td></tr>
+        <tr><th>Label</th><td>Beside the track, naming the setting. The whole row is the control, not only the track.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Values are Material 3’s, read from Compose’s SwitchTokens and the light, dark and palette color files. Each color is named by its role, and the hex is the tone it resolves to. Disabled colors apply the token opacity to the on-surface color.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Changes at once</th><td>The setting takes effect when the switch is flipped. For a change that needs a submit, use a checkbox.</td></tr>
+        <tr><th>Labelled</th><td>Name the setting, not the state: “Notifications”, not “On”. The state is shown by the track, the handle and the icon.</td></tr>
+        <tr><th>State is not color</th><td>Position, track fill and icon all change with state, so the switch reads in grayscale.</td></tr>
+        <tr><th>Hover and press</th><td>Hover changes the handle color. Press grows the handle to 28dp. Neither changes the track.</td></tr>
+        <tr><th>Disabled</th><td>The track fades to 12 percent and the label to 38 percent. A disabled switch is skipped by Tab.</td></tr>
+        <tr><th>Reduced motion</th><td>The handle and track jump to the new state instead of sliding.</td></tr>
+        <tr><th>Forced colors</th><td>Track, handle and focus use system colors. Highlight marks the on track.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves to the switch, or on to the next control.</td></tr>
+          <tr><th><kbd>Space</kbd></th><td>Flips the switch. A native checkbox does this with no script.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>The input is a native checkbox with <code>role="switch"</code>, so the state is announced as on or off, and its name is the label text.</li>
+          <li>The input covers the whole row, so the 48dp row is the target; the 52 × 32dp track is the visible part.</li>
+          <li>Focus is a 2dp ring in the secondary color, offset outside the track, so it stays visible on the surface.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

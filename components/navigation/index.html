@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Navigation Bars & Sidebars</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+</head>
+<!-- Category page. Title, summary and the concept list come from assets/catalog.js. -->
+<body data-page="components/navigation">
+  <main>
+    <div class="page">
+      <header class="page-header" data-auto></header>
+
+      <section data-concepts></section>
+
+      <section class="ruled">
+        <h2>Choosing one</h2>
+        <table class="kv long-keys">
+          <thead><tr><th>You need…</th><th>Reach for</th></tr></thead>
+          <tbody>
+            <tr><th>Sections of pages that stay visible on a wide screen</th><td><a href="sectioned-sidebar.html">Sectioned Sidebar</a></td></tr>
+            <tr><th>Many sections on a narrow screen, with room for only icons</th><td><a href="icon-rail-flyouts.html">Icon Rail with Flyouts</a></td></tr>
+            <tr><th>Pages nested several levels deep, such as docs or files</th><td><a href="tree-nav.html">Tree Navigation</a></td></tr>
+            <tr><th>Material’s own drawer, in its container and active-item values</th><td><a href="m3-navigation-drawer.html">Material 3 Navigation Drawer</a></td></tr>
+            <tr><th>Navigation on a phone, where the panel must not sit beside content</th><td><a href="mobile-drawer.html">Mobile Drawer</a></td></tr>
+            <tr><th>Categories, icons, tags and nested groups in one panel</th><td><a href="pro-sidebar.html">Pro Sidebar</a></td></tr>
+            <tr><th>An admin rail and panel written with Tailwind utilities</th><td><a href="tailwind-admin-menu.html">Tailwind Admin Menu</a></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="ruled">
+        <h2>Keys and roles</h2>
+        <table class="kv long-keys">
+          <thead><tr><th>Question</th><th>What we use</th></tr></thead>
+          <tbody>
+            <tr><th>What marks the current page?</th><td><code>aria-current="page"</code>. The active fill follows the attribute, so moving the page moves the highlight.</td></tr>
+            <tr><th>How do groups open and close?</th><td>A native <code>details</code> for a fixed set of sections; <code>aria-expanded</code> and a hidden group for a tree.</td></tr>
+            <tr><th>How do keys move through a tree?</th><td>The APG tree view: arrows open, close and move; Home and End jump; a letter jumps to the next match.</td></tr>
+            <tr><th>What happens on a phone?</th><td>The same items move into a modal dialog that slides in from the start edge, with its scrim and focus return.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="ruled" data-core>
+        <h2>Core libraries</h2>
+      </section>
+
+      <section class="ruled prose">
+        <h2>The modern stack</h2>
+        <p>A left panel needs little script. These platform features cover most of it.</p>
+        <ul>
+          <li><strong><code>details</code> and <code>summary</code></strong> open and close a group with the keyboard and no script.</li>
+          <li><strong><code>aria-current</code> with a selector</strong> styles the active item from the attribute itself, so the highlight follows the page with no class to keep in sync.</li>
+          <li><strong><code>interestfor</code> and <code>popovertarget</code></strong> open a rail’s flyout on hover, focus or click, and <code>position-area</code> places it beside the icon.</li>
+          <li><strong>Transitions on <code>width</code> and <code>transform</code></strong> collapse a sidebar and slide a drawer, with <code>@starting-style</code> for the first frame of an open dialog.</li>
+        </ul>
+        <p>What still needs script: the tree’s roving focus and type-ahead, the collapse state, and the link that moves the page. Each page carries a Rules check where a core library applies.</p>
+      </section>
+
+      <section class="ruled prose" data-sources>
+        <h2>Sources</h2>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

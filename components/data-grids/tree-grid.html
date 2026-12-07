@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tree Grid</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/data-grids/tree-grid">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<div class="surface">
+  <div class="bar">
+    <button type="button" class="tog" data-all="open">Expand all</button>
+    <button type="button" class="tog" data-all="close">Collapse all</button>
+    <span class="status" role="status" aria-live="polite"></span>
+  </div>
+  <!-- A treegrid: rows nest by aria-level, and a parent row says aria-expanded. -->
+  <table class="grid" role="treegrid" aria-label="Library">
+    <thead>
+      <tr><th role="columnheader" scope="col">Title</th><th role="columnheader" scope="col">Creator</th><th role="columnheader" scope="col" class="num">Year</th><th role="columnheader" scope="col" class="num">Score</th></tr>
+    </thead>
+    <tbody>
+      <tr aria-level="1" aria-expanded="true" tabindex="0">
+        <td role="gridcell" tabindex="-1" class="name"><span class="twist" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>Books</td><td role="gridcell" tabindex="-1" class="sub">8 items</td><td role="gridcell" tabindex="-1" class="num"></td><td role="gridcell" tabindex="-1" class="num">4.0</td>
+      </tr>
+      <tr aria-level="2" aria-expanded="true" tabindex="-1">
+        <td role="gridcell" tabindex="-1" class="name"><span class="twist" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>Comedy</td><td role="gridcell" tabindex="-1" class="sub">3 items</td><td role="gridcell" tabindex="-1" class="num"></td><td role="gridcell" tabindex="-1" class="num">4.0</td>
+      </tr>
+      <tr aria-level="3" tabindex="-1">
+        <td role="gridcell" tabindex="-1" class="name"><span class="twist"></span>Good Omens</td><td role="gridcell" tabindex="-1" class="sub">Pratchett &amp; Gaiman</td><td role="gridcell" tabindex="-1" class="num">1990</td><td role="gridcell" tabindex="-1" class="num">4.3</td>
+      </tr>
+      <tr aria-level="3" tabindex="-1">
+        <td role="gridcell" tabindex="-1" class="name"><span class="twist"></span>Bossypants</td><td role="gridcell" tabindex="-1" class="sub">Tina Fey</td><td role="gridcell" tabindex="-1" class="num">2011</td><td role="gridcell" tabindex="-1" class="num">3.9</td>
+      </tr>
+      <tr aria-level="3" tabindex="-1">
+        <td role="gridcell" tabindex="-1" class="name"><span class="twist"></span>Three Men in a Boat</td><td role="gridcell" tabindex="-1" class="sub">Jerome K. Jerome</td><td role="gridcell" tabindex="-1" class="num">1889</td><td role="gridcell" tabindex="-1" class="num">3.8</td>
+      </tr>
+      <tr aria-level="2" aria-expanded="false" tabindex="-1">
+        <td role="gridcell" tabindex="-1" class="name"><span class="twist" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>Thrillers</td><td role="gridcell" tabindex="-1" class="sub">3 items</td><td role="gridcell" tabindex="-1" class="num"></td><td role="gridcell" tabindex="-1" class="num">4.0</td>
+      </tr>
+      <tr aria-level="3" tabindex="-1" hidden>
+        <td role="gridcell" tabindex="-1" class="name"><span class="twist"></span>Gone Girl</td><td role="gridcell" tabindex="-1" class="sub">Gillian Flynn</td><td role="gridcell" tabindex="-1" class="num">2012</td><td role="gridcell" tabindex="-1" class="num">4.1</td>
+      </tr>
+      <tr aria-level="3" tabindex="-1" hidden>
+        <td role="gridcell" tabindex="-1" class="name"><span class="twist"></span>The Da Vinci Code</td><td role="gridcell" tabindex="-1" class="sub">Dan Brown</td><td role="gridcell" tabindex="-1" class="num">2003</td><td role="gridcell" tabindex="-1" class="num">3.8</td>
+      </tr>
+      <tr aria-level="3" tabindex="-1" hidden>
+        <td role="gridcell" tabindex="-1" class="name"><span class="twist"></span>The Girl with the Dragon Tattoo</td><td role="gridcell" tabindex="-1" class="sub">Stieg Larsson</td><td role="gridcell" tabindex="-1" class="num">2005</td><td role="gridcell" tabindex="-1" class="num">4.1</td>
+      </tr>
+      <tr aria-level="2" aria-expanded="false" tabindex="-1">
+        <td role="gridcell" tabindex="-1" class="name"><span class="twist" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>Mystery</td><td role="gridcell" tabindex="-1" class="sub">2 items</td><td role="gridcell" tabindex="-1" class="num"></td><td role="gridcell" tabindex="-1" class="num">4.2</td>
+      </tr>
+      <tr aria-level="3" tabindex="-1" hidden>
+        <td role="gridcell" tabindex="-1" class="name"><span class="twist"></span>And Then There Were None</td><td role="gridcell" tabindex="-1" class="sub">Agatha Christie</td><td role="gridcell" tabindex="-1" class="num">1939</td><td role="gridcell" tabindex="-1" class="num">4.3</td>
+      </tr>
+      <tr aria-level="3" tabindex="-1" hidden>
+        <td role="gridcell" tabindex="-1" class="name"><span class="twist"></span>The Name of the Rose</td><td role="gridcell" tabindex="-1" class="sub">Umberto Eco</td><td role="gridcell" tabindex="-1" class="num">1980</td><td role="gridcell" tabindex="-1" class="num">4.1</td>
+      </tr>
+      <tr aria-level="1" aria-expanded="false" tabindex="-1">
+        <td role="gridcell" tabindex="-1" class="name"><span class="twist" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>Movies</td><td role="gridcell" tabindex="-1" class="sub">4 items</td><td role="gridcell" tabindex="-1" class="num"></td><td role="gridcell" tabindex="-1" class="num">4.5</td>
+      </tr>
+      <tr aria-level="2" aria-expanded="false" tabindex="-1" hidden>
+        <td role="gridcell" tabindex="-1" class="name"><span class="twist" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>Drama</td><td role="gridcell" tabindex="-1" class="sub">2 items</td><td role="gridcell" tabindex="-1" class="num"></td><td role="gridcell" tabindex="-1" class="num">4.6</td>
+      </tr>
+      <tr aria-level="3" tabindex="-1" hidden>
+        <td role="gridcell" tabindex="-1" class="name"><span class="twist"></span>The Godfather</td><td role="gridcell" tabindex="-1" class="sub">Francis Ford Coppola</td><td role="gridcell" tabindex="-1" class="num">1972</td><td role="gridcell" tabindex="-1" class="num">4.7</td>
+      </tr>
+      <tr aria-level="3" tabindex="-1" hidden>
+        <td role="gridcell" tabindex="-1" class="name"><span class="twist"></span>Parasite</td><td role="gridcell" tabindex="-1" class="sub">Bong Joon-ho</td><td role="gridcell" tabindex="-1" class="num">2019</td><td role="gridcell" tabindex="-1" class="num">4.5</td>
+      </tr>
+      <tr aria-level="2" aria-expanded="false" tabindex="-1" hidden>
+        <td role="gridcell" tabindex="-1" class="name"><span class="twist" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>Sci-Fi</td><td role="gridcell" tabindex="-1" class="sub">2 items</td><td role="gridcell" tabindex="-1" class="num"></td><td role="gridcell" tabindex="-1" class="num">4.3</td>
+      </tr>
+      <tr aria-level="3" tabindex="-1" hidden>
+        <td role="gridcell" tabindex="-1" class="name"><span class="twist"></span>Blade Runner</td><td role="gridcell" tabindex="-1" class="sub">Ridley Scott</td><td role="gridcell" tabindex="-1" class="num">1982</td><td role="gridcell" tabindex="-1" class="num">4.4</td>
+      </tr>
+      <tr aria-level="3" tabindex="-1" hidden>
+        <td role="gridcell" tabindex="-1" class="name"><span class="twist"></span>Arrival</td><td role="gridcell" tabindex="-1" class="sub">Denis Villeneuve</td><td role="gridcell" tabindex="-1" class="num">2016</td><td role="gridcell" tabindex="-1" class="num">4.2</td>
+      </tr>
+      <tr aria-level="1" aria-expanded="false" tabindex="-1">
+        <td role="gridcell" tabindex="-1" class="name"><span class="twist" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>Music</td><td role="gridcell" tabindex="-1" class="sub">4 items</td><td role="gridcell" tabindex="-1" class="num"></td><td role="gridcell" tabindex="-1" class="num">4.7</td>
+      </tr>
+      <tr aria-level="2" aria-expanded="false" tabindex="-1" hidden>
+        <td role="gridcell" tabindex="-1" class="name"><span class="twist" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>Jazz</td><td role="gridcell" tabindex="-1" class="sub">2 items</td><td role="gridcell" tabindex="-1" class="num"></td><td role="gridcell" tabindex="-1" class="num">4.8</td>
+      </tr>
+      <tr aria-level="3" tabindex="-1" hidden>
+        <td role="gridcell" tabindex="-1" class="name"><span class="twist"></span>Kind of Blue</td><td role="gridcell" tabindex="-1" class="sub">Miles Davis</td><td role="gridcell" tabindex="-1" class="num">1959</td><td role="gridcell" tabindex="-1" class="num">4.8</td>
+      </tr>
+      <tr aria-level="3" tabindex="-1" hidden>
+        <td role="gridcell" tabindex="-1" class="name"><span class="twist"></span>A Love Supreme</td><td role="gridcell" tabindex="-1" class="sub">John Coltrane</td><td role="gridcell" tabindex="-1" class="num">1965</td><td role="gridcell" tabindex="-1" class="num">4.7</td>
+      </tr>
+      <tr aria-level="2" aria-expanded="false" tabindex="-1" hidden>
+        <td role="gridcell" tabindex="-1" class="name"><span class="twist" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>Rock</td><td role="gridcell" tabindex="-1" class="sub">2 items</td><td role="gridcell" tabindex="-1" class="num"></td><td role="gridcell" tabindex="-1" class="num">4.5</td>
+      </tr>
+      <tr aria-level="3" tabindex="-1" hidden>
+        <td role="gridcell" tabindex="-1" class="name"><span class="twist"></span>Rumours</td><td role="gridcell" tabindex="-1" class="sub">Fleetwood Mac</td><td role="gridcell" tabindex="-1" class="num">1977</td><td role="gridcell" tabindex="-1" class="num">4.5</td>
+      </tr>
+      <tr aria-level="3" tabindex="-1" hidden>
+        <td role="gridcell" tabindex="-1" class="name"><span class="twist"></span>Abbey Road</td><td role="gridcell" tabindex="-1" class="sub">The Beatles</td><td role="gridcell" tabindex="-1" class="num">1969</td><td role="gridcell" tabindex="-1" class="num">4.6</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Surface */
+  --tg-bg: light-dark(#ffffff, #1b1c20);                  /* Item rows */
+  --tg-head-bg: light-dark(#f4f5f7, #25272c);             /* Header row */
+  --tg-group-bg: light-dark(#f8f9fb, #202226);            /* Group rows (levels 1 and 2) */
+  --tg-rule: light-dark(#e3e5ea, #34363d);                /* Row divider, 1px */
+  --tg-hover: light-dark(#eef0f4, #2a2d33);               /* Row under the pointer */
+
+  /* @group Hierarchy */
+  --tg-indent: 20px;                                      /* Extra start padding per level, taken from aria-level */
+  --tg-twist: 16px;                                       /* Chevron box; it turns 90 degrees when the row is open */
+  --tg-pad-x: 16px;                                       /* Cell padding, start and end */
+
+  /* @group Text */
+  --tg-text: light-dark(#1c1d21, #ececef);                /* Cell text; 14px, line height 20px; group rows weight 600 */
+  --tg-muted: light-dark(#5d6169, #a0a4ae);               /* Totals on group rows */
+  --tg-focus: light-dark(#2a56d6, #8fb0ff);               /* Ring on the focused row or cell, 2px inside */
+
+  /* @group Size */
+  --tg-row-h: 44px;                                       /* Row height */
+}
+
+/* ---- Component ---- */
+.grid { width: 100%; border-collapse: collapse; background: var(--tg-bg); color: var(--tg-text); font: 14px/20px system-ui, sans-serif; }
+.grid th, .grid td { height: var(--tg-row-h); padding: 0 var(--tg-pad-x); text-align: start; border-bottom: 1px solid var(--tg-rule); }
+.grid thead th { background: var(--tg-head-bg); font-weight: 600; }
+.num { text-align: end !important; font-variant-numeric: tabular-nums; }
+.sub { color: var(--tg-muted); }
+.grid tbody tr:hover { background: var(--tg-hover); }
+
+/* The level comes from aria-level itself, so the indent can never disagree with the semantics. */
+.grid tbody tr { --lvl: attr(aria-level type(<number>)); }
+.grid td.name { display: flex; align-items: center; height: var(--tg-row-h); padding-inline-start: calc(var(--tg-pad-x) + (var(--lvl) - 1) * var(--tg-indent)); border-bottom: 0; box-sizing: border-box; }
+.grid tbody tr > td { border-bottom: 1px solid var(--tg-rule); }
+.grid tbody tr > td.name { border-bottom: 1px solid var(--tg-rule); }
+.grid tbody tr[aria-expanded] { background: var(--tg-group-bg); font-weight: 600; }
+.grid tbody tr[aria-expanded] .sub { font-weight: 400; }
+.grid tbody tr[aria-expanded]:hover { background: var(--tg-hover); }
+.grid tr[hidden] { display: none; }
+.twist { display: inline-grid; place-items: center; width: var(--tg-twist); height: var(--tg-twist); margin-inline-end: 8px; flex: none; }
+.twist .icon { width: 16px; height: 16px; transition: rotate .12s; }
+.grid tr[aria-expanded="true"] .twist .icon { rotate: 90deg; }
+
+/* Both rows and cells take focus; the ring sits inside so neighbors never hide it. */
+.grid :is(tr, td):focus-visible { outline: 2px solid var(--tg-focus); outline-offset: -2px; }
+
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; background: light-dark(#f3f4f6, #141518); color: light-dark(#1c1d21, #ececef); font: 14px/20px system-ui, sans-serif; }
+.surface { padding: 16px; display: grid; gap: 12px; }
+.bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.tog { min-height: 44px; padding: 0 16px; border: 1px solid light-dark(#c9ced8, #444853); border-radius: 999px; background: transparent; color: inherit; font: 500 14px/20px system-ui, sans-serif; cursor: pointer; }
+.tog:focus-visible { outline: 2px solid var(--tg-focus); outline-offset: 2px; }
+.status { font-size: 13px; color: var(--tg-muted); }
+@media (prefers-reduced-motion: reduce) { .twist .icon { transition: none; } }
+@media (forced-colors: active) { .grid tr[aria-expanded] { border-bottom: 2px solid CanvasText; } }
+</style>
+
+<script type="text/plain" data-demo="js">
+// The APG treegrid keys, with rows and cells both focusable. One element at a time has
+// tabindex 0 (the grid's single tab stop). `col` is -1 while the row itself is focused,
+// otherwise the index of the focused cell in that row.
+const grid = document.querySelector('.grid');
+const status = document.querySelector('.status');
+const all = () => [...grid.tBodies[0].rows];
+const visible = () => all().filter((r) => !r.hidden);
+const level = (r) => Number(r.getAttribute('aria-level'));
+const isParent = (r) => r.hasAttribute('aria-expanded');
+const isOpen = (r) => r.getAttribute('aria-expanded') === 'true';
+let row = all()[0], col = -1;
+
+// Show a row only when every ancestor is open: walk down once, remembering the level at
+// which the walk went into a closed parent.
+function refresh() {
+  let cut = null;
+  for (const r of all()) {
+    if (cut !== null && level(r) > cut) { r.hidden = true; continue; }
+    cut = null; r.hidden = false;
+    if (isParent(r) && !isOpen(r)) cut = level(r);
+  }
+}
+function setOpen(r, open) { r.setAttribute('aria-expanded', String(open)); refresh(); }
+
+function focusAt(r, c) {
+  const old = col < 0 ? row : row.cells[col];
+  old.tabIndex = -1;
+  row = r; col = c;
+  const el = c < 0 ? r : r.cells[c];
+  el.tabIndex = 0;
+  el.focus({ preventScroll: true });
+}
+const parentOf = (r) => all().slice(0, all().indexOf(r)).reverse().find((p) => level(p) < level(r));
+
+grid.addEventListener('keydown', (e) => {
+  const v = visible(), i = v.indexOf(row), last = row.cells.length - 1;
+  let handled = true;
+  switch (e.key) {
+    case 'ArrowDown': focusAt(v[Math.min(i + 1, v.length - 1)], col); break;
+    case 'ArrowUp': focusAt(v[Math.max(i - 1, 0)], col); break;
+    case 'ArrowRight':
+      if (col < 0 && isParent(row) && !isOpen(row)) setOpen(row, true);
+      else focusAt(row, Math.min(col + 1, last));
+      break;
+    case 'ArrowLeft':
+      if (col > 0) focusAt(row, col - 1);
+      else if (col === 0) focusAt(row, -1);
+      else if (isParent(row) && isOpen(row)) setOpen(row, false);
+      break;
+    case 'Home': e.ctrlKey ? focusAt(v[0], col) : (col < 0 ? focusAt(v[0], -1) : focusAt(row, 0)); break;
+    case 'End': e.ctrlKey ? focusAt(v[v.length - 1], col) : (col < 0 ? focusAt(v[v.length - 1], -1) : focusAt(row, last)); break;
+    case 'Enter': if (isParent(row)) setOpen(row, !isOpen(row)); break;
+    default: handled = false;
+  }
+  if (handled) e.preventDefault();
+});
+
+// Pointer: a click focuses what was clicked; a click on a parent row's first cell also toggles it.
+grid.addEventListener('click', (e) => {
+  const td = e.target.closest('td'); if (!td) return;
+  const r = td.parentElement;
+  focusAt(r, td.cellIndex === 0 && isParent(r) ? -1 : td.cellIndex);
+  if (td.cellIndex === 0 && isParent(r)) setOpen(r, !isOpen(r));
+});
+
+document.querySelectorAll('[data-all]').forEach((b) => b.addEventListener('click', () => {
+  const open = b.dataset.all === 'open';
+  all().filter(isParent).forEach((r) => r.setAttribute('aria-expanded', String(open)));
+  refresh();
+  status.textContent = open ? 'All groups expanded.' : 'All groups collapsed.';
+}));
+</script>
+
+<script type="text/plain" data-demo="pin">
+// Rest state: Books and Comedy open, the rest closed, as the markup ships.
+{ }
+</script>
+
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="560" data-hint="Click a row or Tab in, then use ↑ ↓. → opens a closed group, ← closes it, → again moves into the cells."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Treegrid</th><td>A <code>table</code> with <code>role="treegrid"</code> and a label. It is a grid whose rows open and close, so it keeps the grid’s one tab stop.</td></tr>
+        <tr><th>Level</th><td><code>aria-level</code> on each row, from 1. The indent is drawn from that same attribute, so the two cannot disagree.</td></tr>
+        <tr><th>Parent row</th><td>Has <code>aria-expanded</code>, <code>true</code> or <code>false</code>. A row with no children has none.</td></tr>
+        <tr><th>Group totals</th><td>A parent row carries its count and average, so a collapsed group still tells you what is inside.</td></tr>
+        <tr><th>Chevron</th><td>Turns 90° when a row is open. It is decoration: the state is in <code>aria-expanded</code>.</td></tr>
+        <tr><th>Focus</th><td>Rows and cells are both focusable. The ring is drawn inside so neighbors never hide it.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Values are ours, and the scores are invented sample data. The roles, attributes and keys follow the APG treegrid pattern; grouping with totals follows AG Grid’s row grouping.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Open or close</th><td>→ opens a closed parent, ← closes an open one, Enter toggles either. A click on the first cell of a parent row toggles it.</td></tr>
+        <tr><th>Into the cells</th><td>→ on an open or leaf row focuses its first cell; ← on the first cell returns to the row.</td></tr>
+        <tr><th>Hidden rows</th><td>A row shows only when every ancestor is open. Closing a parent hides all its descendants, and opening it brings back the ones that were open.</td></tr>
+        <tr><th>Expand all</th><td>Opens every parent; Collapse all closes every one.</td></tr>
+        <tr><th>Left out</th><td>Row selection, sorting a level, and a count of rows loaded. The pattern allows them.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>↓</kbd> <kbd>↑</kbd></th><td>Next or previous visible row, in the same column.</td></tr>
+          <tr><th><kbd>→</kbd></th><td>Closed parent: open. Otherwise: move into the cells, then to the next cell.</td></tr>
+          <tr><th><kbd>←</kbd></th><td>Open parent: close. In a cell: previous cell; on the first cell, back to the row.</td></tr>
+          <tr><th><kbd>Home</kbd> / <kbd>End</kbd></th><td>First or last visible row, or the first or last cell.</td></tr>
+          <tr><th><kbd>Ctrl</kbd> + <kbd>Home</kbd> / <kbd>End</kbd></th><td>First or last visible row, same column.</td></tr>
+          <tr><th><kbd>Enter</kbd></th><td>Open or close a parent row.</td></tr>
+          <tr><th><kbd>Tab</kbd></th><td>Leaves the grid; the focused element is its only tab stop.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>Use a treegrid, not a grid, whenever rows carry <code>aria-expanded</code> or <code>aria-level</code>.</li>
+          <li>Only parent rows take <code>aria-expanded</code>; a leaf has none.</li>
+          <li>The APG notes <code>aria-setsize</code> and <code>aria-posinset</code> on rows are not supported in ARIA 1.1, so they are left out here.</li>
+          <li>A treegrid where cells cannot take focus is really a tree view; if the rows hold no data columns, use the Tree Navigation concept instead.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

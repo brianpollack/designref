@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stretch Pill Toggle</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/toggles/stretch-pill-toggle">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<!-- A green and gray pill. The knob stretches while the pointer is down, then settles at its end, so a press
+     has a visible start and a smooth finish. The whole label is the control. -->
+<div class="app">
+
+  <section class="group">
+    <h2 class="cap">Off and on</h2>
+    <div class="stack">
+      <label class="sp">
+        <input type="checkbox" role="switch">
+        <span class="sp-track"><span class="sp-knob"></span></span>
+        <span class="sp-text">Auto-renew</span>
+      </label>
+      <label class="sp">
+        <input type="checkbox" role="switch" checked>
+        <span class="sp-track"><span class="sp-knob"></span></span>
+        <span class="sp-text">Email receipts</span>
+      </label>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2 class="cap">States, off and on, forced so they read side by side</h2>
+    <div class="states">
+      <span></span><span class="cap">Off</span><span class="cap">On</span>
+      <span class="state-name">Rest</span>
+      <label class="sp"><input type="checkbox" role="switch" aria-label="Rest, off"><span class="sp-track"><span class="sp-knob"></span></span></label>
+      <label class="sp"><input type="checkbox" role="switch" checked aria-label="Rest, on"><span class="sp-track"><span class="sp-knob"></span></span></label>
+      <span class="state-name">Pressed</span>
+      <label class="sp is-pressed"><input type="checkbox" role="switch" aria-label="Pressed, off"><span class="sp-track"><span class="sp-knob"></span></span></label>
+      <label class="sp is-pressed"><input type="checkbox" role="switch" checked aria-label="Pressed, on"><span class="sp-track"><span class="sp-knob"></span></span></label>
+      <span class="state-name">Focus</span>
+      <label class="sp is-focus"><input type="checkbox" role="switch" aria-label="Focus, off"><span class="sp-track"><span class="sp-knob"></span></span></label>
+      <label class="sp is-focus"><input type="checkbox" role="switch" checked aria-label="Focus, on"><span class="sp-track"><span class="sp-knob"></span></span></label>
+      <span class="state-name">Disabled</span>
+      <label class="sp"><input type="checkbox" role="switch" disabled aria-label="Disabled, off"><span class="sp-track"><span class="sp-knob"></span></span></label>
+      <label class="sp"><input type="checkbox" role="switch" checked disabled aria-label="Disabled, on"><span class="sp-track"><span class="sp-knob"></span></span></label>
+    </div>
+  </section>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Size */
+  --sp-w: 52px;                                             /* Track width */
+  --sp-h: 30px;                                             /* Track height */
+  --sp-knob: 24px;                                          /* Knob diameter at rest */
+  --sp-stretch: 32px;                                       /* Knob width while pressed: it stretches toward the other end */
+  --sp-inset: 3px;                                          /* Knob inset from the track edge */
+
+  /* @group Color */
+  --sp-off: light-dark(#c9ced8, #4a4f5c);                   /* Track when off: gray */
+  --sp-on: light-dark(#1f8a4c, #3fbf7a);                    /* Track when on: green, 4.4:1 against the white knob in light mode */
+  --sp-knob-fill: light-dark(#ffffff, #ffffff);             /* Knob */
+  --sp-text: light-dark(#1c1d21, #ececef);                  /* Label */
+  --sp-dis: light-dark(rgb(28 29 33 / .38), rgb(236 236 239 / .38));   /* Disabled label and track; exempt from contrast */
+  --sp-focus: light-dark(#2b59e0, #8ea6ff);                 /* Focus ring */
+
+  /* @group Motion */
+  --sp-dur: .3s;                                            /* Knob slide and stretch */
+  --sp-ease: cubic-bezier(.34, 1.3, .64, 1);                /* A small overshoot, so the settle feels smooth and physical */
+}
+
+/* ---- Component ---- */
+.sp {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 48px;
+  cursor: pointer;
+  color: var(--sp-text);
+  font: 400 15px/20px var(--sp-font);
+}
+.sp input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.sp-track {
+  position: relative;
+  flex: none;
+  inline-size: var(--sp-w);
+  block-size: var(--sp-h);
+  border-radius: 999px;
+  background: var(--sp-off);
+  transition: background-color var(--sp-dur) ease;
+}
+.sp-knob {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  inset-inline-start: var(--sp-inset);
+  inline-size: var(--sp-knob);
+  block-size: calc(var(--sp-h) - 2 * var(--sp-inset));
+  border-radius: 999px;
+  background: var(--sp-knob-fill);
+  box-shadow: 0 1px 3px rgb(0 0 0 / .25);
+  transition:
+    inset-inline-start var(--sp-dur) var(--sp-ease),
+    inline-size var(--sp-dur) var(--sp-ease);
+}
+
+/* On: the track turns green and the knob moves to the end */
+.sp input:checked ~ .sp-track { background: var(--sp-on); }
+.sp input:checked ~ .sp-track .sp-knob {
+  inset-inline-start: calc(var(--sp-w) - var(--sp-knob) - var(--sp-inset));
+}
+
+/* Press: the knob stretches toward the other end, then the release settles it at the end it is heading to */
+.sp:active .sp-knob,
+.sp.is-pressed .sp-knob { inline-size: var(--sp-stretch); }
+.sp:active input:not(:checked) ~ .sp-track .sp-knob,
+.sp.is-pressed input:not(:checked) ~ .sp-track .sp-knob { inset-inline-start: var(--sp-inset); }
+.sp:active input:checked ~ .sp-track .sp-knob,
+.sp.is-pressed input:checked ~ .sp-track .sp-knob {
+  inset-inline-start: calc(var(--sp-w) - var(--sp-stretch) - var(--sp-inset));
+}
+
+/* Focus: a ring outside the track */
+.sp input:focus-visible ~ .sp-track,
+.sp.is-focus .sp-track {
+  outline: 2px solid var(--sp-focus);
+  outline-offset: 3px;
+}
+
+/* Disabled: the track and label fade, and the knob stops responding to press */
+.sp input:disabled { cursor: default; }
+.sp input:disabled ~ .sp-track { background: var(--sp-dis); }
+.sp input:disabled ~ .sp-track .sp-knob { inline-size: var(--sp-knob); }
+.sp input:disabled ~ .sp-text { color: var(--sp-dis); }
+
+/* ---- Demo surface (not part of the component) ---- */
+:root { --sp-font: system-ui, sans-serif; }
+body {
+  margin: 0;
+  background: light-dark(#ffffff, #17181c);
+  color: var(--sp-text);
+  font: 400 15px/20px var(--sp-font);
+}
+.app { max-width: 640px; margin: 0 auto; padding: 20px 24px 32px; }
+.group { margin-top: 24px; }
+.group:first-child { margin-top: 0; }
+.cap {
+  margin: 0 0 12px;
+  font: 600 12px/16px var(--sp-font);
+  color: light-dark(#5d6169, #a0a4ae);
+}
+.stack { display: grid; gap: 8px; justify-items: start; }
+.states {
+  display: grid;
+  grid-template-columns: 96px repeat(2, 52px);
+  column-gap: 48px;
+  row-gap: 4px;
+  align-items: center;
+  justify-content: start;
+}
+.states .cap { margin: 0; }
+.states .state-name { color: var(--sp-text); }
+
+/* Reduced motion: the knob jumps and does not stretch */
+@media (prefers-reduced-motion: reduce) {
+  .sp-track, .sp-knob { transition: none; }
+  .sp:active .sp-knob, .sp.is-pressed .sp-knob { inline-size: var(--sp-knob); }
+}
+
+/* Forced colors: the track and knob take system colors */
+@media (forced-colors: active) {
+  .sp-track { background: Canvas; outline: 2px solid CanvasText; outline-offset: -2px; }
+  .sp-knob { background: CanvasText; }
+  .sp input:checked ~ .sp-track { background: Highlight; outline-color: Highlight; }
+}
+</style>
+
+<script type="text/plain" data-demo="pin">
+{
+  // The rest state is in the markup: Auto-renew off, Email receipts on.
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="520" data-hint="Press and hold a toggle to see the knob stretch, then release it to settle."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Track</th><td>A 52 × 30 pill. Gray when off, green when on.</td></tr>
+        <tr><th>Knob</th><td>A white pill, 24px wide at rest and 32px while pressed. It is the only moving part.</td></tr>
+        <tr><th>Label</th><td>Beside the track. The whole label is the control.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Recreated from the idea in the On/Off button by Alisa Maiboroda: a green and gray rounded toggle with a smooth change. The shot’s link no longer opens (it returns 404), so the stretch on press is our addition, not a copy. Our own colors.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Changes at once</th><td>The setting applies on flip, like any switch.</td></tr>
+        <tr><th>Press</th><td>The knob stretches while held and settles at its end on release. The stretch is a cue that the press registered.</td></tr>
+        <tr><th>Motion</th><td>A slight overshoot on the slide, so the knob settles rather than stopping dead.</td></tr>
+        <tr><th>Reduced motion</th><td>The knob jumps and does not stretch.</td></tr>
+        <tr><th>Disabled</th><td>The track fades and the knob does not respond to press.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves to the next toggle.</td></tr>
+          <tr><th><kbd>Space</kbd></th><td>Flips the toggle.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>A native checkbox with <code>role="switch"</code>. The state is announced, and the name is the label.</li>
+          <li>Green and gray are not the only cue: the knob moves to the end in both states.</li>
+          <li>Focus is a 2px ring 3px outside the track.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

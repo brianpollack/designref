@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sortable Table</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/data-grids/sortable-table">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<div class="surface">
+  <table class="grid">
+    <caption>Orders <span class="hint">Sorted by <span id="sort-label">Customer, ascending</span></span></caption>
+    <thead>
+      <tr>
+        <th scope="col" aria-sort="ascending"><button type="button" class="sort">Customer<svg class="icon arrow" aria-hidden="true"><use href="#i-arrow-up"/></svg></button></th>
+        <th scope="col"><button type="button" class="sort">Region<svg class="icon arrow" aria-hidden="true"><use href="#i-arrow-up"/></svg></button></th>
+        <th scope="col" class="num"><button type="button" class="sort">Orders<svg class="icon arrow" aria-hidden="true"><use href="#i-arrow-up"/></svg></button></th>
+        <th scope="col" class="num"><button type="button" class="sort">Amount<svg class="icon arrow" aria-hidden="true"><use href="#i-arrow-up"/></svg></button></th>
+        <th scope="col">Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Alder &amp; Pine</th><td>West</td><td class="num">14</td><td class="num" data-v="4820">$4,820.00</td><td>Net 30</td></tr>
+      <tr><th scope="row">Brightwater</th><td>East</td><td class="num">3</td><td class="num" data-v="612.5">$612.50</td><td>Prepaid</td></tr>
+      <tr><th scope="row">Cobalt Works</th><td>North</td><td class="num">27</td><td class="num" data-v="12940">$12,940.00</td><td>Net 60</td></tr>
+      <tr><th scope="row">Dunmore Foods</th><td>South</td><td class="num">9</td><td class="num" data-v="2175.25">$2,175.25</td><td>Net 30</td></tr>
+      <tr><th scope="row">Ember Labs</th><td>West</td><td class="num">41</td><td class="num" data-v="9034">$9,034.00</td><td>Net 15</td></tr>
+      <tr><th scope="row">Fernhill</th><td>East</td><td class="num">6</td><td class="num" data-v="1480">$1,480.00</td><td>Prepaid</td></tr>
+    </tbody>
+  </table>
+  <p class="status" role="status" aria-live="polite"></p>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Surface */
+  --st-bg: light-dark(#ffffff, #1b1c20);                  /* Table surface */
+  --st-head-bg: light-dark(#f4f5f7, #25272c);             /* Header row fill */
+  --st-rule: light-dark(#e3e5ea, #34363d);                /* Row divider, 1px */
+  --st-row-hover: light-dark(#f4f5f7, #25272c);           /* Row under the pointer */
+
+  /* @group Text */
+  --st-text: light-dark(#1c1d21, #ececef);                /* Cell text; 14px, line height 20px */
+  --st-muted: light-dark(#5d6169, #a0a4ae);               /* Caption hint, unsorted arrow */
+  --st-head-text: light-dark(#1c1d21, #ececef);           /* Column header; weight 600 */
+
+  /* @group Sort */
+  --st-accent: light-dark(#2a56d6, #8fb0ff);              /* Arrow on the sorted column */
+  --st-focus: light-dark(#2a56d6, #8fb0ff);               /* Focus ring on a header button */
+
+  /* @group Size */
+  --st-row-h: 44px;                                       /* Row height; 44px so a header button is a comfortable target */
+  --st-pad-x: 16px;                                       /* Cell padding, start and end */
+}
+
+/* ---- Component ---- */
+.grid { width: 100%; border-collapse: collapse; background: var(--st-bg); color: var(--st-text); font: 14px/20px system-ui, sans-serif; }
+.grid caption { padding: 12px var(--st-pad-x); text-align: start; font-weight: 600; }
+.grid .hint { margin-inline-start: 8px; font-weight: 400; color: var(--st-muted); }
+.grid th, .grid td { height: var(--st-row-h); padding: 0 var(--st-pad-x); text-align: start; border-bottom: 1px solid var(--st-rule); }
+.grid thead th { background: var(--st-head-bg); font-weight: 600; color: var(--st-head-text); padding: 0; }
+.grid thead th:not(:has(.sort)) { padding: 0 var(--st-pad-x); }
+.grid tbody th { font-weight: 500; }
+.grid tbody tr:hover { background: var(--st-row-hover); }
+.num { text-align: end !important; font-variant-numeric: tabular-nums; }
+.num .sort { justify-content: flex-end; }
+
+/* The header button fills its cell so the whole header is the target. */
+.sort { display: flex; align-items: center; gap: 6px; width: 100%; height: var(--st-row-h); padding: 0 var(--st-pad-x); border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.sort:focus-visible { outline: 2px solid var(--st-focus); outline-offset: -2px; }
+.arrow { width: 16px; height: 16px; color: var(--st-muted); opacity: 0; transition: opacity .12s, transform .12s; }
+/* Unsorted arrow appears on hover or focus; the sorted column always shows its arrow. */
+.sort:hover .arrow, .sort:focus-visible .arrow { opacity: 1; }
+th[aria-sort] .arrow { opacity: 1; color: var(--st-accent); }
+th[aria-sort="descending"] .arrow { transform: rotate(180deg); }
+
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; background: light-dark(#f3f4f6, #141518); color: light-dark(#1c1d21, #ececef); font: 14px/20px system-ui, sans-serif; }
+.surface { padding: 16px; }
+.status { margin: 8px 0 0; font-size: 13px; color: var(--st-muted); min-height: 20px; }
+@media (prefers-reduced-motion: reduce) { .arrow { transition: none; } }
+@media (forced-colors: active) { th[aria-sort] .arrow { color: Highlight; } }
+</style>
+
+<script type="text/plain" data-demo="js">
+// Sorts the rows in place. The table stays a native table; script only reorders <tr>
+// elements and moves aria-sort, which belongs on the one sorted header.
+const table = document.querySelector('.grid');
+const tbody = table.tBodies[0];
+const label = document.getElementById('sort-label');
+const status = document.querySelector('.status');
+const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+
+function cellValue(row, i) {
+  const c = row.cells[i];
+  return c.dataset.v !== undefined ? Number(c.dataset.v) : c.textContent.trim();
+}
+
+table.querySelectorAll('thead .sort').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const th = btn.closest('th');
+    const col = th.cellIndex;
+    // An unsorted column sorts ascending first; the sorted one toggles.
+    const dir = th.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
+    table.querySelectorAll('thead th').forEach((h) => h.removeAttribute('aria-sort'));
+    th.setAttribute('aria-sort', dir);
+    const sign = dir === 'ascending' ? 1 : -1;
+    const rows = [...tbody.rows].sort((a, b) => {
+      const x = cellValue(a, col), y = cellValue(b, col);
+      return sign * (typeof x === 'number' ? x - y : collator.compare(x, y));
+    });
+    tbody.append(...rows);
+    const text = `${btn.firstChild.textContent}, ${dir}`;
+    label.textContent = text;
+    status.textContent = `Sorted by ${text}.`;
+  });
+});
+</script>
+
+<script type="text/plain" data-demo="pin">
+// Rest state: sorted by Customer, ascending, as the markup ships. Nothing to open.
+{ }
+</script>
+
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="420" data-hint="Click a column header to sort; click again to reverse. Hover a header to see its arrow."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Table</th><td>A native <code>table</code> with a <code>caption</code>. No ARIA roles are needed; the element already carries them.</td></tr>
+        <tr><th>Column header</th><td>A <code>th scope="col"</code> holding a <code>button</code>. The button is the target; the cell carries <code>aria-sort</code>.</td></tr>
+        <tr><th>Row header</th><td>The first column is <code>th scope="row"</code>, so a screen reader announces the customer with each value.</td></tr>
+        <tr><th>Sort arrow</th><td>An icon marked <code>aria-hidden</code>, so it never joins the button’s name. Shown on hover for unsorted columns, always on the sorted one.</td></tr>
+        <tr><th>Numbers</th><td>Right-aligned with <code>tabular-nums</code>, so digits line up. The header aligns with them.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Values are ours. The structure follows the APG sortable table; the unsorted-arrow-on-hover behavior and the default sort follow Carbon’s and Primer’s guidance.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>First click</th><td>An unsorted column sorts ascending.</td></tr>
+        <tr><th>Next click</th><td>The sorted column reverses direction.</td></tr>
+        <tr><th>One sorted column</th><td><code>aria-sort</code> is on a single header at a time. Sorting another column removes it from the first.</td></tr>
+        <tr><th>Default</th><td>The table ships sorted by its first column, so the order is never unspecified.</td></tr>
+        <tr><th>Announcement</th><td>A polite live region says which column and direction after each sort.</td></tr>
+        <tr><th>Not sortable</th><td>A plain header, with no button, such as Notes.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves through the sortable headers in order. Cells are not focusable.</td></tr>
+          <tr><th><kbd>Enter</kbd> / <kbd>Space</kbd></th><td>Sorts by the focused column.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>The sort button is a real <code>button</code>, so the browser supplies the keys.</li>
+          <li>The sorted state is in <code>aria-sort</code> and in the arrow, so it does not rely on color.</li>
+          <li>The arrow’s direction is exposed by <code>aria-sort</code>, not by the icon.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

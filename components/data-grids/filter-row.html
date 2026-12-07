@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Column Filter Row</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/data-grids/filter-row">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<div class="surface">
+  <div class="bar">
+    <span class="count" role="status" aria-live="polite"></span>
+    <button type="button" class="tog clear" disabled>Clear filters</button>
+  </div>
+  <table class="grid">
+    <thead>
+      <tr><th scope="col">Customer</th><th scope="col">Region</th><th scope="col" class="num">Orders</th><th scope="col" class="num">Amount</th><th scope="col">Terms</th></tr>
+      <!-- The filter row: one control under each filterable column. -->
+      <tr class="filters">
+        <td><input type="search" data-f="name" aria-label="Filter Customer" placeholder="Contains"></td>
+        <td><select data-f="region" aria-label="Filter Region"><option value="">All</option><option>West</option><option>East</option><option>North</option><option>South</option></select></td>
+        <td></td>
+        <td><input type="number" data-f="min" min="0" step="100" class="num" aria-label="Filter Amount, at least" placeholder="At least"></td>
+        <td></td>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Alder &amp; Pine</th><td>West</td><td class="num">14</td><td class="num" data-v="4820.0">$4,820.00</td><td>Net 30</td></tr>
+      <tr><th scope="row">Brightwater</th><td>East</td><td class="num">3</td><td class="num" data-v="612.5">$612.50</td><td>Prepaid</td></tr>
+      <tr><th scope="row">Cobalt Works</th><td>North</td><td class="num">27</td><td class="num" data-v="12940.0">$12,940.00</td><td>Net 60</td></tr>
+      <tr><th scope="row">Dunmore Foods</th><td>South</td><td class="num">9</td><td class="num" data-v="2175.25">$2,175.25</td><td>Net 30</td></tr>
+      <tr><th scope="row">Ember Labs</th><td>West</td><td class="num">41</td><td class="num" data-v="9034.0">$9,034.00</td><td>Net 15</td></tr>
+      <tr><th scope="row">Fernhill</th><td>East</td><td class="num">6</td><td class="num" data-v="1480.0">$1,480.00</td><td>Prepaid</td></tr>
+      <tr><th scope="row">Garnet Co.</th><td>North</td><td class="num">19</td><td class="num" data-v="7310.4">$7,310.40</td><td>Net 30</td></tr>
+      <tr><th scope="row">Harbor Mill</th><td>West</td><td class="num">8</td><td class="num" data-v="990.0">$990.00</td><td>Net 15</td></tr>
+      <tr><th scope="row">Ironwood</th><td>South</td><td class="num">33</td><td class="num" data-v="15420.0">$15,420.00</td><td>Net 60</td></tr>
+      <tr><th scope="row">Juniper Bay</th><td>East</td><td class="num">12</td><td class="num" data-v="3055.75">$3,055.75</td><td>Net 30</td></tr>
+      <tr><th scope="row">Kestrel</th><td>North</td><td class="num">5</td><td class="num" data-v="1120.0">$1,120.00</td><td>Prepaid</td></tr>
+      <tr><th scope="row">Lumen Ltd</th><td>West</td><td class="num">22</td><td class="num" data-v="6480.0">$6,480.00</td><td>Net 30</td></tr>
+      <tr class="empty" hidden><td colspan="5">No rows match these filters.</td></tr>
+    </tbody>
+  </table>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Surface */
+  --fr-bg: light-dark(#ffffff, #1b1c20);                  /* Table surface */
+  --fr-head-bg: light-dark(#f4f5f7, #25272c);             /* Header and filter row fill */
+  --fr-rule: light-dark(#e3e5ea, #34363d);                /* Dividers, 1px */
+  --fr-stripe: light-dark(#f8f9fb, #202226);              /* Even visible rows */
+
+  /* @group Filter controls */
+  --fr-field-bg: light-dark(#ffffff, #12131a);            /* Input and select fill */
+  --fr-field-border: light-dark(#8a8f99, #7c818c);        /* Control border, 3:1 on the filter row */
+  --fr-field-h: 32px;                                     /* Control height inside the 44px row */
+  --fr-active: light-dark(#2a56d6, #8fb0ff);              /* Border and underline of a control with a value */
+
+  /* @group Text */
+  --fr-text: light-dark(#1c1d21, #ececef);                /* Cell and control text; 14px, line height 20px */
+  --fr-muted: light-dark(#5d6169, #a0a4ae);               /* Count and placeholder */
+
+  /* @group Size */
+  --fr-row-h: 44px;                                       /* Row height, header and filter row too */
+}
+
+/* ---- Component ---- */
+.grid { width: 100%; border-collapse: collapse; background: var(--fr-bg); color: var(--fr-text); font: 14px/20px system-ui, sans-serif; }
+.grid th, .grid td { height: var(--fr-row-h); padding: 0 16px; text-align: start; border-bottom: 1px solid var(--fr-rule); }
+.grid thead th { background: var(--fr-head-bg); font-weight: 600; }
+.grid tbody th { font-weight: 500; }
+.num { text-align: end !important; font-variant-numeric: tabular-nums; }
+.grid thead tr.filters td { background: var(--fr-head-bg); height: var(--fr-row-h); padding: 0 8px; }
+.filters :is(input, select) { width: 100%; box-sizing: border-box; height: var(--fr-field-h); padding: 0 8px; border: 1px solid var(--fr-field-border); border-radius: 4px; background: var(--fr-field-bg); color: var(--fr-text); font: inherit; }
+.filters input::placeholder { color: var(--fr-muted); }
+.filters :is(input, select):focus-visible { outline: 2px solid var(--fr-active); outline-offset: 1px; }
+/* A control with a value shows it: the border takes the accent. */
+.filters input:not(:placeholder-shown), .filters select:not(:has(option:first-child:checked)) { border-color: var(--fr-active); }
+.grid tbody tr:nth-child(even of :not([hidden])) { background: var(--fr-stripe); }
+.grid tbody tr.empty td { height: 88px; text-align: center; color: var(--fr-muted); }
+
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; background: light-dark(#f3f4f6, #141518); color: light-dark(#1c1d21, #ececef); font: 14px/20px system-ui, sans-serif; }
+.surface { padding: 16px; display: grid; gap: 12px; }
+.bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.tog { min-height: 44px; padding: 0 16px; border: 1px solid light-dark(#c9ced8, #444853); border-radius: 999px; background: transparent; color: inherit; font: 500 14px/20px system-ui, sans-serif; cursor: pointer; }
+.tog[aria-pressed="true"] { background: light-dark(#e6edff, #263150); border-color: transparent; }
+.tog:focus-visible { outline: 2px solid light-dark(#2a56d6, #8fb0ff); outline-offset: 2px; }
+.count { flex: 1; font-size: 13px; color: var(--fr-muted); }
+.clear:disabled { opacity: .45; cursor: default; }
+</style>
+
+<script type="text/plain" data-demo="js">
+// Instant filtering: every change re-tests every row and sets its hidden attribute. Rows
+// are hidden, not removed, so clearing a filter restores them in place.
+const table = document.querySelector('.grid');
+const rows = [...table.tBodies[0].rows].filter((r) => !r.classList.contains('empty'));
+const empty = table.querySelector('.empty');
+const count = document.querySelector('.count');
+const clear = document.querySelector('.clear');
+const f = { name: table.querySelector('[data-f=name]'), region: table.querySelector('[data-f=region]'), min: table.querySelector('[data-f=min]') };
+
+function apply() {
+  const name = f.name.value.trim().toLowerCase(), region = f.region.value, min = parseFloat(f.min.value);
+  let shown = 0;
+  rows.forEach((r) => {
+    const ok = r.cells[0].textContent.toLowerCase().includes(name)
+      && (!region || r.cells[1].textContent === region)
+      && (isNaN(min) || Number(r.cells[3].dataset.v) >= min);
+    r.hidden = !ok;
+    if (ok) shown++;
+  });
+  empty.hidden = shown > 0;
+  const active = [name, region, f.min.value].filter(Boolean).length;
+  count.textContent = `${shown} of ${rows.length} rows` + (active ? `, ${active} ${active === 1 ? 'filter' : 'filters'} applied` : '');
+  clear.disabled = active === 0;
+}
+table.addEventListener('input', apply);
+clear.addEventListener('click', () => { f.name.value = ''; f.region.value = ''; f.min.value = ''; apply(); f.name.focus({ preventScroll: true }); });
+apply();
+</script>
+
+<script type="text/plain" data-demo="pin">
+// Rest state: Region set to West, so the filter, the count and the stripes all show.
+{
+  const sel = document.querySelector('[data-f=region]');
+  sel.value = 'West';
+  sel.dispatchEvent(new Event('input', { bubbles: true }));
+}
+</script>
+
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="620" data-hint="Type in Customer, choose a Region, or set a minimum Amount. Rows hide as you go."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Filter row</th><td>A second row in <code>thead</code> with one control per filterable column. Columns that do not filter keep an empty cell.</td></tr>
+        <tr><th>Controls</th><td>Text for names, a select for a short list, a number for a minimum. Each has an <code>aria-label</code> naming its column, since there is no visible label.</td></tr>
+        <tr><th>Active control</th><td>A control with a value takes the accent border, so the filters in use are visible at a glance.</td></tr>
+        <tr><th>Count</th><td>“6 of 12 rows, 1 filter applied”, in a live region.</td></tr>
+        <tr><th>Clear filters</th><td>Off until a filter has a value, then clears all and returns focus to the first filter.</td></tr>
+        <tr><th>Empty row</th><td>A message row that appears when nothing matches.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Values are ours. The row of filters under the headers follows AG Grid’s floating filter; instant updates, the count of applied filters and a way to clear follow Carbon’s filtering pattern.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Typing</th><td>Filters on every keystroke. Instant updates suit a short list that is already loaded.</td></tr>
+        <tr><th>Several filters</th><td>Rows must match all of them.</td></tr>
+        <tr><th>Hidden, not removed</th><td>Rows keep their place and come back when a filter clears.</td></tr>
+        <tr><th>Stripes</th><td>Count only the rows still showing.</td></tr>
+        <tr><th>Nothing matches</th><td>The empty row shows and the count reads 0.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves through the filter controls in column order.</td></tr>
+          <tr><th><kbd>Esc</kbd> in a search box</th><td>Clears that box in Chrome’s search field.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>Each control is named for its column, such as “Filter Region”.</li>
+          <li>The count is announced politely, so a screen reader hears the result of a filter without moving focus.</li>
+          <li>The control border is at least 3:1 against the filter row, so an empty control is still findable.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

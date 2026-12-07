@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Carbon Toggle</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/toggles/carbon-toggle">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<!-- The state text is generated from :checked, so it changes with no script. The label names the setting;
+     the state text (On or Off) is hidden from screen readers because the switch already announces it. -->
+<div class="app">
+
+  <section class="group">
+    <h2 class="cap">Default size, label above</h2>
+    <div class="stack">
+      <div class="ct-group">
+        <span class="ct-label" id="ct-wifi">Wi-Fi</span>
+        <label class="ct">
+          <input type="checkbox" role="switch" aria-labelledby="ct-wifi">
+          <span class="ct-switch" aria-hidden="true"></span>
+          <span class="ct-state" aria-hidden="true"></span>
+        </label>
+      </div>
+      <div class="ct-group">
+        <span class="ct-label" id="ct-bt">Bluetooth</span>
+        <label class="ct">
+          <input type="checkbox" role="switch" aria-labelledby="ct-bt" checked>
+          <span class="ct-switch" aria-hidden="true"></span>
+          <span class="ct-state" aria-hidden="true"></span>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2 class="cap">Small size</h2>
+    <div class="ct-group">
+      <span class="ct-label" id="ct-sm">Dark mode</span>
+      <label class="ct is-small">
+        <input type="checkbox" role="switch" aria-labelledby="ct-sm">
+        <span class="ct-switch" aria-hidden="true"></span>
+        <span class="ct-state" aria-hidden="true"></span>
+      </label>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2 class="cap">States, off and on, forced so they read side by side</h2>
+    <div class="states">
+      <span></span><span class="cap">Off</span><span class="cap">On</span>
+
+      <span class="state-name">Rest</span>
+      <label class="ct"><input type="checkbox" role="switch" aria-label="Rest, off"><span class="ct-switch" aria-hidden="true"></span><span class="ct-state" aria-hidden="true"></span></label>
+      <label class="ct"><input type="checkbox" role="switch" checked aria-label="Rest, on"><span class="ct-switch" aria-hidden="true"></span><span class="ct-state" aria-hidden="true"></span></label>
+
+      <span class="state-name">Hover</span>
+      <label class="ct is-hover"><input type="checkbox" role="switch" aria-label="Hover, off"><span class="ct-switch" aria-hidden="true"></span><span class="ct-state" aria-hidden="true"></span></label>
+      <label class="ct is-hover"><input type="checkbox" role="switch" checked aria-label="Hover, on"><span class="ct-switch" aria-hidden="true"></span><span class="ct-state" aria-hidden="true"></span></label>
+
+      <span class="state-name">Focus</span>
+      <label class="ct is-focus"><input type="checkbox" role="switch" aria-label="Focus, off"><span class="ct-switch" aria-hidden="true"></span><span class="ct-state" aria-hidden="true"></span></label>
+      <label class="ct is-focus"><input type="checkbox" role="switch" checked aria-label="Focus, on"><span class="ct-switch" aria-hidden="true"></span><span class="ct-state" aria-hidden="true"></span></label>
+    </div>
+  </section>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Size */
+  --ct-track-w: 48px;                                       /* Track width, default (toggle__switch inline-size) */
+  --ct-track-h: 24px;                                       /* Track height, default; the track is fully round */
+  --ct-knob: 18px;                                          /* Knob diameter, default */
+  --ct-inset: 3px;                                          /* Knob inset from the track edge, top and start */
+  --ct-track-w-sm: 32px;                                    /* Track width, small */
+  --ct-track-h-sm: 16px;                                    /* Track height, small */
+  --ct-knob-sm: 10px;                                       /* Knob diameter, small */
+
+  /* @group Color: switch */
+  --ct-off: light-dark(#8d8d8d, #6f6f6f);                   /* Track when off (toggle-off: gray 50 in White, gray 60 in Gray 100) */
+  --ct-on: light-dark(#24a148, #42be65);                    /* Track when on (support-success: green 50 in White, green 40 in Gray 100) */
+  --ct-knob-color: light-dark(#ffffff, #ffffff);            /* Knob (icon-on-color: white in both themes) */
+  --ct-focus: light-dark(#0f62fe, #ffffff);                 /* Focus ring (focus: blue 60 in White, white in Gray 100) */
+
+  /* @group Color: text */
+  --ct-surface: light-dark(#ffffff, #161616);               /* Page surface (background: white in White, gray 100 in Gray 100) */
+  --ct-label: light-dark(#525252, #c6c6c6);                 /* Label above the switch (text-secondary: gray 70 in White, gray 30 in Gray 100) */
+  --ct-text: light-dark(#161616, #f4f4f4);                  /* State text, On or Off (text-primary: gray 100 in White, gray 10 in Gray 100) */
+
+  /* @group Motion */
+  --ct-dur: 70ms;                                           /* Track fill and knob slide (duration-fast-01) */
+  --ct-ease: cubic-bezier(.2, 0, .38, .9);                  /* Carbon's productive exit motion, used for both */
+}
+
+/* ---- Component ---- */
+.ct-group { display: grid; gap: 8px; justify-items: start; }
+.ct-label {
+  color: var(--ct-label);
+  font: 400 12px/16px var(--ct-font);
+  letter-spacing: .32px;
+}
+.ct {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 24px;
+  cursor: pointer;
+  color: var(--ct-text);
+  font: 400 14px/18px var(--ct-font);
+}
+.ct input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.ct-switch {
+  position: relative;
+  flex: none;
+  inline-size: var(--ct-track-w);
+  block-size: var(--ct-track-h);
+  border-radius: 12px;
+  background: var(--ct-off);
+  transition: background-color var(--ct-dur) var(--ct-ease);
+}
+.ct-switch::before {
+  content: '';
+  position: absolute;
+  inset-block-start: var(--ct-inset);
+  inset-inline-start: var(--ct-inset);
+  inline-size: var(--ct-knob);
+  block-size: var(--ct-knob);
+  border-radius: 50%;
+  background: var(--ct-knob-color);
+  transition: transform var(--ct-dur) var(--ct-ease);
+}
+.ct input:checked ~ .ct-switch { background: var(--ct-on); }
+.ct input:checked ~ .ct-switch::before { transform: translateX(calc(var(--ct-track-w) - var(--ct-knob) - 2 * var(--ct-inset))); }
+
+/* State text comes from the checked state, so it reads On or Off with no script */
+.ct-state::before { content: 'Off'; }
+.ct input:checked ~ .ct-state::before { content: 'On'; }
+
+/* Small size: the track and knob shrink; the knob still moves to the far end */
+.ct.is-small .ct-switch { inline-size: var(--ct-track-w-sm); block-size: var(--ct-track-h-sm); }
+.ct.is-small .ct-switch::before { inline-size: var(--ct-knob-sm); block-size: var(--ct-knob-sm); inset-block-start: 3px; inset-inline-start: 3px; }
+.ct.is-small input:checked ~ .ct-switch::before { transform: translateX(calc(var(--ct-track-w-sm) - var(--ct-knob-sm) - 6px)); }
+
+/* Hover and focus. Carbon's focus is a 2px outline offset 1px, drawn around the track */
+.ct:hover input:not(:disabled) ~ .ct-switch,
+.ct.is-hover input ~ .ct-switch { filter: brightness(.95); }
+.ct input:focus-visible ~ .ct-switch,
+.ct.is-focus .ct-switch {
+  outline: 2px solid var(--ct-focus);
+  outline-offset: 1px;
+}
+
+/* ---- Demo surface (not part of the component) ---- */
+:root { --ct-font: "IBM Plex Sans", system-ui, sans-serif; }
+body {
+  margin: 0;
+  background: var(--ct-surface);
+  color: var(--ct-text);
+  font: 400 14px/18px var(--ct-font);
+}
+.app { max-width: 680px; margin: 0 auto; padding: 20px 24px 32px; }
+.group { margin-top: 24px; }
+.group:first-child { margin-top: 0; }
+.cap {
+  margin: 0 0 12px;
+  font: 400 12px/16px var(--ct-font);
+  color: var(--ct-label);
+}
+.stack { display: grid; gap: 16px; justify-items: start; }
+
+/* States: one row per state, the Off and On switches in columns under their headings */
+.states {
+  display: grid;
+  grid-template-columns: 96px repeat(2, max-content);
+  column-gap: 48px;
+  row-gap: 12px;
+  align-items: center;
+  justify-content: start;
+}
+.states .cap { margin: 0; }
+.states .state-name { color: var(--ct-text); }
+
+/* Reduced motion: the knob jumps */
+@media (prefers-reduced-motion: reduce) {
+  .ct-switch, .ct-switch::before { transition: none; }
+}
+
+/* Forced colors: the track and knob take system colors */
+@media (forced-colors: active) {
+  .ct-switch { background: Canvas; outline: 1px solid CanvasText; outline-offset: -1px; }
+  .ct-switch::before { background: CanvasText; }
+  .ct input:checked ~ .ct-switch { background: Highlight; }
+  .ct input:checked ~ .ct-switch::before { background: Canvas; }
+}
+</style>
+
+<script type="text/plain" data-demo="pin">
+{
+  // The rest state is in the markup: Wi-Fi off, Bluetooth on, and the state text follows :checked.
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="520" data-hint="Tab to a toggle and press Space. The On or Off text follows the switch."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Label</th><td>Above the switch, in secondary text. It names the setting.</td></tr>
+        <tr><th>Track</th><td>A 48 × 24 pill, or 32 × 16 small. Off, it is gray; on, green. The track is fully round.</td></tr>
+        <tr><th>Knob</th><td>An 18px white circle inset 3px from the edge (10px in the small size). It moves to the far end when on.</td></tr>
+        <tr><th>State text</th><td>On or Off beside the track. Carbon states it so the setting reads in grayscale.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Sizes are Carbon’s toggle styles. Colors are the White and Gray 100 theme tokens, resolved to hex; the spec table shows the White values in light mode and the Gray 100 values in dark. Disabled is not drawn here.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Binary and immediate</th><td>Carbon: a toggle is used only for binary actions that occur as soon as the user flips it.</td></tr>
+        <tr><th>Two options at most</th><td>For more than two options, use a dropdown, radio buttons or checkboxes.</td></tr>
+        <tr><th>Needs a submit</th><td>When the change must wait for a button, use a checkbox with a button, not a toggle.</td></tr>
+        <tr><th>Label above</th><td>The name sits above the switch and is read as the switch’s name, so the On or Off text need not repeat it.</td></tr>
+        <tr><th>Reduced motion</th><td>The knob jumps to its new position.</td></tr>
+        <tr><th>Forced colors</th><td>Track and knob take system colors, and Highlight marks the on track.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves to the toggle.</td></tr>
+          <tr><th><kbd>Space</kbd></th><td>Flips the toggle.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>The input is a native checkbox with <code>role="switch"</code>, named by <code>aria-labelledby</code> pointing at the label above, so the name stays “Wi-Fi” when the state changes.</li>
+          <li>The On or Off text is hidden from assistive technology, because the switch already announces its state.</li>
+          <li>Focus is a 2px outline offset 1px, in blue 60 in light and white in dark.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

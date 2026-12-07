@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Settings Form</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/forms/settings-form">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<!-- A settings form in the label-left layout: the label and its description in a left column and the control in the right, in
+     rows divided by hairlines. Switches apply on save, so the form has a Save bar that appears only once something has changed.
+     Under 36rem the columns stack, label above control. -->
+<div class="app">
+  <form class="st" id="st-form" action="#" onsubmit="return false">
+
+    <section class="st-section" aria-labelledby="h-profile">
+      <h2 class="st-head" id="h-profile">Profile</h2>
+      <div class="st-row">
+        <div class="st-text"><label class="st-label" for="st-name">Display name</label><p class="st-desc" id="st-name-d">Shown on comments and shared notes.</p></div>
+        <div class="st-control"><input id="st-name" class="st-input" name="name" value="Ada Lovelace" autocomplete="name" aria-describedby="st-name-d"></div>
+      </div>
+      <div class="st-row">
+        <div class="st-text"><label class="st-label" for="st-email">Email address</label><p class="st-desc" id="st-email-d">Where we send receipts and sign-in links.</p></div>
+        <div class="st-control"><input id="st-email" class="st-input" type="email" name="email" value="ada@example.com" autocomplete="email" inputmode="email" aria-describedby="st-email-d"></div>
+      </div>
+      <div class="st-row">
+        <div class="st-text"><label class="st-label" for="st-lang">Language</label><p class="st-desc" id="st-lang-d">The language of menus and messages.</p></div>
+        <div class="st-control"><select id="st-lang" class="st-input" name="language" aria-describedby="st-lang-d"><option>English</option><option>Français</option><option>Deutsch</option></select></div>
+      </div>
+    </section>
+
+    <section class="st-section" aria-labelledby="h-notify">
+      <h2 class="st-head" id="h-notify">Notifications</h2>
+      <div class="st-row st-row--switch">
+        <div class="st-text"><label class="st-label" for="n-mentions">Mentions</label><p class="st-desc" id="n-mentions-d">Tell me when someone mentions me.</p></div>
+        <div class="st-control"><input class="st-switch" id="n-mentions" name="n-mentions" type="checkbox" role="switch" checked aria-describedby="n-mentions-d"></div>
+      </div>
+      <div class="st-row st-row--switch">
+        <div class="st-text"><label class="st-label" for="n-digest">Weekly digest</label><p class="st-desc" id="n-digest-d">A summary of your notes every Monday.</p></div>
+        <div class="st-control"><input class="st-switch" id="n-digest" name="n-digest" type="checkbox" role="switch" aria-describedby="n-digest-d"></div>
+      </div>
+    </section>
+
+    <section class="st-section" aria-labelledby="h-look">
+      <h2 class="st-head" id="h-look">Appearance</h2>
+      <div class="st-row">
+        <div class="st-text"><p class="st-label" id="theme-l">Theme</p><p class="st-desc" id="theme-d">Match your device, or choose.</p></div>
+        <div class="st-control">
+          <div class="st-seg" role="radiogroup" aria-labelledby="theme-l" aria-describedby="theme-d">
+            <label class="st-opt"><input type="radio" name="theme" value="system" checked><span>System</span></label>
+            <label class="st-opt"><input type="radio" name="theme" value="light"><span>Light</span></label>
+            <label class="st-opt"><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="st-section" aria-labelledby="h-danger">
+      <h2 class="st-head" id="h-danger">Danger zone</h2>
+      <div class="st-row">
+        <div class="st-text"><p class="st-label" id="del-l">Delete account</p><p class="st-desc" id="del-d">Removes your notes for good. This cannot be undone.</p></div>
+        <div class="st-control"><button class="st-danger" type="button" aria-describedby="del-l del-d">Delete account…</button></div>
+      </div>
+    </section>
+
+    <div class="st-bar" id="st-bar" hidden>
+      <span class="st-msg" id="st-msg">You have unsaved changes.</span>
+      <button class="st-btn st-btn--quiet" type="button" id="st-discard">Discard</button>
+      <button class="st-btn" type="submit">Save changes</button>
+    </div>
+    <p class="st-saved" id="st-saved" role="status"></p>
+  </form>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Size */
+  --st-w: 42rem;                                            /* Form width */
+  --st-label-col: 33%;                                      /* Label column in the horizontal layout (Fluent’s Field uses 33% and 1fr) */
+  --st-fold: 36rem;                                         /* Container width under which the columns stack */
+  --st-row-pad: 16px;                                       /* Row vertical padding */
+  --st-h: 40px;                                             /* Input and button height */
+  --st-radius: 8px;                                         /* Input and button corner */
+  --st-switch-w: 44px;                                      /* Switch track width */
+  --st-switch-h: 24px;                                      /* Switch track height */
+
+  /* @group Color */
+  --st-field: light-dark(#ffffff, #1f2126);                 /* Input fill */
+  --st-line: light-dark(#8a8f99, #6b7280);                  /* Input edge: 3.2:1 on white, 3.3:1 on the dark fill */
+  --st-rule: light-dark(#e1e4ea, #2c2f36);                  /* Row hairlines */
+  --st-text: light-dark(#1c1d21, #ececef);                  /* Labels and text */
+  --st-muted: light-dark(#5d6169, #a0a4ae);                 /* Descriptions and section heads */
+  --st-accent: light-dark(#2b59e0, #8ea6ff);                /* Switch on, selected option, buttons and focus */
+  --st-accent-ink: light-dark(#ffffff, #1b2a63);            /* Button and selected-option label: 5.8:1 in both themes */
+  --st-off: light-dark(#8a8f99, #6b7280);                   /* Switch track when off: 3.2:1 on white */
+  --st-danger: light-dark(#b42318, #ff8a80);                /* Danger button label and edge: 6.6:1 on white, 7.8:1 on the dark page */
+  --st-bar-bg: light-dark(#1c1d21, #ececef);                /* Save bar */
+  --st-bar-ink: light-dark(#ffffff, #1c1d21);               /* Save bar text: 17:1 */
+
+  /* @group Motion */
+  --st-dur: .15s;                                           /* Switch knob and bar appearing */
+}
+
+/* ---- Component ---- */
+.st { max-inline-size: var(--st-w); margin-inline: auto; container-type: inline-size; }
+.st-section { margin-block-end: 28px; }
+.st-head { margin: 0 0 4px; padding-block-end: 8px; border-block-end: 1px solid var(--st-rule); font: 700 16px/24px var(--st-font); color: var(--st-text); }
+
+/* Rows: a label column and a control column. The grid, not the label’s width, decides where the controls start. */
+.st-row { display: grid; grid-template-columns: var(--st-label-col) minmax(0, 1fr); gap: 8px 24px; align-items: center; padding-block: var(--st-row-pad); border-block-end: 1px solid var(--st-rule); }
+.st-row:last-child { border-block-end: 0; }
+.st-label { margin: 0; font: 600 14px/20px var(--st-font); color: var(--st-text); }
+.st-desc { margin: 2px 0 0; font: 400 13px/18px var(--st-font); color: var(--st-muted); text-wrap: pretty; }
+.st-control { min-inline-size: 0; }
+.st-row--switch .st-control { justify-self: end; }
+@container (width < 36rem) {
+  .st-row { grid-template-columns: 1fr; }
+  .st-row--switch { grid-template-columns: 1fr auto; }
+}
+
+.st-input { box-sizing: border-box; inline-size: 100%; min-inline-size: 0; block-size: var(--st-h); padding: 0 12px; border: 1px solid var(--st-line); border-radius: var(--st-radius); background: var(--st-field); color: var(--st-text); font: 400 15px/20px var(--st-font); }
+.st-input:focus-visible { outline: 2px solid var(--st-accent); outline-offset: 1px; border-color: var(--st-accent); }
+.st-input:user-invalid { border-color: var(--st-danger); }
+
+/* Switch: the native checkbox with its own appearance removed. Chrome draws ::before on it, so no extra markup is needed. */
+.st-switch { appearance: none; position: relative; display: block; flex: none; inline-size: var(--st-switch-w); block-size: var(--st-switch-h); margin: 0; border-radius: 999px; background: var(--st-off); cursor: pointer; transition: background-color var(--st-dur); }
+.st-switch::before { content: ''; position: absolute; inset-block-start: 3px; inset-inline-start: 3px; inline-size: calc(var(--st-switch-h) - 6px); block-size: calc(var(--st-switch-h) - 6px); border-radius: 50%; background: #ffffff; box-shadow: 0 1px 2px rgb(0 0 0 / .3); transition: translate var(--st-dur) cubic-bezier(.2, 0, 0, 1); }
+.st-switch:checked { background: var(--st-accent); }
+.st-switch:checked::before { translate: calc(var(--st-switch-w) - var(--st-switch-h)) 0; }
+.st-switch:focus-visible { outline: 2px solid var(--st-accent); outline-offset: 2px; }
+
+/* Segmented radios */
+.st-seg { display: inline-flex; padding: 3px; border-radius: 10px; background: light-dark(#eef0f4, #2a2d34); }
+.st-opt { position: relative; display: grid; place-items: center; block-size: 34px; padding-inline: 16px; border-radius: 8px; color: var(--st-text); font: 500 14px/20px var(--st-font); cursor: pointer; }
+.st-opt input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.st-opt:has(input:checked) { background: var(--st-accent); color: var(--st-accent-ink); }
+.st-opt:has(input:focus-visible) { outline: 2px solid var(--st-accent); outline-offset: 2px; }
+
+.st-danger { appearance: none; block-size: var(--st-h); padding: 0 16px; border: 0; border-radius: var(--st-radius); background: transparent; color: var(--st-danger); box-shadow: inset 0 0 0 1px var(--st-danger); font: 600 14px/20px var(--st-font); cursor: pointer; }
+.st-danger:focus-visible, .st-btn:focus-visible { outline: 2px solid var(--st-accent); outline-offset: 2px; }
+
+/* Save bar: sticky at the bottom of the view, shown only when something has changed */
+.st-bar { position: sticky; inset-block-end: 12px; display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 16px; border-radius: 12px; background: var(--st-bar-bg); color: var(--st-bar-ink); box-shadow: 0 8px 24px rgb(0 0 0 / .25); }
+.st-bar[hidden] { display: none; }
+.st-msg { flex: 1; font: 500 14px/20px var(--st-font); }
+.st-btn { appearance: none; block-size: 36px; padding: 0 16px; border: 0; border-radius: 8px; background: var(--st-accent); color: var(--st-accent-ink); font: 600 14px/20px var(--st-font); cursor: pointer; }
+.st-btn--quiet { background: transparent; color: var(--st-bar-ink); box-shadow: inset 0 0 0 1px currentColor; }
+.st-saved { min-block-size: 20px; margin: 12px 0 0; font: 500 14px/20px var(--st-font); color: var(--st-text); }
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) { .st-switch, .st-switch::before { transition: none; } }
+/* Forced colors */
+@media (forced-colors: active) {
+  .st-input { border-color: ButtonText; }
+  .st-switch { background: Canvas; outline: 2px solid CanvasText; outline-offset: -2px; forced-color-adjust: none; }
+  .st-switch::before { background: CanvasText; }
+  .st-switch:checked { background: Highlight; outline-color: Highlight; }
+  .st-opt:has(input:checked) { background: Highlight; color: HighlightText; }
+  .st-bar { border: 1px solid CanvasText; background: Canvas; color: CanvasText; }
+  .st-btn, .st-danger { border: 1px solid ButtonText; }
+}
+
+/* ---- Demo surface (not part of the component) ---- */
+:root { --st-font: system-ui, sans-serif; }
+body { margin: 0; background: light-dark(#ffffff, #17181c); color: var(--st-text); font: 400 15px/20px var(--st-font); }
+.app { max-width: 720px; margin: 0 auto; padding: 20px 24px 8px; }
+</style>
+
+<script type="text/plain" data-demo="js">
+// The Save bar appears once the form differs from how it started, and goes when it matches again. Script only compares
+// the form's data; the platform holds every value, and form.reset() puts them all back for Discard.
+(() => {
+  const form = document.getElementById('st-form'), bar = document.getElementById('st-bar');
+  const saved = document.getElementById('st-saved');
+  const snapshot = () => JSON.stringify([...new FormData(form)]);
+  let initial = snapshot();
+  const sync = () => { bar.hidden = snapshot() === initial; saved.textContent = ''; };
+  form.addEventListener('input', sync);
+  form.addEventListener('change', sync);
+  document.getElementById('st-discard').addEventListener('click', () => { form.reset(); sync(); });
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    if (!form.reportValidity()) return;
+    initial = snapshot(); bar.hidden = true; saved.textContent = 'Your changes are saved.';
+  });
+})();
+</script>
+
+<script type="text/plain" data-demo="pin">
+{
+  // The rest state is in the markup: the settings page unchanged, with no Save bar.
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="860" data-hint="Change a value: the Save bar appears. Flip a switch back and it goes."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Section</th><td>A 16px bold heading over a hairline, then the rows. Each section is a region named by its heading.</td></tr>
+        <tr><th>Row</th><td>A label column (33 percent) and a control column. The label has a one-line description under it. Rows are divided by hairlines and padded 16px.</td></tr>
+        <tr><th>Controls</th><td>Text inputs and selects fill their column. Switches sit at the end of the row. Theme is a segmented radio group.</td></tr>
+        <tr><th>Danger zone</th><td>A last section with one outlined destructive button, kept apart from the ordinary settings.</td></tr>
+        <tr><th>Save bar</th><td>A dark bar, sticky at the bottom of the view, with “You have unsaved changes”, Discard and Save changes. It appears only when the form differs from its saved state.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Our own values; the 33 percent label column follows Fluent’s Field in its horizontal layout. The input edge and the switch track are 3.2:1 on white, the button label 5.8:1 in both themes, the danger red 6.6:1 on white and 7.8:1 on the dark page, and the save bar text 17:1.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Label left</th><td>Fluent’s Field has a horizontal layout in which the label takes the first column, 33 percent, and the control the rest. It suits long settings lists, where the eye runs down the labels, and where each control has a description.</td></tr>
+        <tr><th>Stack when narrow</th><td>In a container under 36rem the columns stack, label above control. NN/g puts labels above the field for mobile and shorter forms, and beside it only for extremely long desktop forms.</td></tr>
+        <tr><th>Switch or checkbox</th><td>A switch is for a setting that takes effect; a checkbox is for an answer that is sent. On a settings page with a Save bar the switches apply when saved, which is a reason to say so: the bar does.</td></tr>
+        <tr><th>Save bar</th><td>It shows when the form’s data differs from the start, and hides when it matches again, so changing a value back clears it. Discard restores every field with <code>form.reset()</code>.</td></tr>
+        <tr><th>Descriptions</th><td>Each control is described by its row’s text with <code>aria-describedby</code>, so the description is read with the control.</td></tr>
+        <tr><th>Danger kept apart</th><td>A destructive action is in its own section, outlined and not filled, with a confirm step after it (the “…” in its label).</td></tr>
+        <tr><th>Reduced motion</th><td>The switch knob and the track change at once.</td></tr>
+        <tr><th>Forced colors</th><td>The switch becomes an outlined track with a system-color knob, and the save bar a bordered surface.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves down the rows, then to the Save bar once it shows.</td></tr>
+          <tr><th><kbd>Space</kbd></th><td>Flips the focused switch.</td></tr>
+          <tr><th><kbd>←</kbd> <kbd>→</kbd></th><td>Within the theme options, moves and selects.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>Every control has a visible label tied to it (the theme and delete rows use a name from <code>aria-labelledby</code>).</li>
+          <li>The switches are native checkboxes with <code>role="switch"</code>, so their state is announced as on or off.</li>
+          <li>Descriptions are linked with <code>aria-describedby</code>; the Delete button is described by its label and its warning.</li>
+          <li>The Save bar’s buttons come after the form in the tab order, and “Your changes are saved” is read from a <code>role="status"</code> region.</li>
+          <li>The switch track is 3.2:1 on white when off, the 3:1 a control boundary needs.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

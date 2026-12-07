@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Theme Selector</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/toggles/theme-selector">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<!-- Two radio buttons, each a moon or a sun with its word. The checked one fills blue. The preview below
+     takes the chosen theme through :has(), so the choice is visible on the page at once. -->
+<div class="app">
+  <div class="ts">
+    <div class="ts-bar">
+      <span class="ts-label" id="ts-label">Theme</span>
+      <div class="ts-seg" role="radiogroup" aria-labelledby="ts-label">
+        <label class="ts-opt">
+          <input type="radio" name="ts" value="dark">
+          <svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg><span>Dark</span>
+        </label>
+        <label class="ts-opt">
+          <input type="radio" name="ts" value="light" checked>
+          <svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg><span>Light</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="ts-preview">
+      <p class="ts-title">Account</p>
+      <p class="ts-text">Your sign-in and the theme you see on every page.</p>
+      <span class="ts-button">Save</span>
+    </div>
+  </div>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Size */
+  --ts-h: 40px;                                             /* Option height */
+  --ts-pad: 16px;                                           /* Option side padding */
+  --ts-radius: 999px;                                       /* Pill */
+
+  /* @group Color: selector */
+  --ts-track: light-dark(#eef0f4, #262930);                 /* Pill background */
+  --ts-on-bg: light-dark(#2b59e0, #8ea6ff);                 /* Checked option fill: blue, as in the Light UI example */
+  --ts-on-fg: light-dark(#ffffff, #1b2a63);                 /* Checked option icon and label: 5.8:1 in both themes */
+  --ts-off-fg: light-dark(#4a4f5c, #c4c8d0);                /* Unchecked option icon and label */
+  --ts-label: light-dark(#5d6169, #a0a4ae);                 /* “Theme” heading */
+
+  /* @group Color: preview, fixed in both page themes */
+  --ts-paper: light-dark(#ffffff, #ffffff);                 /* Light preview surface */
+  --ts-paper-ink: light-dark(#1c1d21, #1c1d21);             /* Light preview text */
+  --ts-night: light-dark(#17181c, #17181c);                 /* Dark preview surface */
+  --ts-night-ink: light-dark(#ececef, #ececef);             /* Dark preview text */
+  --ts-action: light-dark(#2b59e0, #2b59e0);                /* Preview button fill */
+  --ts-action-ink: light-dark(#ffffff, #ffffff);            /* Preview button label: 5.8:1 */
+
+  /* @group Color: other */
+  --ts-focus: light-dark(#2b59e0, #8ea6ff);                 /* Focus ring */
+
+  /* @group Motion */
+  --ts-dur: .2s;                                            /* Fill change and preview swap */
+}
+
+/* ---- Component ---- */
+.ts-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.ts-label { font: 600 12px/16px var(--ts-font); color: var(--ts-label); }
+.ts-seg {
+  display: inline-grid;
+  grid-auto-flow: column;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--ts-radius);
+  background: var(--ts-track);
+}
+.ts-opt {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  block-size: var(--ts-h);
+  padding: 0 var(--ts-pad);
+  border-radius: var(--ts-radius);
+  color: var(--ts-off-fg);
+  font: 500 14px/20px var(--ts-font);
+  cursor: pointer;
+  transition: background-color var(--ts-dur), color var(--ts-dur);
+}
+.ts-opt .icon {
+  inline-size: 16px;
+  block-size: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.ts-opt input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.ts-opt:has(input:checked) { background: var(--ts-on-bg); color: var(--ts-on-fg); }
+.ts-opt:has(input:focus-visible) { outline: 2px solid var(--ts-focus); outline-offset: 2px; }
+
+/* The preview takes the chosen theme: the light option keeps a white card, the dark one a night card */
+.ts-preview {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  padding: 20px;
+  border-radius: 12px;
+  background: var(--ts-paper);
+  color: var(--ts-paper-ink);
+  transition: background-color var(--ts-dur), color var(--ts-dur);
+}
+.ts:has(input[value="dark"]:checked) .ts-preview { background: var(--ts-night); color: var(--ts-night-ink); }
+.ts-title { margin: 0; font: 600 18px/24px var(--ts-font); }
+.ts-text { margin: 0 0 8px; font: 400 14px/20px var(--ts-font); }
+.ts-button {
+  display: inline-flex;
+  align-items: center;
+  block-size: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--ts-action);
+  color: var(--ts-action-ink);
+  font: 500 14px/20px var(--ts-font);
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .ts-opt, .ts-preview { transition: none; }
+}
+
+/* Forced colors: the checked option is marked by the system highlight */
+@media (forced-colors: active) {
+  .ts-opt { color: CanvasText; }
+  .ts-opt:has(input:checked) { background: Highlight; color: HighlightText; }
+  .ts-preview { border: 1px solid CanvasText; }
+}
+
+/* ---- Demo surface (not part of the component) ---- */
+:root { --ts-font: system-ui, sans-serif; }
+body {
+  margin: 0;
+  background: light-dark(#ffffff, #17181c);
+  color: light-dark(#1c1d21, #ececef);
+  font: 400 15px/20px var(--ts-font);
+}
+.app { max-width: 640px; margin: 0 auto; padding: 20px 24px 32px; }
+</style>
+
+<script type="text/plain" data-demo="pin">
+{
+  // The rest state is in the markup: Light is checked, so the preview is white.
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="400" data-hint="Choose Dark or Light. The preview card takes the theme you choose."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Pill</th><td>Two options, each a moon or a sun with its word, 40px high.</td></tr>
+        <tr><th>Checked</th><td>A blue fill and white icon and label. The unchecked option is slate on the pill.</td></tr>
+        <tr><th>Preview</th><td>A sample surface that takes the chosen theme, so the effect is visible before the user leaves the page.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Recreated from the Light UI Elements shot by Jan Hoffmann, which pairs a moon and a sun on a segmented control with the sun checked in blue. The icons are Tabler’s moon and sun, not the shot’s own artwork. The preview tokens are fixed, so the sample reads the same in both page themes.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Exclusive</th><td>One theme is always chosen. Two options are one choice, so this is a radio group.</td></tr>
+        <tr><th>Words and icons</th><td>Both are shown. The icon is quick to read; the word names the choice for anyone who does not know the symbol.</td></tr>
+        <tr><th>Applies at once</th><td>The choice takes effect when selected, with no save.</td></tr>
+        <tr><th>Forced colors</th><td>The checked option takes the system highlight.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Enters the group at the checked theme, and leaves it.</td></tr>
+          <tr><th><kbd>←</kbd> <kbd>→</kbd></th><td>Moves to the other theme and selects it.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>The group is a radio group named by its “Theme” heading through <code>aria-labelledby</code>.</li>
+          <li>The icons are decorative: the words carry the name of each option.</li>
+          <li>The preview is a demonstration of the choice, not the site’s own theme, so it stays fixed in color.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

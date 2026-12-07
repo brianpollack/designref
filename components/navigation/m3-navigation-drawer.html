@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Material 3 Navigation Drawer</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/navigation/m3-navigation-drawer">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<div class="app">
+  <!-- Standard drawer: sits beside the content. The modal variant is the same markup with data-variant="modal". -->
+  <nav class="drawer" data-variant="standard" aria-label="Mail">
+    <h2 class="headline">Mail</h2>
+    <ul class="items">
+      <li><a href="#" class="item" aria-current="page"><svg class="icon"><use href="#i-inbox"/></svg><span class="label">Inbox</span><span class="count">4</span></a></li>
+      <li><a href="#" class="item"><svg class="icon"><use href="#i-star"/></svg><span class="label">Starred</span></a></li>
+      <li><a href="#" class="item"><svg class="icon"><use href="#i-calendar"/></svg><span class="label">Scheduled</span></a></li>
+    </ul>
+    <h2 class="headline">Labels</h2>
+    <ul class="items">
+      <li><a href="#" class="item"><svg class="icon"><use href="#i-folder"/></svg><span class="label">Work</span></a></li>
+      <li><a href="#" class="item"><svg class="icon"><use href="#i-folder"/></svg><span class="label">Travel</span></a></li>
+    </ul>
+  </nav>
+  <main class="content">
+    <div class="bar">
+      <button class="variant" type="button" aria-pressed="true" data-set="standard">Standard</button>
+      <button class="variant" type="button" aria-pressed="false" data-set="modal">Modal</button>
+    </div>
+    <p class="note">Inbox · 4 unread. The active item uses the secondary-container pill.</p>
+    <p class="status" role="status" aria-live="polite">Nothing run yet.</p>
+  </main>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens: each value is the Compose token named in the comment ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Container */
+  --m3n-standard: light-dark(#fef7ff, #141218);               /* Surface: standard drawer (Neutral98 / Neutral6) */
+  --m3n-modal: light-dark(#f7f2fa, #1d1b20);                  /* Surface container low: modal drawer (Neutral96 / Neutral10) */
+  --m3n-width: 360px;                                         /* Container width, ContainerWidth */
+  --m3n-corner: 16px;                                         /* Corner on the end edge, CornerLargeEnd (16dp) */
+  --m3n-elev-modal: 0 1px 3px rgb(0 0 0 / .3), 0 1px 3px 1px rgb(0 0 0 / .15); /* Modal container elevation: level 1; shadow values are ours */
+
+  /* @group Active item */
+  --m3n-indicator: light-dark(#e8def8, #4a4458);              /* Secondary container: active indicator (Secondary90 / Secondary30) */
+  --m3n-indicator-h: 56px;                                    /* Active indicator height, ActiveIndicatorHeight */
+  --m3n-indicator-w: 336px;                                   /* Active indicator width, ActiveIndicatorWidth */
+  --m3n-on-indicator: light-dark(#1d192b, #e8def8);           /* On secondary container: active label and icon (Secondary10 / Secondary90) */
+
+  /* @group Inactive item and headline */
+  --m3n-on-variant: light-dark(#49454f, #cac4d0);             /* On surface variant: inactive icon, label and headline (NeutralVariant30 / NeutralVariant80) */
+  --m3n-on-surface: light-dark(#1d1b20, #e6e0e9);             /* On surface: focused and hovered inactive items (Neutral10 / Neutral90) */
+  --m3n-label: 500 14px/20px system-ui, sans-serif;           /* Label large: 14sp, line height 20, weight medium, tracking 0.1 */
+  --m3n-headline: 500 14px/20px system-ui, sans-serif;        /* Title small: 14sp, line height 20, weight medium, tracking 0.1 */
+  --m3n-icon: 24px;                                           /* Icon size, IconSize */
+
+  /* @group Focus */
+  --m3n-focus: light-dark(#625b71, #cdc2dc);                  /* Secondary: focus indicator (FocusIndicatorColor) */
+}
+
+/* ---- Component ---- */
+.drawer {
+  width: var(--m3n-width);
+  min-height: 100%;
+  padding: 16px 12px;
+  box-sizing: border-box;
+  background: var(--m3n-standard);
+  border-radius: 0 var(--m3n-corner) var(--m3n-corner) 0;
+  color: var(--m3n-on-variant);
+}
+.drawer[data-variant="modal"] { background: var(--m3n-modal); box-shadow: var(--m3n-elev-modal); }
+
+.headline { margin: 16px 12px 8px; font: var(--m3n-headline); color: var(--m3n-on-variant); }
+.items { margin: 0; padding: 0; list-style: none; }
+.item {
+  position: relative; display: flex; align-items: center; gap: 12px;
+  height: var(--m3n-indicator-h); padding: 0 16px; border-radius: 999px;
+  color: var(--m3n-on-variant); font: var(--m3n-label); text-decoration: none;
+}
+.item:hover { background: color-mix(in oklab, var(--m3n-on-surface) 8%, transparent); }
+.item:active { background: color-mix(in oklab, var(--m3n-on-surface) 12%, transparent); }
+/* Active item: the pill and the on-secondary-container colors. aria-current marks it, so the style follows the state. */
+.item[aria-current="page"] { background: var(--m3n-indicator); color: var(--m3n-on-indicator); }
+.item:focus-visible { outline: 2px solid var(--m3n-focus); outline-offset: -2px; }
+.icon { width: var(--m3n-icon); height: var(--m3n-icon); flex: none; }
+.label { flex: 1; }
+.count { font: var(--m3n-label); }
+
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; background: light-dark(#f3f4f6, #0f1014); color: light-dark(#1c1d21, #ececef); font: 14px/20px system-ui, sans-serif; }
+.app { display: flex; min-height: 420px; }
+.content { flex: 1; padding: 16px; display: grid; gap: 12px; align-content: start; }
+.bar { display: flex; gap: 8px; }
+.variant { min-height: 48px; padding: 0 14px; border: 1px solid light-dark(#c9ced8, #444853); border-radius: 999px; background: transparent; color: inherit; font: 500 14px/20px system-ui, sans-serif; cursor: pointer; }
+.variant[aria-pressed="true"] { background: light-dark(#e8def8, #4a4458); border-color: transparent; }
+.variant:focus-visible { outline: 2px solid var(--m3n-focus); outline-offset: 2px; }
+.note, .status { margin: 0; font-size: 13px; color: light-dark(#5d6169, #a0a4ae); }
+@media (prefers-reduced-motion: reduce) { .item { transition: none; } }
+@media (forced-colors: active) { .item[aria-current="page"] { outline: 2px solid Highlight; } }
+</style>
+
+<script type="text/plain" data-demo="js">
+// Switches the drawer between the standard and modal container values. Only the
+// data-variant attribute changes; the colors come from the tokens above.
+const drawer = document.querySelector('.drawer');
+const status = document.querySelector('.status');
+document.querySelectorAll('[data-set]').forEach(b => b.addEventListener('click', () => {
+  drawer.dataset.variant = b.dataset.set;
+  document.querySelectorAll('[data-set]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  status.textContent = `${b.dataset.set === 'modal' ? 'Modal' : 'Standard'} container.`;
+}));
+</script>
+
+<script type="text/plain" data-demo="pin">
+// Rest state: the standard drawer with Inbox active.
+{ }
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="460" data-hint="Switch between the standard and modal container. The active item is the pill."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Container</th><td>360dp wide, full height, with the 16dp corners on its end edge. Standard uses the surface color; modal uses surface container low and level 1 elevation.</td></tr>
+        <tr><th>Headline</th><td>A group name in title small, in the on-surface-variant color.</td></tr>
+        <tr><th>Item</th><td>56dp tall. Icon 24dp, label in label large. Full-round.</td></tr>
+        <tr><th>Active indicator</th><td>A 336 × 56dp full-round pill in the secondary container, with on-secondary-container text and icon.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Container width, corners, active indicator, label and headline type, icon size and the color roles come from Compose’s navigation drawer tokens. Elevation values are the level numbers; the shadows are ours. Hover and pressed layers are ours: the page did not publish their opacities.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Variants</th><td>Standard sits beside content and stays open. Modal floats over content with elevation and a scrim, and closes on outside tap or Escape.</td></tr>
+        <tr><th>Groups</th><td>Items sit in headed groups. A group headline is not a control.</td></tr>
+        <tr><th>Active</th><td>One item at a time, marked with <code>aria-current="page"</code>. The pill follows the attribute, so changing the page moves the pill with no extra script.</td></tr>
+        <tr><th>Motion</th><td>Hover and pressed layers change over the item’s shape; no movement.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves through the items in order.</td></tr>
+          <tr><th><kbd>Enter</kbd></th><td>Opens the item’s page.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>The drawer is a <code>nav</code> with a label, so screen readers can list it as a landmark.</li>
+          <li>The active item’s pill uses the on-secondary-container color, not only the fill, so the active state does not depend on color alone.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Billing Period Toggle</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/toggles/billing-toggle">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<!-- Two native radio buttons in one group. The saving note is part of the yearly option’s label, so its name
+     reads “Yearly, save 20%”. The price below changes with the choice, and a live region says what changed. -->
+<div class="app">
+
+  <section class="group">
+    <fieldset class="bp">
+      <legend class="cap">Billing period</legend>
+
+      <div class="bp-seg">
+        <label class="bp-opt">
+          <input type="radio" name="bp" value="monthly" checked data-price="$12" data-per="per month" data-note="Billed monthly. Cancel any time.">
+          <span>Monthly</span>
+        </label>
+        <label class="bp-opt">
+          <input type="radio" name="bp" value="yearly" data-price="$115" data-per="per year" data-note="Billed yearly at $115, about $9.58 a month. Cancel any time.">
+          <span>Yearly</span>
+          <span class="bp-save">Save 20%</span>
+        </label>
+      </div>
+
+      <p class="bp-price"><span class="bp-amount" id="bp-amount">$12</span> <span class="bp-per" id="bp-per">per month</span></p>
+      <p class="bp-note" id="bp-note">Billed monthly. Cancel any time.</p>
+      <p class="sr-only" id="bp-live" aria-live="polite"></p>
+    </fieldset>
+  </section>
+
+  <section class="group">
+    <h2 class="cap">States, monthly and yearly, forced so they read side by side</h2>
+    <div class="states">
+      <span></span><span class="cap">Monthly</span><span class="cap">Yearly</span>
+
+      <span class="state-name">Selected</span>
+      <div class="bp-seg bp-seg--static"><span class="bp-opt is-on"><span>Monthly</span></span></div>
+      <div class="bp-seg bp-seg--static"><span class="bp-opt is-on"><span>Yearly</span><span class="bp-save">Save 20%</span></span></div>
+
+      <span class="state-name">Hover</span>
+      <div class="bp-seg bp-seg--static"><span class="bp-opt is-hover"><span>Monthly</span></span></div>
+      <div class="bp-seg bp-seg--static"><span class="bp-opt is-hover"><span>Yearly</span><span class="bp-save">Save 20%</span></span></div>
+
+      <span class="state-name">Focus</span>
+      <div class="bp-seg bp-seg--static"><span class="bp-opt is-focus is-on"><span>Monthly</span></span></div>
+      <div class="bp-seg bp-seg--static"><span class="bp-opt is-focus"><span>Yearly</span><span class="bp-save">Save 20%</span></span></div>
+    </div>
+  </section>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Size */
+  --bp-h: 40px;                                             /* Option height: 40px, with 4px around the group */
+  --bp-pad: 16px;                                           /* Option side padding */
+  --bp-radius: 999px;                                       /* Pill */
+
+  /* @group Color: group and selected option */
+  --bp-track: light-dark(#eef0f4, #262930);                 /* Group background */
+  --bp-selected: light-dark(#ffffff, #3a3f4b);              /* Selected option fill */
+  --bp-on-text: light-dark(#1c1d21, #ffffff);               /* Selected option label: above 10:1 in both themes */
+  --bp-text: light-dark(#4a4f5c, #c4c8d0);                  /* Unselected option label, on the group background */
+
+  /* @group Color: saving note */
+  --bp-save-bg: light-dark(#dcfce7, #14532d);               /* Saving note fill */
+  --bp-save-fg: light-dark(#14532d, #bbf7d0);               /* Saving note text */
+
+  /* @group Color: other */
+  --bp-focus: light-dark(#2b59e0, #8ea6ff);                 /* Focus ring */
+  --bp-price: light-dark(#1c1d21, #ececef);                 /* Price */
+  --bp-muted: light-dark(#4a4f5c, #c4c8d0);                 /* Period and note */
+}
+
+/* ---- Component ---- */
+.bp { border: 0; margin: 0; padding: 0; min-inline-size: 0; display: grid; gap: 16px; justify-items: start; }
+.bp-seg {
+  display: inline-grid;
+  grid-auto-flow: column;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--bp-radius);
+  background: var(--bp-track);
+}
+.bp-opt {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  block-size: var(--bp-h);
+  padding: 0 var(--bp-pad);
+  border-radius: var(--bp-radius);
+  color: var(--bp-text);
+  font: 500 15px/20px var(--bp-font);
+  cursor: pointer;
+}
+.bp-opt input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.bp-opt:has(input:checked),
+.bp-opt.is-on {
+  background: var(--bp-selected);
+  color: var(--bp-on-text);
+  box-shadow: 0 1px 2px rgb(0 0 0 / .12);
+}
+.bp-opt:has(input:focus-visible),
+.bp-opt.is-focus {
+  outline: 2px solid var(--bp-focus);
+  outline-offset: 2px;
+}
+.bp-opt.is-hover { color: var(--bp-on-text); }
+.bp-save {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bp-save-bg);
+  color: var(--bp-save-fg);
+  font: 600 12px/16px var(--bp-font);
+}
+.bp-price { margin: 0; display: flex; align-items: baseline; gap: 8px; }
+.bp-amount { font: 600 32px/40px var(--bp-font); color: var(--bp-price); }
+.bp-per { font: 400 15px/20px var(--bp-font); color: var(--bp-muted); }
+.bp-note { margin: -8px 0 0; font: 400 14px/20px var(--bp-font); color: var(--bp-muted); }
+.sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- Demo surface (not part of the component) ---- */
+:root { --bp-font: system-ui, sans-serif; }
+body {
+  margin: 0;
+  background: light-dark(#ffffff, #17181c);
+  color: var(--bp-price);
+  font: 400 15px/20px var(--bp-font);
+}
+.app { max-width: 640px; margin: 0 auto; padding: 20px 24px 32px; }
+.group { margin-top: 24px; }
+.group:first-child { margin-top: 0; }
+.cap {
+  margin: 0 0 12px;
+  font: 600 12px/16px var(--bp-font);
+  color: light-dark(#5d6169, #a0a4ae);
+}
+.states {
+  display: grid;
+  grid-template-columns: 96px repeat(2, max-content);
+  column-gap: 24px;
+  row-gap: 12px;
+  align-items: center;
+  justify-content: start;
+}
+.states .cap { margin: 0; }
+.states .state-name { color: var(--bp-price); }
+.states .bp-seg--static { pointer-events: none; }
+
+/* Forced colors: the selected option is marked by its outline; the note keeps its text */
+@media (forced-colors: active) {
+  .bp-opt:has(input:checked), .bp-opt.is-on { outline: 2px solid CanvasText; outline-offset: -2px; background: Canvas; color: CanvasText; }
+  .bp-seg, .bp-save { background: Canvas; color: CanvasText; border: 1px solid CanvasText; }
+}
+</style>
+
+<script type="text/plain" data-demo="js">
+// Radio buttons already hold the choice. Script only updates the price and says what changed.
+(() => {
+  const radios = [...document.querySelectorAll('input[name="bp"]')];
+  const amount = document.getElementById('bp-amount');
+  const per = document.getElementById('bp-per');
+  const note = document.getElementById('bp-note');
+  const live = document.getElementById('bp-live');
+  const show = announce => {
+    const r = radios.find(x => x.checked);
+    amount.textContent = r.dataset.price;
+    per.textContent = r.dataset.per;
+    note.textContent = r.dataset.note;
+    if (announce) live.textContent = `Showing ${r.value} prices: ${r.dataset.price} ${r.dataset.per}.`;
+  };
+  radios.forEach(r => r.addEventListener('change', () => show(true)));
+  show(false);
+})();
+</script>
+
+<script type="text/plain" data-demo="pin">
+{
+  // The rest state is in the markup: Monthly selected, at $12 per month.
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="440" data-hint="Tab into the group and use the arrow keys. The price follows the choice."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Group</th><td>A <code>fieldset</code> with the legend “Billing period”, a 4px-padded pill.</td></tr>
+        <tr><th>Option</th><td>A radio button in a label, 40px high. The selected option is white (light) or raised gray (dark).</td></tr>
+        <tr><th>Saving note</th><td>A small green badge inside the yearly option, so the saving stays visible whichever option is selected.</td></tr>
+        <tr><th>Price</th><td>The amount and period beneath the group. It changes with the choice.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Our own values. The sample prices are placeholders: $12 a month, or $115 a year, which is 20 percent less than twelve months. The selected label is above 10:1 in both themes.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Exclusive</th><td>One option is always chosen. Two options are one choice, so radio buttons fit better than two toggle buttons, which could both be off.</td></tr>
+        <tr><th>Changes what is shown</th><td>The price changes at once, with no submit. The change is announced in a polite live region.</td></tr>
+        <tr><th>Saving note</th><td>Stays inside the yearly option, so the offer is visible before the choice and is read with it.</td></tr>
+        <tr><th>Reduced motion</th><td>No motion beyond the fill change.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Enters the group at the checked option, and leaves it.</td></tr>
+          <tr><th><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></th><td>Moves to the other option and selects it.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>The legend names the group, and each option’s name includes its saving note: “Yearly, Save 20%”.</li>
+          <li>The live region is polite, so the price change is read after the choice and does not interrupt.</li>
+          <li>Focus is a 2px ring around the focused option, in blue in light and periwinkle in dark.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

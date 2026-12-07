@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mobile Drawer</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/navigation/mobile-drawer">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<div class="app">
+  <header class="bar">
+    <button class="menu" type="button" data-open aria-haspopup="dialog" aria-label="Open menu"><svg class="icon"><use href="#i-menu"/></svg></button>
+    <span class="title">Atlas</span>
+  </header>
+  <p class="note">On a phone, the navigation lives in a drawer. The menu button opens it.</p>
+
+  <!-- The drawer is a modal dialog, so the platform handles the scrim, Escape, the outside tap and focus. -->
+  <dialog class="drawer" id="drawer" closedby="any" aria-label="Main navigation">
+    <div class="drawer-head">
+      <span class="brand">Atlas</span>
+      <form method="dialog"><button class="close" value="close" aria-label="Close menu"><svg class="icon"><use href="#i-x"/></svg></button></form>
+    </div>
+    <ul class="items">
+      <li><a class="link" href="#" aria-current="page"><svg class="icon"><use href="#i-house"/></svg><span>Home</span></a></li>
+      <li><a class="link" href="#"><svg class="icon"><use href="#i-inbox"/></svg><span>Inbox</span><span class="count">4</span></a></li>
+      <li><a class="link" href="#"><svg class="icon"><use href="#i-folder"/></svg><span>Projects</span></a></li>
+      <li><a class="link" href="#"><svg class="icon"><use href="#i-users"/></svg><span>People</span></a></li>
+      <li><a class="link" href="#"><svg class="icon"><use href="#i-settings"/></svg><span>Settings</span></a></li>
+    </ul>
+  </dialog>
+
+  <p class="status" role="status" aria-live="polite">Nothing run yet.</p>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Drawer */
+  --md-width: min(300px, 84vw);                               /* Drawer width: 300px, or most of a narrow phone */
+  --md-bg: light-dark(#ffffff, #1f2024);                      /* Drawer surface */
+  --md-fg: light-dark(#1c1d21, #ececef);                      /* Item text */
+  --md-muted: light-dark(#5d6169, #a0a4ae);                   /* Count and brand secondary text */
+  --md-hover: light-dark(#eef0f4, #2c2e35);                   /* Hover fill */
+  --md-active-bg: light-dark(#dfe5fb, #2e3560);               /* Current page fill */
+  --md-active-fg: light-dark(#1b2a63, #dfe5ff);               /* Current page text */
+  --md-scrim: light-dark(rgb(20 22 28 / .45), rgb(0 0 0 / .6)); /* Behind the drawer */
+  --md-shadow: 8px 0 32px rgb(0 0 0 / .25);                   /* Edge lift; shadow is ours */
+
+  /* @group Focus */
+  --md-focus: light-dark(#2b59e0, #8ea6ff);                   /* Focus ring */
+
+  /* @group Motion (ours) */
+  --md-dur: 240ms;                                            /* Slide in and out */
+  --md-ease: cubic-bezier(.2, 0, 0, 1);
+}
+
+/* ---- Component ---- */
+/* Pinned to the start edge and full height. showModal() centers a dialog by default, so reset it here. */
+.drawer {
+  inset: 0 auto 0 0;
+  margin: 0;
+  width: var(--md-width);
+  max-width: none;
+  max-height: none;
+  height: 100dvh;
+  padding: 0;
+  border: 0;
+  border-radius: 0 16px 16px 0;
+  background: var(--md-bg);
+  color: var(--md-fg);
+  box-shadow: var(--md-shadow);
+  transform: translateX(-100%);
+  transition: transform var(--md-dur) var(--md-ease), overlay var(--md-dur) allow-discrete, display var(--md-dur) allow-discrete;
+}
+.drawer[open] { transform: none; }
+@starting-style { .drawer[open] { transform: translateX(-100%); } }
+.drawer::backdrop { background: transparent; transition: background var(--md-dur); }
+.drawer[open]::backdrop { background: var(--md-scrim); }
+@starting-style { .drawer[open]::backdrop { background: transparent; } }
+
+.drawer-head { display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 12px 0 16px; }
+.brand { font: 600 16px/22px system-ui, sans-serif; }
+.close { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--md-fg); cursor: pointer; }
+.close:hover { background: var(--md-hover); }
+.items { margin: 0; padding: 8px; list-style: none; }
+.link {
+  display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 0 14px; border-radius: 12px;
+  color: inherit; text-decoration: none; font: 500 15px/20px system-ui, sans-serif;
+}
+.link:hover { background: var(--md-hover); }
+.link[aria-current="page"] { background: var(--md-active-bg); color: var(--md-active-fg); }
+.link:focus-visible, .close:focus-visible { outline: 2px solid var(--md-focus); outline-offset: 2px; }
+.count { margin-left: auto; font: 500 13px/18px system-ui, sans-serif; color: var(--md-muted); }
+.icon { width: 22px; height: 22px; flex: none; }
+
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; background: light-dark(#f3f4f6, #101114); color: light-dark(#1c1d21, #ececef); font: 14px/20px system-ui, sans-serif; }
+.app { min-height: 420px; padding: 0 16px 16px; display: grid; gap: 12px; align-content: start; }
+.bar { display: flex; align-items: center; gap: 10px; height: 56px; margin: 0 -16px; padding: 0 12px; background: light-dark(#ffffff, #1b1c20); }
+.menu { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: inherit; cursor: pointer; }
+.menu:focus-visible { outline: 2px solid var(--md-focus); outline-offset: 2px; }
+.title { font: 600 16px/22px system-ui, sans-serif; }
+.note, .status { margin: 0; font-size: 13px; color: light-dark(#5d6169, #a0a4ae); }
+@media (prefers-reduced-motion: reduce) { .drawer, .drawer::backdrop { transition: none; } }
+@media (forced-colors: active) { .drawer { border-right: 1px solid CanvasText; } .link[aria-current="page"] { outline: 2px solid Highlight; } }
+</style>
+
+<script type="text/plain" data-demo="js">
+// Opens the drawer from the menu button. Escape, the scrim and Close all dismiss it. The platform
+// returns focus to the menu button, so no script is needed for that.
+const drawer = document.getElementById('drawer');
+const status = document.querySelector('.status');
+document.querySelector('[data-open]').addEventListener('click', () => drawer.showModal());
+drawer.addEventListener('click', e => {
+  // A tap on a link closes the drawer, the usual behavior once the page changes.
+  if (e.target.closest('.link')) drawer.close('navigate');
+});
+drawer.addEventListener('close', () => {
+  status.textContent = drawer.returnValue === 'navigate' ? 'Went to a page.' : 'Menu closed.';
+});
+</script>
+
+<script type="text/plain" data-demo="pin">
+// Rest state: the drawer open, as it appears after tapping the menu.
+{
+  document.querySelector('[data-open]').click();
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="460" data-hint="Open the menu. Escape, the scrim or Close dismisses it; a tap on a link goes to that page and closes the drawer."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Drawer</th><td>A full-height panel on the start edge, 300px or 84% of a narrow screen, whichever is smaller.</td></tr>
+        <tr><th>Header</th><td>The product name and a 44px close button.</td></tr>
+        <tr><th>Items</th><td>48px rows with an icon and a label. The current page is marked with <code>aria-current="page"</code>.</td></tr>
+        <tr><th>Scrim</th><td>The drawer’s backdrop, drawn by the browser in the top layer.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">The 300px width, 48px rows, 44px close target and the colors are our defaults. Target sizes follow the 44px and 48px guidance the Rules check measures.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Open</th><td><code>showModal()</code> from the menu button, which slides the drawer in over 240ms.</td></tr>
+        <tr><th>Close</th><td>Escape, the scrim (<code>closedby="any"</code>), the Close button, or a tap on a link.</td></tr>
+        <tr><th>Focus</th><td>Moves into the drawer on open and returns to the menu button on close. The page behind is inert while it is open.</td></tr>
+        <tr><th>Reduced motion</th><td>The slide and the scrim fade stop.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves through the close button and the items; focus stays in the drawer.</td></tr>
+          <tr><th><kbd>Esc</kbd></th><td>Closes the drawer and returns focus to the menu button.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>The menu button is named “Open menu”, and the close button is named “Close menu”, because both are icon-only.</li>
+          <li>The drawer is a labelled dialog, so screen readers announce it as a dialog when it opens.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

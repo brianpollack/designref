@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sectioned Sidebar</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/navigation/sectioned-sidebar">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<div class="app">
+  <nav class="side" aria-label="Main" data-collapsed="false">
+    <div class="side-head">
+      <span class="brand">Atlas</span>
+      <button class="toggle" type="button" aria-expanded="true" aria-controls="side-list" aria-label="Collapse sidebar"><svg class="icon"><use href="#i-panel-left-close"/></svg></button>
+    </div>
+    <div id="side-list">
+      <!-- Each group is a disclosure: native details/summary, so it opens and closes without script. -->
+      <details class="group" open>
+        <summary>Work</summary>
+        <ul>
+          <li><a class="link" href="#" aria-current="page"><svg class="icon"><use href="#i-house"/></svg><span class="label">Home</span></a></li>
+          <li><a class="link" href="#"><svg class="icon"><use href="#i-inbox"/></svg><span class="label">Inbox</span><span class="count">4</span></a></li>
+          <li><a class="link" href="#"><svg class="icon"><use href="#i-calendar"/></svg><span class="label">Calendar</span></a></li>
+        </ul>
+      </details>
+      <details class="group" open>
+        <summary>Projects</summary>
+        <ul>
+          <li><a class="link" href="#"><svg class="icon"><use href="#i-folder-open"/></svg><span class="label">Q3 launch</span></a></li>
+          <li><a class="link" href="#"><svg class="icon"><use href="#i-folder"/></svg><span class="label">Research</span></a></li>
+        </ul>
+      </details>
+      <details class="group">
+        <summary>Team</summary>
+        <ul>
+          <li><a class="link" href="#"><svg class="icon"><use href="#i-users"/></svg><span class="label">People</span></a></li>
+          <li><a class="link" href="#"><svg class="icon"><use href="#i-settings"/></svg><span class="label">Settings</span></a></li>
+        </ul>
+      </details>
+    </div>
+  </nav>
+  <main class="content">
+    <p class="note">The collapse button narrows the sidebar to its icons. Labels stay in the accessibility tree.</p>
+    <p class="status" role="status" aria-live="polite">Nothing run yet.</p>
+  </main>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Size */
+  --sb-width: 248px;                                          /* Expanded sidebar width */
+  --sb-rail: 64px;                                            /* Collapsed width: icons only */
+  --sb-item-h: 40px;                                          /* Item height: at least 40px, so each target is comfortable to hit */
+  --sb-radius: 8px;                                           /* Active item corner */
+
+  /* @group Color */
+  --sb-bg: light-dark(#f7f8fa, #1b1c20);                      /* Sidebar surface */
+  --sb-fg: light-dark(#1c1d21, #ececef);                      /* Item text */
+  --sb-muted: light-dark(#5d6169, #a0a4ae);                   /* Group names and counts */
+  --sb-active-bg: light-dark(#dfe5fb, #2e3560);               /* Active item fill */
+  --sb-active-fg: light-dark(#1b2a63, #dfe5ff);               /* Active item text: 9:1 on the fill */
+  --sb-hover: light-dark(#e9ebf0, #2a2c33);                   /* Hover fill */
+  --sb-rule: light-dark(#e1e4ea, #2f3138);                    /* Divider between the head and the list */
+
+  /* @group Motion (ours) */
+  --sb-dur: 200ms;                                            /* Width change on collapse */
+  --sb-ease: cubic-bezier(.2, 0, 0, 1);
+}
+
+/* ---- Component ---- */
+.side {
+  width: var(--sb-width);
+  box-sizing: border-box;
+  padding: 12px 10px;
+  background: var(--sb-bg);
+  color: var(--sb-fg);
+  border-right: 1px solid var(--sb-rule);
+  transition: width var(--sb-dur) var(--sb-ease);
+  overflow: hidden;
+}
+.side[data-collapsed="true"] { width: var(--sb-rail); }
+
+.side-head { display: flex; align-items: center; justify-content: space-between; min-height: var(--sb-item-h); padding: 0 6px 10px; border-bottom: 1px solid var(--sb-rule); margin-bottom: 8px; }
+.brand { font: 600 15px/20px system-ui, sans-serif; white-space: nowrap; }
+.toggle { width: var(--sb-item-h); height: var(--sb-item-h); padding: 0; border: 0; border-radius: var(--sb-radius); background: transparent; color: var(--sb-fg); cursor: pointer; }
+.toggle:hover { background: var(--sb-hover); }
+.toggle:focus-visible, .link:focus-visible, summary:focus-visible { outline: 2px solid light-dark(#2b59e0, #8ea6ff); outline-offset: 2px; }
+
+/* A group is a native disclosure. Its name is the summary. */
+.group { margin: 0 0 8px; }
+.group summary { display: flex; align-items: center; min-height: 32px; padding: 0 8px; font: 600 12px/16px system-ui, sans-serif; color: var(--sb-muted); cursor: pointer; list-style: none; white-space: nowrap; }
+.group summary::-webkit-details-marker { display: none; }
+.group summary::after { content: "›"; margin-left: auto; transition: transform var(--sb-dur); }
+.group[open] summary::after { transform: rotate(90deg); }
+.group ul { margin: 0; padding: 0; list-style: none; }
+
+.link {
+  display: flex; align-items: center; gap: 10px; height: var(--sb-item-h); padding: 0 10px;
+  border-radius: var(--sb-radius); color: inherit; text-decoration: none; font: 500 14px/20px system-ui, sans-serif; white-space: nowrap;
+}
+.link:hover { background: var(--sb-hover); }
+.link[aria-current="page"] { background: var(--sb-active-bg); color: var(--sb-active-fg); }
+.icon { width: 20px; height: 20px; flex: none; }
+.label { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.count { font: 500 12px/16px system-ui, sans-serif; color: var(--sb-muted); }
+
+/* Collapsed: keep the icons, and hide the labels visually but not from assistive technology. */
+.side[data-collapsed="true"] .label,
+.side[data-collapsed="true"] .count,
+.side[data-collapsed="true"] .group summary,
+.side[data-collapsed="true"] .brand { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.side[data-collapsed="true"] .link { justify-content: center; padding: 0; }
+.side[data-collapsed="true"] .group summary { justify-content: center; }
+.side[data-collapsed="true"] .side-head { justify-content: center; }
+.side[data-collapsed="true"] .toggle { margin: 0; }
+
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; background: light-dark(#ffffff, #101114); color: light-dark(#1c1d21, #ececef); font: 14px/20px system-ui, sans-serif; }
+.app { display: flex; min-height: 420px; }
+.content { flex: 1; padding: 16px; display: grid; gap: 12px; align-content: start; }
+.note, .status { margin: 0; font-size: 13px; color: light-dark(#5d6169, #a0a4ae); }
+@media (prefers-reduced-motion: reduce) { .side, .group summary::after { transition: none; } }
+@media (forced-colors: active) { .link[aria-current="page"] { outline: 2px solid Highlight; } }
+</style>
+
+<script type="text/plain" data-demo="js">
+// Toggles the collapsed state. The button's aria-expanded tells a screen reader what the button does.
+const side = document.querySelector('.side');
+const toggle = document.querySelector('.toggle');
+const status = document.querySelector('.status');
+toggle.addEventListener('click', () => {
+  const collapsed = side.dataset.collapsed !== 'true';
+  side.dataset.collapsed = String(collapsed);
+  toggle.setAttribute('aria-expanded', String(!collapsed));
+  toggle.setAttribute('aria-label', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+  status.textContent = collapsed ? 'Sidebar collapsed to icons.' : 'Sidebar expanded.';
+});
+</script>
+
+<script type="text/plain" data-demo="pin">
+// Rest state: the sidebar expanded, as it first appears.
+{ }
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="440" data-hint="Use the button at the top of the sidebar to collapse it to icons, and Tab through the groups."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Head</th><td>The product name and the collapse button. The button is the only control that changes the width.</td></tr>
+        <tr><th>Group</th><td>A labelled section. A native <code>details</code> element, so it opens and closes with the keyboard and no script.</td></tr>
+        <tr><th>Item</th><td>A link with an icon, a label and an optional count. The current page carries <code>aria-current="page"</code>.</td></tr>
+        <tr><th>Rail</th><td>The collapsed state: 64px, icons only, centered.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">All values are ours. The 248px and 64px widths, the 40px items and the colors are neutral defaults, not a system’s.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Collapse</th><td>The button narrows the panel to 64px over 200ms. Labels leave the layout but stay readable to a screen reader.</td></tr>
+        <tr><th>Groups</th><td>Expanded by default; a user can close one group at a time. In the collapsed rail the group names are hidden visually, and the items stay in place.</td></tr>
+        <tr><th>Active</th><td>One item marked with <code>aria-current="page"</code>. The collapsed rail still shows the active icon in the active fill.</td></tr>
+        <tr><th>Narrow screens</th><td>Below the phone width this sidebar should not sit beside content. Use the mobile drawer concept instead.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves through the collapse button, the group names and the items.</td></tr>
+          <tr><th><kbd>Enter</kbd> <kbd>Space</kbd></th><td>Opens a group, collapses the sidebar, or follows a link.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>The sidebar is a <code>nav</code> with a label.</li>
+          <li>The collapse button reports its state through <code>aria-expanded</code> and names what it will do.</li>
+          <li>Collapsed labels use a visually hidden clip, not <code>display: none</code>, so they remain in the accessibility tree.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

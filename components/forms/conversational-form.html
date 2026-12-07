@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conversational Form</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/forms/conversational-form">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<!-- One question at a time, large. Enter moves on, a progress bar and a count show how far you are, and every answer
+     can be reached again with Back. Each question is a real label and input, so the form still works with a keyboard
+     and a screen reader. At the end the answers are listed with a send button. -->
+<div class="app">
+  <div class="cv" id="cv">
+    <div class="cv-bar" aria-hidden="true"><span class="cv-fill" id="cv-fill"></span></div>
+    <p class="cv-count" id="cv-count" aria-live="polite"></p>
+
+    <form class="cv-form" id="cv-form" action="#" novalidate>
+      <section class="cv-q" data-key="Name">
+        <label class="cv-ask" for="q-name">What should we call you?</label>
+        <input class="cv-input" id="q-name" name="Name" autocomplete="given-name" placeholder="Your first name" required>
+      </section>
+      <section class="cv-q" data-key="Email" hidden>
+        <label class="cv-ask" for="q-email">Where can we reach you?</label>
+        <p class="cv-hint" id="q-email-hint">We will send your results here, and nothing else.</p>
+        <input class="cv-input" id="q-email" name="Email" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com" aria-describedby="q-email-hint" required>
+      </section>
+      <section class="cv-q" data-key="Team size" hidden>
+        <fieldset class="cv-group">
+          <legend class="cv-ask">How big is your team?</legend>
+          <div class="cv-choices">
+            <label class="cv-choice"><input type="radio" name="Team size" value="Just me" required><span>Just me</span></label>
+            <label class="cv-choice"><input type="radio" name="Team size" value="2 to 10"><span>2 to 10</span></label>
+            <label class="cv-choice"><input type="radio" name="Team size" value="11 or more"><span>11 or more</span></label>
+          </div>
+        </fieldset>
+      </section>
+      <section class="cv-q" data-key="Goal" hidden>
+        <label class="cv-ask" for="q-goal">What do you hope to get done? <span class="cv-opt">(optional)</span></label>
+        <textarea class="cv-input cv-input--area" id="q-goal" name="Goal" rows="1" placeholder="A sentence is plenty"></textarea>
+      </section>
+      <section class="cv-q cv-q--end" data-key="" hidden>
+        <h2 class="cv-ask cv-end-title" tabindex="-1">Check your answers</h2>
+        <dl class="cv-summary" id="cv-summary"></dl>
+      </section>
+
+      <div class="cv-actions">
+        <button class="cv-back" type="button" id="cv-back" hidden>Back</button>
+        <button class="cv-next" type="submit" id="cv-next">OK</button>
+        <span class="cv-tip" id="cv-tip">press <kbd>Enter</kbd></span>
+      </div>
+      <p class="cv-error" id="cv-error" role="alert"></p>
+    </form>
+  </div>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Size */
+  --cv-w: 36rem;                                            /* Column width: wide enough for the question, narrow enough to read */
+  --cv-ask: 28px;                                           /* Question size, with a 36px line */
+  --cv-input: 24px;                                         /* Answer size */
+  --cv-input-h: 56px;                                       /* Answer height: a large target */
+  --cv-bar-h: 4px;                                          /* Progress bar height */
+  --cv-gap: 20px;                                           /* Space between the question, the field and the buttons */
+
+  /* @group Color */
+  --cv-text: light-dark(#1c1d21, #ececef);                  /* Question and answer */
+  --cv-muted: light-dark(#5d6169, #a0a4ae);                 /* Hint, count and key tip */
+  --cv-placeholder: light-dark(#6b7280, #9aa0ab);           /* Placeholder: 4.8:1 on white, 6.1:1 on the dark page */
+  --cv-line: light-dark(#8a8f99, #6b7280);                  /* Answer underline: 3.2:1 on white, 3.3:1 on dark */
+  --cv-accent: light-dark(#2b59e0, #8ea6ff);                /* Focus underline, progress and the OK button */
+  --cv-accent-ink: light-dark(#ffffff, #1b2a63);            /* OK button label: 5.8:1 in both themes */
+  --cv-rule: light-dark(#e1e4ea, #2c2f36);                  /* Progress track and summary rules */
+  --cv-danger: light-dark(#b42318, #ff8a80);                /* Error message: 6.6:1 on white, 7.8:1 on the dark page */
+
+  /* @group Motion */
+  --cv-dur: .25s;                                           /* Progress fill */
+}
+
+/* ---- Component ---- */
+.cv { max-inline-size: var(--cv-w); margin-inline: auto; }
+.cv-bar { block-size: var(--cv-bar-h); border-radius: 999px; background: var(--cv-rule); overflow: hidden; }
+.cv-fill { display: block; inline-size: var(--p, 0%); block-size: 100%; background: var(--cv-accent); transition: inline-size var(--cv-dur) cubic-bezier(.2, 0, 0, 1); }
+.cv-count { margin: 10px 0 32px; font: 500 13px/18px var(--cv-font); color: var(--cv-muted); }
+.cv-form { display: grid; gap: var(--cv-gap); }
+.cv-q { display: grid; gap: 12px; }
+.cv-q[hidden] { display: none; }
+.cv-ask { margin: 0; padding: 0; font: 700 var(--cv-ask)/36px var(--cv-font); letter-spacing: -.01em; color: var(--cv-text); text-wrap: balance; }
+.cv-opt { font-weight: 400; color: var(--cv-muted); }
+.cv-hint { margin: -4px 0 0; font: 400 16px/24px var(--cv-font); color: var(--cv-muted); }
+
+/* The answer: large type on a single line, with an underline that thickens on focus */
+.cv-input { box-sizing: border-box; inline-size: 100%; block-size: var(--cv-input-h); padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--cv-text); font: 400 var(--cv-input)/32px var(--cv-font); box-shadow: inset 0 -1px 0 var(--cv-line); transition: box-shadow .15s; }
+.cv-input::placeholder { color: var(--cv-placeholder); opacity: 1; }
+.cv-input:focus { outline: none; box-shadow: inset 0 -3px 0 var(--cv-accent); }
+.cv-input--area { block-size: auto; field-sizing: content; min-block-size: var(--cv-input-h); max-block-size: calc(6lh + 20px); padding-block: 12px; resize: none; }
+.cv-input:user-invalid { box-shadow: inset 0 -3px 0 var(--cv-danger); }
+
+/* Choices: large buttons you can also tap or press a key on */
+.cv-group { margin: 0; padding: 0; border: 0; min-inline-size: 0; display: grid; gap: 14px; }
+.cv-choices { display: grid; gap: 10px; }
+.cv-choice { position: relative; display: flex; align-items: center; min-block-size: 52px; padding: 0 16px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--cv-line); color: var(--cv-text); font: 500 18px/24px var(--cv-font); cursor: pointer; transition: box-shadow .15s, background-color .15s; }
+.cv-choice input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.cv-choice:has(input:checked) { box-shadow: inset 0 0 0 3px var(--cv-accent); background: light-dark(rgb(43 89 224 / .06), rgb(142 166 255 / .1)); }
+.cv-choice:has(input:focus-visible) { outline: 2px solid var(--cv-accent); outline-offset: 2px; }
+
+/* Check answers */
+.cv-summary { margin: 4px 0 0; }
+.cv-row { display: grid; grid-template-columns: minmax(6rem, 1fr) 2fr auto; gap: 12px; align-items: baseline; padding-block: 12px; border-block-end: 1px solid var(--cv-rule); }
+.cv-row dt { margin: 0; font: 600 14px/20px var(--cv-font); color: var(--cv-muted); }
+.cv-row dd { margin: 0; font: 400 18px/26px var(--cv-font); color: var(--cv-text); overflow-wrap: anywhere; }
+.cv-change { appearance: none; padding: 4px 0; border: 0; background: transparent; color: var(--cv-accent); font: 500 15px/20px var(--cv-font); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.cv-change:focus-visible, .cv-back:focus-visible { outline: 2px solid var(--cv-accent); outline-offset: 2px; border-radius: 2px; }
+.cv-end-title:focus { outline: none; }
+.cv-sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.cv-actions { display: flex; align-items: center; gap: 14px; margin-block-start: 8px; }
+.cv-next { appearance: none; block-size: 48px; padding: 0 28px; border: 0; border-radius: 10px; background: var(--cv-accent); color: var(--cv-accent-ink); font: 600 17px/24px var(--cv-font); cursor: pointer; }
+.cv-next:focus-visible { outline: 2px solid var(--cv-accent); outline-offset: 3px; }
+.cv-next:disabled { opacity: .5; cursor: default; }
+.cv-back { appearance: none; padding: 8px 4px; border: 0; background: transparent; color: var(--cv-muted); font: 500 15px/20px var(--cv-font); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.cv-tip { color: var(--cv-muted); font: 400 14px/20px var(--cv-font); }
+.cv-tip[hidden] { display: none; }
+.cv-tip kbd { padding: 1px 6px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--cv-line); font: 600 12px/16px var(--cv-font); }
+.cv-error { min-block-size: 20px; margin: 0; font: 600 15px/20px var(--cv-font); color: var(--cv-danger); }
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) { .cv-fill, .cv-input, .cv-choice { transition: none; } }
+/* Forced colors */
+@media (forced-colors: active) {
+  .cv-input { border-bottom: 2px solid ButtonText; box-shadow: none; }
+  .cv-input:focus { border-bottom-color: Highlight; }
+  .cv-choice { border: 1px solid ButtonText; box-shadow: none; }
+  .cv-choice:has(input:checked) { border: 3px solid Highlight; }
+  .cv-bar { border: 1px solid CanvasText; }
+  .cv-fill { background: Highlight; }
+  .cv-next { border: 1px solid ButtonText; }
+}
+
+/* ---- Demo surface (not part of the component) ---- */
+:root { --cv-font: system-ui, sans-serif; }
+body { margin: 0; background: light-dark(#ffffff, #17181c); color: var(--cv-text); font: 400 16px/24px var(--cv-font); }
+.app { max-width: 640px; margin: 0 auto; padding: 20px 24px 32px; }
+</style>
+
+<script type="text/plain" data-demo="js">
+// A question is shown; when it is answered, the next one is. The platform checks the field (required, type), and the
+// message under the form says what is wrong in words. Focus goes to the question’s field every time.
+(() => {
+  const form = document.getElementById('cv-form');
+  const qs = [...form.querySelectorAll('.cv-q')];
+  const next = document.getElementById('cv-next'), back = document.getElementById('cv-back');
+  const fill = document.getElementById('cv-fill'), count = document.getElementById('cv-count');
+  const err = document.getElementById('cv-error'), tip = document.getElementById('cv-tip');
+  const last = qs.length - 1;
+  let i = 0;
+
+  const MESSAGES = { valueMissing: 'Please answer this question to continue.', typeMismatch: 'That does not look right. Try name@example.com.' };
+  const messageFor = el => Object.keys(MESSAGES).find(k => el.validity[k]);
+
+  const show = (n, focus) => {
+    i = n;
+    qs.forEach((q, k) => { q.hidden = k !== n; });
+    fill.style.setProperty('--p', `${(n / last) * 100}%`);
+    count.textContent = n < last ? `Question ${n + 1} of ${last}` : 'All done';
+    back.hidden = n === 0;
+    next.textContent = n < last - 1 ? 'OK' : n === last - 1 ? 'Review' : 'Send';
+    tip.hidden = n === last;
+    err.textContent = '';
+    if (n === last) summarize();
+    if (focus) {
+      const target = qs[n].querySelector('input, textarea, .cv-end-title');
+      target.focus({ preventScroll: true });
+    }
+  };
+
+  const summarize = () => {
+    const dl = document.getElementById('cv-summary');
+    dl.innerHTML = '';
+    qs.slice(0, -1).forEach((q, k) => {
+      const el = q.querySelector('input:checked, input:not([type=radio]), textarea');
+      const row = document.createElement('div');
+      row.className = 'cv-row';
+      row.innerHTML = '<dt></dt><dd></dd><dd><button class="cv-change" type="button"></button></dd>';
+      row.children[0].textContent = q.dataset.key;
+      row.children[1].textContent = (el && el.value.trim()) || 'Not given';
+      const b = row.querySelector('button');
+      b.textContent = 'Change'; b.dataset.q = k;
+      b.insertAdjacentHTML('beforeend', `<span class="cv-sr"> ${q.dataset.key.toLowerCase()}</span>`);
+      dl.append(row);
+    });
+  };
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const el = [...qs[i].querySelectorAll('input, textarea')].find(x => !x.checkValidity());
+    if (el) { err.textContent = MESSAGES[messageFor(el)] ?? 'Please check this answer.'; el.focus({ preventScroll: true }); return; }
+    if (i < last) show(i + 1, true);
+    else { err.textContent = ''; document.getElementById('cv-count').textContent = 'Sent. Thank you.'; next.disabled = true; }
+  });
+  back.addEventListener('click', () => show(i - 1, true));
+  form.addEventListener('click', e => { const c = e.target.closest('.cv-change'); if (c) show(+c.dataset.q, true); });
+  form.addEventListener('change', e => { if (e.target.type === 'radio') err.textContent = ''; });
+  show(0, false);
+})();
+</script>
+
+<script type="text/plain" data-demo="pin">
+{
+  // The rest state is in the markup: question 1 of 4.
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="620" data-hint="Answer the first question and press Enter. On the last screen, use Change."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Question</th><td>A real <code>label</code> in 28px bold, with a 36px line. It is the only thing competing for attention.</td></tr>
+        <tr><th>Answer</th><td>Large type, 24px, on a single underline that thickens from 1px to 3px on focus. Choices are large bordered buttons, each one a native radio.</td></tr>
+        <tr><th>Progress</th><td>A 4px bar and a count, “Question 2 of 4”, so the length is known before it is finished.</td></tr>
+        <tr><th>Buttons</th><td>OK moves on, and its tip says “press Enter”. Back appears from the second question. The last question is a check of every answer, with Change buttons.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Our own values. The OK button label is 5.8:1 in both themes, the placeholder 4.8:1 on white and 6.1:1 on dark, the underline 3.2:1 on white and 3.3:1 on dark, and the error text 6.6:1 and 7.8:1.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>One question per screen</th><td>GOV.UK’s question pages show one thing at a time, with a page heading, a Back link and a Continue button. This form follows that shape, on one page and without reloads.</td></tr>
+        <tr><th>When it fits</th><td>NN/g’s case for wizards applies: it suits people unfamiliar with a process, and it frustrates repeat users. Use it for a short, one-time form such as a quiz or a sign-up, not for data entry people do daily.</td></tr>
+        <tr><th>Enter and OK</th><td>Enter in a field submits the question, as a native form does. The OK button does the same, and the tip names the key.</td></tr>
+        <tr><th>Check, then ask</th><td>Each question’s fields are checked with the platform’s validation before the next shows. A message under the form says what to do, in words.</td></tr>
+        <tr><th>Going back</th><td>Back, and a Change button on each answer at the end. Nothing is lost by going back.</td></tr>
+        <tr><th>Focus</th><td>Each new question puts focus in its field, so the person can keep typing. The final screen puts focus on its heading.</td></tr>
+        <tr><th>Optional questions</th><td>A question that need not be answered says “(optional)”, in text.</td></tr>
+        <tr><th>Reduced motion</th><td>The bar and the choice highlight change at once.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Enter</kbd></th><td>Answers the question and moves on.</td></tr>
+          <tr><th><kbd>Tab</kbd></th><td>Moves from the field to Back and OK.</td></tr>
+          <tr><th><kbd>↑</kbd> <kbd>↓</kbd></th><td>Within the choices, moves and selects, as a native radio group does.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>Every question is a real <code>label</code> (or a <code>legend</code> for the choices) tied to its field, so the form works without the styling.</li>
+          <li>The count is in an <code>aria-live="polite"</code> region, so the move to the next question is announced.</li>
+          <li>The error message is a <code>role="alert"</code>, read when it appears, and focus returns to the field that needs fixing.</li>
+          <li>The last screen’s Change buttons carry a hidden name, so each is read as “Change name”, “Change email”.</li>
+          <li>Large type and large targets: the answer field is 56px high and each choice 52px.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

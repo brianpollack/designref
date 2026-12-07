@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fluent 2 Form</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/forms/fluent-2-form">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<!-- Fluent 2's field: a label, an input and optional hint or validation message. The input's root draws the edge; a
+     2px brand line grows across its bottom on focus. Size and appearance are attributes on the field. -->
+<div class="app">
+
+  <section class="group">
+    <h2 class="cap">Account</h2>
+    <form class="fl-form" action="#" onsubmit="return false">
+      <div class="fl-row">
+  <div class="fl-field">
+    <label class="fl-label" for="a-fn">First name <span class="fl-req" aria-hidden="true">*</span></label>
+    <span class="fl-root"><input class="fl-control" id="a-fn" type="text" required autocomplete="given-name"></span>
+  </div>
+  <div class="fl-field">
+    <label class="fl-label" for="a-ln">Last name <span class="fl-req" aria-hidden="true">*</span></label>
+    <span class="fl-root"><input class="fl-control" id="a-ln" type="text" required autocomplete="family-name"></span>
+  </div>
+      </div>
+  <div class="fl-field">
+    <label class="fl-label" for="a-em">Email address <span class="fl-req" aria-hidden="true">*</span></label>
+    <span class="fl-root"><input class="fl-control" id="a-em" type="email" value="ada@" aria-invalid="true" aria-describedby="a-em-msg" required autocomplete="email"></span>
+    <p class="fl-msg fl-msg--error" id="a-em-msg"><svg class="icon" aria-hidden="true"><use href="#i-error_circle_12_filled"/></svg><span><span class="fl-sr">Error: </span>Enter an email address in the correct format</span></p>
+  </div>
+  <div class="fl-field">
+    <label class="fl-label" for="a-ph">Phone number</label>
+    <span class="fl-root"><input class="fl-control" id="a-ph" type="tel" aria-describedby="a-ph-msg" autocomplete="tel"></span>
+    <p class="fl-msg" id="a-ph-msg">Optional. Used only for sign-in codes.</p>
+  </div>
+      <div class="fl-field">
+        <label class="fl-label" for="a-bio">About you</label>
+        <span class="fl-root fl-root--area"><textarea class="fl-control fl-control--area" id="a-bio" rows="3"></textarea></span>
+        <p class="fl-msg" id="a-bio-msg">A few sentences. You can change this later.</p>
+      </div>
+      <button class="fl-button" type="submit">Save changes</button>
+    </form>
+  </section>
+
+  <section class="group">
+    <h2 class="cap">Sizes: small 24, medium 32, large 40</h2>
+    <div class="fl-stack">
+  <div class="fl-field" data-size="small">
+    <label class="fl-label" for="s-sm">Small</label>
+    <span class="fl-root"><input class="fl-control" id="s-sm" type="text" placeholder="Placeholder"></span>
+  </div>
+  <div class="fl-field">
+    <label class="fl-label" for="s-md">Medium</label>
+    <span class="fl-root"><input class="fl-control" id="s-md" type="text" placeholder="Placeholder"></span>
+  </div>
+  <div class="fl-field" data-size="large">
+    <label class="fl-label" for="s-lg">Large</label>
+    <span class="fl-root"><input class="fl-control" id="s-lg" type="text" placeholder="Placeholder"></span>
+  </div>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2 class="cap">Appearances: outline, underline, filled darker, filled lighter</h2>
+    <div class="fl-stack">
+  <div class="fl-field">
+    <label class="fl-label" for="p-ol">Outline</label>
+    <span class="fl-root"><input class="fl-control" id="p-ol" type="text" placeholder="Placeholder"></span>
+  </div>
+  <div class="fl-field" data-appearance="underline">
+    <label class="fl-label" for="p-ul">Underline</label>
+    <span class="fl-root"><input class="fl-control" id="p-ul" type="text" placeholder="Placeholder"></span>
+  </div>
+  <div class="fl-field" data-appearance="filled-darker">
+    <label class="fl-label" for="p-fd">Filled darker</label>
+    <span class="fl-root"><input class="fl-control" id="p-fd" type="text" placeholder="Placeholder"></span>
+  </div>
+  <div class="fl-field" data-appearance="filled-lighter">
+    <label class="fl-label" for="p-fl">Filled lighter</label>
+    <span class="fl-root"><input class="fl-control" id="p-fl" type="text" placeholder="Placeholder"></span>
+  </div>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2 class="cap">States, forced so they read side by side</h2>
+    <div class="fl-stack">
+      <div class="fl-field is-focus">
+        <label class="fl-label" for="t-focus">Focused</label>
+        <span class="fl-root"><input class="fl-control" id="t-focus" value="Ada Lovelace"></span>
+      </div>
+      <div class="fl-field">
+        <label class="fl-label" for="t-dis">Disabled</label>
+        <span class="fl-root"><input class="fl-control" id="t-dis" value="Not editable" disabled></span>
+      </div>
+    </div>
+  </section>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Size */
+  --fl-h-small: 24px;                                       /* Input height, small (fieldHeights.small) */
+  --fl-h-medium: 32px;                                      /* Input height, medium: the default (fieldHeights.medium) */
+  --fl-h-large: 40px;                                       /* Input height, large (fieldHeights.large) */
+  --fl-radius: 4px;                                         /* Corner (borderRadiusMedium) */
+  --fl-pad-medium: 12px;                                    /* Side padding, medium: root spacingHorizontalMNudge 10px plus input 2px */
+  --fl-pad-small: 8px;                                      /* Side padding, small: SNudge 6px plus 2px */
+  --fl-pad-large: 18px;                                     /* Side padding, large: M 12px plus SNudge 6px */
+  --fl-focus-line: 2px;                                     /* The focus line along the bottom edge */
+  --fl-area-min: 52px;                                      /* Textarea minimum height, medium */
+  --fl-label-gap: 4px;                                      /* Label to input */
+  --fl-msg-gap: 2px;                                        /* Input to hint or validation message (spacingVerticalXXS) */
+
+  /* @group Color: input */
+  --fl-surface: light-dark(#ffffff, #292929);               /* Input fill and page surface (colorNeutralBackground1) */
+  --fl-stroke: light-dark(#d1d1d1, #666666);                /* Edge: top, left and right (colorNeutralStroke1) */
+  --fl-stroke-hover: light-dark(#c7c7c7, #757575);          /* Edge on hover (colorNeutralStroke1Hover) */
+  --fl-stroke-bottom: light-dark(#616161, #adadad);         /* Bottom edge, which carries the 3:1 (colorNeutralStrokeAccessible) */
+  --fl-stroke-bottom-hover: light-dark(#575757, #bdbdbd);   /* Bottom edge on hover (colorNeutralStrokeAccessibleHover) */
+  --fl-brand: light-dark(#0f6cbd, #479ef5);                 /* Focus line (colorCompoundBrandStroke) */
+  --fl-text: light-dark(#242424, #ffffff);                  /* Entered text and label (colorNeutralForeground1) */
+  --fl-placeholder: light-dark(#707070, #999999);           /* Placeholder (colorNeutralForeground4): 5.0:1 on white, 5.1:1 on the dark fill */
+  --fl-hint: light-dark(#616161, #adadad);                  /* Hint (colorNeutralForeground3) */
+  --fl-filled-darker: light-dark(#f5f5f5, #141414);         /* Filled darker fill (colorNeutralBackground3) */
+
+  /* @group Color: error and disabled */
+  --fl-red-edge: light-dark(#d13438, #e37d80);              /* Edge on error (colorPaletteRedBorder2) */
+  --fl-red-text: light-dark(#bc2f32, #e37d80);              /* Validation message (colorPaletteRedForeground1) */
+  --fl-dis-edge: light-dark(#e0e0e0, #424242);              /* Disabled edge (colorNeutralStrokeDisabled) */
+  --fl-dis-text: light-dark(#bdbdbd, #5c5c5c);              /* Disabled text (colorNeutralForegroundDisabled) */
+
+  /* @group Color: button */
+  --fl-button-bg: light-dark(#0f6cbd, #115ea3);             /* Primary button (colorBrandBackground) */
+  --fl-button-ink: light-dark(#ffffff, #ffffff);            /* Primary button label (colorNeutralForegroundOnBrand) */
+
+  /* @group Motion */
+  --fl-dur: .2s;                                            /* Focus line grows in (durationNormal) */
+}
+
+/* ---- Component ---- */
+.fl-field { --h: var(--fl-h-medium); --pad: var(--fl-pad-medium); display: grid; min-inline-size: 0; }
+.fl-field[data-size="small"] { --h: var(--fl-h-small); --pad: var(--fl-pad-small); }
+.fl-field[data-size="large"] { --h: var(--fl-h-large); --pad: var(--fl-pad-large); }
+.fl-label { margin-block-end: var(--fl-label-gap); padding-block: 1px; font: 400 14px/20px var(--fl-font); color: var(--fl-text); }
+.fl-req { color: var(--fl-red-text); }
+
+/* The root draws the edge as inset shadows, so the input inside can fill the whole box and be a full-size target. The
+   bottom edge is a second, darker shadow. */
+.fl-root {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  box-sizing: border-box;
+  min-block-size: var(--h);
+  border-radius: var(--fl-radius);
+  background: var(--fl-surface);
+  box-shadow: inset 0 0 0 1px var(--fl-stroke), inset 0 -1px 0 var(--fl-stroke-bottom);
+  font: 400 14px/20px var(--fl-font);
+}
+.fl-field[data-size="small"] .fl-root { font: 400 12px/16px var(--fl-font); }
+.fl-field[data-size="large"] .fl-root { font: 400 16px/22px var(--fl-font); }
+.fl-root:hover { box-shadow: inset 0 0 0 1px var(--fl-stroke-hover), inset 0 -1px 0 var(--fl-stroke-bottom-hover); }
+.fl-control {
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--h);
+  padding: 0 var(--pad);
+  border: 0;
+  border-radius: inherit;
+  color: var(--fl-text);
+  font: inherit;
+  outline: 2px solid transparent;
+  /* The focus line is a background on the input itself, sized from 0 at the center to the full width. Fluent scales a
+     pseudo-element from the center; a background does the same here, and it lives on the control. */
+  background: linear-gradient(var(--fl-brand), var(--fl-brand)) center bottom / 0 var(--fl-focus-line) no-repeat transparent;
+  transition: background-size .05s;
+}
+.fl-control:focus-visible, .is-focus .fl-control { background-size: 100% var(--fl-focus-line); transition: background-size var(--fl-dur) cubic-bezier(0, 0, .2, 1); }
+.fl-control::placeholder { color: var(--fl-placeholder); opacity: 1; }
+
+/* Textarea: a taller root, with the same edge and focus line */
+.fl-root--area { align-items: stretch; }
+.fl-control--area { min-block-size: var(--fl-area-min); resize: vertical; padding: 6px var(--pad); }
+
+/* Appearances */
+.fl-field[data-appearance="underline"] .fl-root { border-radius: 0; background: transparent; box-shadow: inset 0 -1px 0 var(--fl-stroke-bottom); }
+.fl-field[data-appearance="filled-darker"] .fl-root { background: var(--fl-filled-darker); box-shadow: inset 0 -1px 0 var(--fl-stroke-bottom); }
+.fl-field[data-appearance="filled-lighter"] .fl-root { background: var(--fl-surface); box-shadow: inset 0 -1px 0 var(--fl-stroke-bottom); }
+
+/* Hint and validation message: 12px, 2px under the input */
+.fl-msg { margin: var(--fl-msg-gap) 0 0; font: 400 12px/16px var(--fl-font); color: var(--fl-hint); }
+.fl-msg--error { display: flex; gap: 4px; color: var(--fl-red-text); }
+.fl-msg--error svg { flex: none; inline-size: 12px; block-size: 12px; margin-block-start: 2px; fill: currentColor; stroke: none; }
+.fl-sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Invalid: an input with aria-invalid="true" takes the red border, as in Fluent's own invalid style */
+.fl-field:has(.fl-control[aria-invalid="true"]) .fl-root { box-shadow: inset 0 0 0 1px var(--fl-red-edge), inset 0 -1px 0 var(--fl-red-edge); }
+
+/* Disabled */
+.fl-field:has(.fl-control:disabled) .fl-root { cursor: not-allowed; background: transparent; box-shadow: inset 0 0 0 1px var(--fl-dis-edge); }
+.fl-field:has(.fl-control:disabled) .fl-control { background-image: none; }
+.fl-control:disabled { color: var(--fl-dis-text); cursor: not-allowed; }
+
+/* Primary button, Fluent's own: brand fill, 4px corners, 32px high */
+.fl-button {
+  appearance: none;
+  justify-self: start;
+  block-size: 32px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: var(--fl-radius);
+  background: var(--fl-button-bg);
+  color: var(--fl-button-ink);
+  font: 600 14px/20px var(--fl-font);
+  cursor: pointer;
+}
+.fl-button:focus-visible { outline: 2px solid var(--fl-text); outline-offset: 2px; }
+
+/* Reduced motion: the focus line appears at once */
+@media (prefers-reduced-motion: reduce) {
+  .fl-control, .fl-control:focus-visible, .is-focus .fl-control { transition: none; }
+}
+
+/* Forced colors: the focus line and edges use system colors */
+@media (forced-colors: active) {
+  .fl-root { border: 1px solid ButtonText; box-shadow: none; }
+  .fl-control { background-image: linear-gradient(Highlight, Highlight); }
+  .fl-field:has(.fl-control:disabled) .fl-root { border-color: GrayText; }
+  .fl-button { border-color: ButtonText; }
+}
+
+/* ---- Demo surface (not part of the component) ---- */
+:root { --fl-font: "Segoe UI", "Segoe UI Web (West European)", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif; }
+body { margin: 0; background: var(--fl-surface); color: var(--fl-text); font: 400 14px/20px var(--fl-font); }
+.app { max-width: 640px; margin: 0 auto; padding: 20px 24px 32px; }
+.group { margin-top: 32px; }
+.group:first-child { margin-top: 0; }
+.cap { margin: 0 0 12px; font: 400 12px/16px var(--fl-font); color: var(--fl-hint); }
+.fl-form { display: grid; gap: 16px; max-inline-size: 28rem; }
+.fl-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.fl-stack { display: grid; gap: 16px; max-inline-size: 28rem; }
+</style>
+
+<script type="text/plain" data-demo="pin">
+{
+  // The rest state is in the markup: the account form with its email error showing.
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="1100" data-hint="Tab through the fields. The focus line grows across the bottom edge."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Field</th><td>A label, the input’s root, and an optional hint or validation message. Fluent’s Field is a label with any form component, plus helper text and validation states.</td></tr>
+        <tr><th>Root</th><td>Draws the 1px edge and the fill. The edge is neutral on three sides and darker along the bottom, which is what carries the 3:1. Here it is drawn as inset shadows so the input fills the whole box.</td></tr>
+        <tr><th>Focus line</th><td>A 2px brand line along the bottom, flat across the full width, that grows in from the center when the field takes focus. Fluent scales a pseudo-element; here it is a background on the input.</td></tr>
+        <tr><th>Sizes</th><td>Small 24, medium 32 (the default) and large 40px, with side padding of 8, 12 and 18px.</td></tr>
+        <tr><th>Appearances</th><td>Outline (default), underline, filled darker and filled lighter. Each keeps the darker bottom edge.</td></tr>
+        <tr><th>Hint and message</th><td>12px text, 2px below the input. A validation message is red and has an icon.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Values are Fluent 2’s, read from useInputStyles, useFieldStyles and useTextareaStyles and the alias color tokens, each resolved to hex for light and dark. The primary button uses colorBrandBackground. Hint and error text use Fluent’s caption size, 12px on a 16px line.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Label above</th><td>The label sits above the input, in regular 14px text, with a red asterisk when the field is required.</td></tr>
+        <tr><th>Placeholder</th><td>Fluent: a short, supplementary hint or format example, combined with a label. It disappears on focus, which can make entry harder for some people, so it never holds essential information.</td></tr>
+        <tr><th>Focus</th><td>The bottom line grows in over 200ms. There is no ring: the line, the darker bottom edge and a transparent outline (visible in forced colors) are the signals.</td></tr>
+        <tr><th>Validation</th><td>The edge goes red, and a message appears under the input with an icon and red text. Fluent’s Field takes the message as <code>validationMessage</code> and a state.</td></tr>
+        <tr><th>Disabled</th><td>The fill goes transparent, the edge falls to the disabled stroke, and the text to the disabled foreground. The focus line is removed.</td></tr>
+        <tr><th>Sizes</th><td>Use medium by default. Small suits dense tables and toolbars; large suits touch screens and sign-in forms.</td></tr>
+        <tr><th>Reduced motion</th><td>The focus line appears at once.</td></tr>
+        <tr><th>Forced colors</th><td>Edges and the focus line use system colors, and disabled fields use GrayText.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves to the next field. The focus line appears on the one that has focus.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>Every input has a visible <code>label</code> tied to it, and a required field is marked with an asterisk the label also names through <code>required</code>.</li>
+          <li>The bottom edge is <code>#616161</code> on white, 6.2:1: Fluent names this token as the accessible stroke, because the side and top edges are lighter.</li>
+          <li>The placeholder is 5.0:1 on white and 5.1:1 on the dark fill.</li>
+          <li>The error message is linked with <code>aria-describedby</code> and opens with a hidden “Error:”; the error is not carried by red alone.</li>
+          <li>The focus line is only 2px, so the input also has a transparent outline, which forced-colors modes show.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

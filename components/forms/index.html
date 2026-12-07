@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Forms</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+</head>
+<!-- Category page. Title, summary and the concept list come from assets/catalog.js. -->
+<body data-page="components/forms">
+  <main>
+    <div class="page">
+      <header class="page-header" data-auto></header>
+
+      <section data-concepts></section>
+
+      <section class="ruled">
+        <h2>Choosing one</h2>
+        <table class="kv long-keys">
+          <thead><tr><th>When you need…</th><th>Reach for</th></tr></thead>
+          <tbody>
+            <tr><th>A field style: outlined, filled, underlined, soft, pill, inset, add-ons or bold</th><td><a href="input-styles.html">Input Styles</a></td></tr>
+            <tr><th>One question: a search, a sign-up, a message</th><td><a href="single-input.html">Single Input</a></td></tr>
+            <tr><th>A sign-in or a sign-up with a few fields</th><td><a href="short-form.html">Short Form</a></td></tr>
+            <tr><th>A sign-in page: card, split screen or email first</th><td><a href="sign-in-layouts.html">Sign-In Layouts</a></td></tr>
+            <tr><th>An application or profile on one page, in sections</th><td><a href="long-form.html">Long Form</a></td></tr>
+            <tr><th>A long process for newcomers, one step at a time</th><td><a href="multi-step-form.html">Multi-Step Form</a></td></tr>
+            <tr><th>A short, friendly form, one question at a time</th><td><a href="conversational-form.html">Conversational Form</a></td></tr>
+            <tr><th>An address, or other short related fields</th><td><a href="multi-column-form.html">Multi-Column Form</a></td></tr>
+            <tr><th>A filter bar, a scoped search, an add row, or edit in place</th><td><a href="inline-form.html">Inline Form</a></td></tr>
+            <tr><th>A settings page with switches and a Save bar</th><td><a href="settings-form.html">Settings Form</a></td></tr>
+            <tr><th>Deciding between a label, a hint and a placeholder</th><td><a href="placeholder-labels.html">Placeholder Text and Labels</a></td></tr>
+            <tr><th>Showing what went wrong and how to fix it</th><td><a href="validation-errors.html">Validation and Errors</a></td></tr>
+            <tr><th>A form to a core library: Material 3, Fluent 2, Carbon or Apple</th><td><a href="material-3-form.html">Material 3</a>, <a href="fluent-2-form.html">Fluent 2</a>, <a href="carbon-form.html">Carbon</a>, <a href="apple-style-form.html">Apple-Style</a></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="ruled prose">
+        <h2>Choosing a look</h2>
+        <p>The field style and the layout are separate choices. Pick the field first, then the layout, then check both against the same contrast rules.</p>
+        <ul>
+          <li><strong>Outlined</strong> is the default. It is the clearest boundary, and every core library offers it.</li>
+          <li><strong>Filled and underlined</strong> are quieter. Material 3, Carbon and Fluent all use a bottom indicator that thickens on focus; keep the indicator at 3:1.</li>
+          <li><strong>Soft, with no edge,</strong> is the weakest boundary (about 1.1:1 against the page). It needs a focus ring and a context where the label already makes the field obvious.</li>
+          <li><strong>Pill</strong> suits one-field forms and search; <strong>inset label</strong> suits compact cards; <strong>add-ons</strong> suit a fixed prefix or suffix.</li>
+          <li><strong>Layouts</strong> follow the job. A card or split screen for sign-in; a wizard only for newcomers or one-time setup (NN/g); a conversational form for a short, friendly flow; label-left rows for settings; a single column for everything else.</li>
+        </ul>
+      </section>
+
+      <section class="ruled" data-core>
+        <h2>Core libraries</h2>
+      </section>
+
+      <section class="ruled prose">
+        <h2>Labels, hints and placeholders</h2>
+        <p>Four sources that disagree about almost nothing agree here: a field needs a visible label, and a placeholder is not one.</p>
+        <ul>
+          <li><strong>The label</strong> says what the field is for, sits outside the field, and stays. GOV.UK puts it above the input; Carbon requires it unless there is an approved accessibility exemption.</li>
+          <li><strong>The hint</strong> carries anything the person must know before typing: a format, a limit, why you ask. It lives under the label, linked with <code>aria-describedby</code>, and it stays too.</li>
+          <li><strong>The placeholder</strong> is at most a short example, such as “name@example.com”. It disappears on typing, can be mistaken for an entered value, and is not read by every screen reader. Fluent says to combine it with a label and never to put essential information in it.</li>
+          <li><strong>A floating label</strong> is a label that rests in the field and moves above the text. It is better than a placeholder-only field, because it never disappears; NN/g still prefers a label and hint outside the field wherever there is room.</li>
+        </ul>
+        <p>If you do use a placeholder, it is text: it needs 4.5:1 against the field. Chrome’s default placeholder color, <code>#757575</code>, clears that on white by a hair (4.6:1), and NN/g notes the default light gray has poor contrast against most backgrounds, so set it.</p>
+      </section>
+
+      <section class="ruled prose">
+        <h2>The modern stack</h2>
+        <p>Most of what a form needs is now in CSS and HTML. All of these work in current Chrome, and each page here says which it uses.</p>
+        <ul>
+          <li><strong><code>:placeholder-shown</code> with <code>:has()</code></strong> tells CSS whether a field is empty. With <code>placeholder=" "</code> (a single space) it drives a floating label or a clear button that appears only when there is text, with no script.</li>
+          <li><strong><code>::placeholder</code></strong> styles the placeholder. Set a color that keeps contrast, and <code>opacity: 1</code>, because some browsers make placeholder text less opaque.</li>
+          <li><strong><code>:user-invalid</code> and <code>:user-valid</code></strong> match only after the person has acted. In Chrome a field is not flagged while the person types, a changed field is flagged when they leave it, and an empty required field is flagged after a submit attempt. This replaces the old trick of <code>:invalid</code> plus a “touched” class.</li>
+          <li><strong><code>field-sizing: content</code></strong> lets a text input or textarea grow with what is typed, within a minimum and maximum, with no resize script.</li>
+          <li><strong>Subgrid and container queries</strong> line labels and inputs up across a row, and fold a multi-column form by the width of its container, not the screen.</li>
+          <li><strong><code>scroll-target-group</code></strong> turns a list of in-page links into a section list that marks the section in view.</li>
+          <li><strong><code>accent-color</code></strong> tints the native checkbox and radio, which keeps their behavior and accessibility.</li>
+          <li><strong><code>:autofill</code></strong> styles a field the browser filled, so its own background does not break contrast.</li>
+          <li><strong>HTML does a lot:</strong> <code>autocomplete</code> tokens, <code>inputmode</code>, <code>enterkeyhint</code>, <code>fieldset</code> with <code>legend</code>, and the constraint validation API.</li>
+        </ul>
+        <p>What still needs script: the error message and <code>aria-invalid</code>, because CSS cannot write text or set an attribute; the error summary that takes focus; and the show-password toggle. Everything else on these pages is CSS and markup.</p>
+      </section>
+
+      <section class="ruled prose" data-sources>
+        <h2>Sources</h2>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

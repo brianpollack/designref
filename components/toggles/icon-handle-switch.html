@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Icon Handle Switch</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/toggles/icon-handle-switch">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<!-- A native checkbox with role="switch" covers the label. The handle holds one icon per state: the sun
+     shows when off, the moon when on. Both icons are in the markup; CSS shows the one that matches :checked. -->
+<div class="app">
+
+  <section class="group">
+    <h2 class="cap">Labelled, off</h2>
+    <div class="stack">
+      <label class="is">
+        <input type="checkbox" role="switch">
+        <span class="is-text">Dark mode</span>
+        <span class="is-track"><span class="is-handle"><svg class="icon i-sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="icon i-moon" aria-hidden="true"><use href="#i-moon"/></svg></span></span>
+      </label>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2 class="cap">States, off and on, forced so they read side by side</h2>
+    <div class="states">
+      <span></span><span class="cap">Off</span><span class="cap">On</span>
+
+      <span class="state-name">Rest</span>
+      <label class="is"><input type="checkbox" role="switch" aria-label="Rest, off"><span class="is-track"><span class="is-handle"><svg class="icon i-sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="icon i-moon" aria-hidden="true"><use href="#i-moon"/></svg></span></span></label>
+      <label class="is"><input type="checkbox" role="switch" checked aria-label="Rest, on"><span class="is-track"><span class="is-handle"><svg class="icon i-sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="icon i-moon" aria-hidden="true"><use href="#i-moon"/></svg></span></span></label>
+
+      <span class="state-name">Hover</span>
+      <label class="is is-hover"><input type="checkbox" role="switch" aria-label="Hover, off"><span class="is-track"><span class="is-handle"><svg class="icon i-sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="icon i-moon" aria-hidden="true"><use href="#i-moon"/></svg></span></span></label>
+      <label class="is is-hover"><input type="checkbox" role="switch" checked aria-label="Hover, on"><span class="is-track"><span class="is-handle"><svg class="icon i-sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="icon i-moon" aria-hidden="true"><use href="#i-moon"/></svg></span></span></label>
+
+      <span class="state-name">Focus</span>
+      <label class="is is-focus"><input type="checkbox" role="switch" aria-label="Focus, off"><span class="is-track"><span class="is-handle"><svg class="icon i-sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="icon i-moon" aria-hidden="true"><use href="#i-moon"/></svg></span></span></label>
+      <label class="is is-focus"><input type="checkbox" role="switch" checked aria-label="Focus, on"><span class="is-track"><span class="is-handle"><svg class="icon i-sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="icon i-moon" aria-hidden="true"><use href="#i-moon"/></svg></span></span></label>
+
+      <span class="state-name">Disabled</span>
+      <label class="is"><input type="checkbox" role="switch" disabled aria-label="Disabled, off"><span class="is-track"><span class="is-handle"><svg class="icon i-sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="icon i-moon" aria-hidden="true"><use href="#i-moon"/></svg></span></span></label>
+      <label class="is"><input type="checkbox" role="switch" checked disabled aria-label="Disabled, on"><span class="is-track"><span class="is-handle"><svg class="icon i-sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="icon i-moon" aria-hidden="true"><use href="#i-moon"/></svg></span></span></label>
+    </div>
+  </section>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Size */
+  --is-track-w: 56px;                                       /* Track width */
+  --is-track-h: 32px;                                       /* Track height; the track is a full pill */
+  --is-handle: 26px;                                        /* Handle diameter */
+  --is-inset: 3px;                                          /* Gap between the handle and the track edge, top and sides */
+  --is-icon: 18px;                                          /* Icon in the handle; 18px keeps the stroke legible at 1.5px */
+
+  /* @group Color: day, switch off */
+  --is-day-track: light-dark(#dbeafe, #34435f);             /* Track when off: pale sky in light, slate in dark */
+  --is-day-handle: light-dark(#ffffff, #f8f6ef);            /* Handle when off */
+  --is-day-icon: light-dark(#b45309, #d97706);              /* Sun: amber, deeper in light for 5:1 on the white handle */
+
+  /* @group Color: night, switch on */
+  --is-night-track: light-dark(#1e2a44, #0b1020);           /* Track when on: deep navy */
+  --is-night-handle: light-dark(#f4f1e8, #f4f1e8);          /* Handle when on: cream */
+  --is-night-icon: light-dark(#1e2a44, #1e2a44);            /* Moon: navy on the cream handle */
+
+  /* @group Color: other */
+  --is-text: light-dark(#1c1d21, #ececef);                  /* Label */
+  --is-focus: light-dark(#2b59e0, #8ea6ff);                 /* Focus ring */
+  --is-dis-text: light-dark(rgb(28 29 33 / .38), rgb(236 236 239 / .38));   /* Disabled label; exempt from contrast */
+
+  /* @group Motion */
+  --is-dur: .25s;                                           /* Handle slide and track change */
+  --is-ease: cubic-bezier(.2, 0, 0, 1);                     /* Standard easing */
+}
+
+/* ---- Component ---- */
+.is {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 48px;
+  cursor: pointer;
+  color: var(--is-text);
+  font: 400 15px/20px var(--is-font);
+}
+.is input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.is-track {
+  position: relative;
+  flex: none;
+  inline-size: var(--is-track-w);
+  block-size: var(--is-track-h);
+  border-radius: 999px;
+  background: var(--is-day-track);
+  transition: background-color var(--is-dur) var(--is-ease);
+}
+.is-handle {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  inset-inline-start: var(--is-inset);
+  display: grid;
+  place-items: center;
+  inline-size: var(--is-handle);
+  block-size: var(--is-handle);
+  border-radius: 50%;
+  background: var(--is-day-handle);
+  color: var(--is-day-icon);
+  box-shadow: 0 1px 2px rgb(0 0 0 / .25);
+  transition:
+    inset-inline-start var(--is-dur) var(--is-ease),
+    background-color var(--is-dur) var(--is-ease),
+    color var(--is-dur) var(--is-ease);
+}
+.is-handle svg {
+  inline-size: var(--is-icon);
+  block-size: var(--is-icon);
+  fill: none;
+  stroke: currentColor;
+}
+.is .i-moon { display: none; }
+
+/* On: the track turns to night, the handle moves to the far end and turns to the moon */
+.is input:checked ~ .is-track { background: var(--is-night-track); }
+.is input:checked ~ .is-track .is-handle {
+  inset-inline-start: calc(var(--is-track-w) - var(--is-handle) - var(--is-inset));
+  background: var(--is-night-handle);
+  color: var(--is-night-icon);
+}
+.is input:checked ~ .is-track .i-sun { display: none; }
+.is input:checked ~ .is-track .i-moon { display: block; }
+
+/* Hover: the handle grows a little, so the target responds before the click */
+.is:hover input:not(:disabled) ~ .is-track .is-handle,
+.is.is-hover .is-handle { scale: 1.06; }
+
+/* Focus: a ring around the track */
+.is input:focus-visible ~ .is-track,
+.is.is-focus .is-track {
+  outline: 2px solid var(--is-focus);
+  outline-offset: 2px;
+}
+
+/* Disabled: the whole switch fades and stops responding */
+.is input:disabled { cursor: default; }
+.is input:disabled ~ .is-track { opacity: .38; }
+.is input:disabled ~ .is-text { color: var(--is-dis-text); }
+
+/* ---- Demo surface (not part of the component) ---- */
+:root { --is-font: system-ui, sans-serif; }
+body {
+  margin: 0;
+  background: light-dark(#ffffff, #17181c);
+  color: var(--is-text);
+  font: 400 15px/20px var(--is-font);
+}
+.app { max-width: 640px; margin: 0 auto; padding: 20px 24px 32px; }
+.group { margin-top: 24px; }
+.group:first-child { margin-top: 0; }
+.cap {
+  margin: 0 0 12px;
+  font: 600 12px/16px var(--is-font);
+  color: light-dark(#5d6169, #a0a4ae);
+}
+.stack { display: grid; gap: 8px; justify-items: start; }
+.states {
+  display: grid;
+  grid-template-columns: 96px repeat(2, max-content);
+  column-gap: 48px;
+  row-gap: 4px;
+  align-items: center;
+  justify-content: start;
+}
+.states .cap { margin: 0; }
+.states .state-name { color: var(--is-text); }
+
+/* Reduced motion: the handle and track jump */
+@media (prefers-reduced-motion: reduce) {
+  .is-track, .is-handle { transition: none; }
+}
+
+/* Forced colors: the track and handle take system colors; the icon still shows the state */
+@media (forced-colors: active) {
+  .is-track { background: Canvas; outline: 2px solid CanvasText; outline-offset: -2px; }
+  .is-handle { background: CanvasText; color: Canvas; box-shadow: none; }
+  .is input:checked ~ .is-track { background: Highlight; outline-color: Highlight; }
+  .is input:checked ~ .is-track .is-handle { background: HighlightText; color: Highlight; }
+  .is input:disabled ~ .is-track { opacity: 1; color: GrayText; }
+}
+</style>
+
+<script type="text/plain" data-demo="pin">
+{
+  // The rest state is in the markup: the first switch off, so the sun shows.
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="520" data-hint="Tab to the switch and press Space. The icon in the handle changes with the state."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Track</th><td>A 56 × 32 pill. Pale sky when off, deep navy when on.</td></tr>
+        <tr><th>Handle</th><td>A 26px circle, 3px from the edge. It moves to the far end when on.</td></tr>
+        <tr><th>Icon</th><td>A 16px sun when off and a moon when on, in the handle. The icon is the state; the track color only supports it.</td></tr>
+        <tr><th>Label</th><td>Beside the track: “Dark mode”. The label names the setting, as it does on any switch.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Our own values. The sun is 5.0:1 against the white handle in light mode; the moon is navy on cream. Disabled colors are exempt from contrast.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Changes at once</th><td>Like any switch, the setting applies when flipped. Use it only for settings that apply at once.</td></tr>
+        <tr><th>Icon and color</th><td>The state reads from the icon in grayscale as well as from the track, so the switch works without color.</td></tr>
+        <tr><th>Hover</th><td>The handle grows by 6 percent, so the control answers before the click.</td></tr>
+        <tr><th>Reduced motion</th><td>The handle and track change at once.</td></tr>
+        <tr><th>Forced colors</th><td>Track and handle take system colors; the icon still tells the states apart.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves to the switch, or on to the next control.</td></tr>
+          <tr><th><kbd>Space</kbd></th><td>Flips the switch.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>The input is a native checkbox with <code>role="switch"</code>; its name is “Dark mode”, and the state is announced as on or off.</li>
+          <li>Both icons are <code>aria-hidden</code>, because the label and the switch state already say what they mean.</li>
+          <li>Focus is a 2px ring outside the track, in blue in light and periwinkle in dark.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

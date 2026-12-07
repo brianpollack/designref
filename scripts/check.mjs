@@ -12,6 +12,7 @@
  *     or the concept's `icons` library in icon-sets.js);
  *   - icon libraries: every entry in icon-libraries.js has its license and links, and every
  *     comparison example exists (run scripts/fetch-icons.mjs if one is missing);
+ *   - icon collections: every item in COLLECTIONS names a library we ship and has artwork;
  *   - no concept page exists on disk without a catalog entry;
  *   - sources: every site, page, citation (refs), spec link and `system` resolves in
  *     assets/sources.js, every core library has foundations, and no page goes uncited.
@@ -179,6 +180,16 @@ for (const [id, lib] of libraries) {
   for (const [key, name] of Object.entries(lib.examples ?? {})) {
     if (!IL.EXAMPLE_ROWS[key]) fail(`icons: "${id}" example "${key}" is not a row in EXAMPLE_ROWS`);
     if (!Icons.lookup(id, name)) fail(`icons: "${id}" example "${name}" has no artwork (run node scripts/fetch-icons.mjs)`);
+  }
+}
+for (const c of IL.COLLECTIONS ?? []) {
+  const seen = new Set();
+  for (const g of c.groups) for (const [label, name, set = 'lucide'] of g.items) {
+    if (!label || !name) fail(`icons: collection "${c.id}" has an item without a label or name`);
+    if (!IL.libraries[set] || IL.libraries[set].shipped === false) fail(`icons: collection "${c.id}" item "${label}" uses unknown or unshipped library "${set}"`);
+    else if (!Icons.lookup(set, name)) fail(`icons: collection "${c.id}" item "${label}": "${name}" has no artwork in ${set} (run node scripts/fetch-icons.mjs)`);
+    if (seen.has(label)) fail(`icons: collection "${c.id}" lists "${label}" twice`);
+    seen.add(label);
   }
 }
 checkPage('icons.html', 'icons');

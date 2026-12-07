@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Knob Icon Toggle</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/toggles/knob-icon-toggle">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<!-- Three knob ideas from one set: an icon that says the state inside the knob, a check and a cross for a
+     yes or no answer, and a square version for a checkbox that reads as a switch. Each is a native checkbox
+     with role="switch"; the knob icon swaps with :checked, so no script is needed. -->
+<div class="app">
+
+  <section class="group">
+    <h2 class="cap">Icon in the knob: a lock that says the state</h2>
+    <div class="stack">
+      <label class="kn">
+        <input type="checkbox" role="switch">
+        <span class="kn-text">Lock this folder</span>
+        <span class="kn-track"><span class="kn-knob"><svg class="icon i-open" aria-hidden="true"><use href="#i-lock-open"/></svg><svg class="icon i-lock" aria-hidden="true"><use href="#i-lock"/></svg></span></span>
+      </label>
+      <label class="kn">
+        <input type="checkbox" role="switch" checked>
+        <span class="kn-text">Require a password</span>
+        <span class="kn-track"><span class="kn-knob"><svg class="icon i-open" aria-hidden="true"><use href="#i-lock-open"/></svg><svg class="icon i-lock" aria-hidden="true"><use href="#i-lock"/></svg></span></span>
+      </label>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2 class="cap">Check and cross: a yes or no in the knob</h2>
+    <div class="stack">
+      <label class="kn kn--yes">
+        <input type="checkbox" role="switch">
+        <span class="kn-text">Accept updates automatically</span>
+        <span class="kn-track"><span class="kn-knob"><svg class="icon i-no" aria-hidden="true"><use href="#i-x"/></svg><svg class="icon i-yes" aria-hidden="true"><use href="#i-check"/></svg></span></span>
+      </label>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2 class="cap">Square: a checkbox that reads as a switch</h2>
+    <div class="stack">
+      <label class="kn kn--square">
+        <input type="checkbox" role="switch" checked>
+        <span class="kn-text">Include drafts</span>
+        <span class="kn-track"><span class="kn-knob"><svg class="icon i-yes" aria-hidden="true"><use href="#i-check"/></svg></span></span>
+      </label>
+    </div>
+  </section>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Size */
+  --kn-track-w: 56px;                                       /* Track width */
+  --kn-track-h: 30px;                                       /* Track height; the track is a full pill */
+  --kn-knob: 24px;                                          /* Knob diameter, which holds the icon */
+  --kn-inset: 3px;                                          /* Knob inset from the track edge */
+  --kn-icon: 16px;                                          /* Icon in the knob */
+
+  /* @group Color */
+  --kn-off-track: light-dark(#e3e6ee, #3a3f4b);             /* Track when off */
+  --kn-on-track: light-dark(#2b59e0, #8ea6ff);              /* Track when on */
+  --kn-knob-color: light-dark(#ffffff, #ffffff);            /* Knob, both states */
+  --kn-icon-off: light-dark(#4a4f5c, #4a4f5c);              /* Icon in the knob when off: slate on the white knob, in both themes (the knob stays white) */
+  --kn-icon-on: light-dark(#2b59e0, #1b2a63);               /* Icon in the knob when on: blue on white in light (5.8:1), navy on white in dark */
+  --kn-text: light-dark(#1c1d21, #ececef);                  /* Label */
+  --kn-focus: light-dark(#2b59e0, #8ea6ff);                 /* Focus ring */
+
+  /* @group Motion */
+  --kn-dur: .2s;                                            /* Knob slide and track fill */
+  --kn-ease: cubic-bezier(.2, 0, 0, 1);                     /* Standard easing */
+}
+
+/* ---- Component ---- */
+.kn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 48px;
+  cursor: pointer;
+  color: var(--kn-text);
+  font: 400 15px/20px var(--kn-font);
+}
+.kn input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.kn-track {
+  position: relative;
+  flex: none;
+  inline-size: var(--kn-track-w);
+  block-size: var(--kn-track-h);
+  border-radius: 999px;
+  background: var(--kn-off-track);
+  transition: background-color var(--kn-dur) var(--kn-ease);
+}
+.kn-knob {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  inset-inline-start: var(--kn-inset);
+  display: grid;
+  place-items: center;
+  inline-size: var(--kn-knob);
+  block-size: var(--kn-knob);
+  border-radius: 50%;
+  background: var(--kn-knob-color);
+  color: var(--kn-icon-off);
+  box-shadow: 0 1px 3px rgb(0 0 0 / .2);
+  transition:
+    inset-inline-start var(--kn-dur) var(--kn-ease),
+    color var(--kn-dur) var(--kn-ease);
+}
+.kn-knob svg {
+  inline-size: var(--kn-icon);
+  block-size: var(--kn-icon);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.kn .i-lock, .kn .i-yes { display: none; }
+.kn .i-open, .kn .i-no { display: block; }
+
+/* On: the knob moves to the far end, the track fills, and the knob icon swaps */
+.kn input:checked ~ .kn-track {
+  background: var(--kn-on-track);
+}
+.kn input:checked ~ .kn-track .kn-knob {
+  inset-inline-start: calc(var(--kn-track-w) - var(--kn-knob) - var(--kn-inset));
+  color: var(--kn-icon-on);
+}
+.kn input:checked ~ .kn-track .i-open,
+.kn input:checked ~ .kn-track .i-no { display: none; }
+.kn input:checked ~ .kn-track .i-lock,
+.kn input:checked ~ .kn-track .i-yes { display: block; }
+
+/* Yes or no: the knob shows a cross when off and a check when on */
+
+/* Square: a rounded box with a square knob; the check shows when on */
+.kn--square .kn-track { inline-size: 40px; block-size: 24px; border-radius: 6px; }
+.kn--square .kn-knob { inline-size: 18px; block-size: 18px; border-radius: 4px; inset-inline-start: 3px; }
+.kn--square input:checked ~ .kn-track .kn-knob { inset-inline-start: 19px; }
+.kn--square .kn-knob svg { inline-size: 12px; block-size: 12px; }
+
+/* Focus and hover */
+.kn input:focus-visible ~ .kn-track {
+  outline: 2px solid var(--kn-focus);
+  outline-offset: 2px;
+}
+.kn:hover .kn-knob { scale: 1.05; }
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .kn-track, .kn-knob { transition: none; }
+}
+
+/* Forced colors */
+@media (forced-colors: active) {
+  .kn-track { background: Canvas; outline: 2px solid CanvasText; outline-offset: -2px; }
+  .kn-knob { background: CanvasText; color: Canvas; box-shadow: none; }
+  .kn input:checked ~ .kn-track { background: Highlight; }
+}
+
+/* ---- Demo surface (not part of the component) ---- */
+:root { --kn-font: system-ui, sans-serif; }
+body {
+  margin: 0;
+  background: light-dark(#ffffff, #17181c);
+  color: var(--kn-text);
+  font: 400 15px/20px var(--kn-font);
+}
+.app { max-width: 640px; margin: 0 auto; padding: 20px 24px 32px; }
+.group { margin-top: 24px; }
+.group:first-child { margin-top: 0; }
+.cap {
+  margin: 0 0 12px;
+  font: 600 12px/16px var(--kn-font);
+  color: light-dark(#5d6169, #a0a4ae);
+}
+.stack { display: grid; gap: 8px; justify-items: start; }
+</style>
+
+<script type="text/plain" data-demo="pin">
+{
+  // The rest state is in the markup: the first lock is open, the second locked; the square is on.
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="440" data-hint="Tab to a toggle and press Space. The knob icon says the state, not only the position."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Track</th><td>A 56 × 30 pill, or a 40 × 24 rounded square for the square variant.</td></tr>
+        <tr><th>Knob</th><td>A 24px white circle that holds the icon. The icon is the state: a lock or an open lock, a check or a cross.</td></tr>
+        <tr><th>Label</th><td>Beside the track, naming the setting.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Our own values, recreated from the idea in Alex Muench’s set. Icons are Tabler’s lock, lock-open, check and x, in the stroke style. The icon-on-knob contrast is 5.8:1 in light mode.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Changes at once</th><td>Like any switch, the setting applies on flip. The check and cross variant is for a yes or no answer that applies at once.</td></tr>
+        <tr><th>Icon and color</th><td>The state is the knob icon, so it reads without the track color.</td></tr>
+        <tr><th>Hover</th><td>The knob grows 5 percent before the click.</td></tr>
+        <tr><th>Forced colors</th><td>Track and knob take system colors; the icon still changes.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves to the next switch.</td></tr>
+          <tr><th><kbd>Space</kbd></th><td>Flips the switch.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>Each input is a native checkbox with <code>role="switch"</code>, named by its label.</li>
+          <li>The knob icons are <code>aria-hidden</code>; the label and the switch state say what they mean.</li>
+          <li>The lock is a state that must be read correctly: “Lock this folder” is the setting, and the icon only shows it.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>
