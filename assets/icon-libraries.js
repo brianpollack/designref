@@ -77,6 +77,12 @@ window.ICON_LIBRARIES = {
           ['Release', 'rocket'], ['Rollback', 'undo-2'], ['Environment', 'server'], ['Monitor', 'activity'], ['Incident', 'siren'],
           ['Security', 'shield-check'], ['Docs', 'file-text'],
         ] },
+        { title: 'Debugging', items: [
+          ['Start debugging', 'bug-play'], ['Continue', 'play'], ['Pause', 'pause'], ['Break', 'octagon-pause'], ['Stop', 'square'], ['Restart', 'rotate-ccw'],
+          ['Step', 'step-forward'], ['Step over', 'redo-dot'], ['Step into', 'arrow-down-to-dot'], ['Step out', 'arrow-up-from-dot'], ['Run to cursor', 'mouse-pointer-click'],
+          ['Breakpoint', 'breakpoint'], ['Disabled breakpoint', 'breakpoint-off'], ['Conditional breakpoint', 'breakpoint-conditional'], ['Break on exception', 'triangle-exclamation-point'],
+          ['Call stack', 'layers'], ['Variables', 'variable'], ['Watch expression', 'eye'], ['Console', 'square-terminal'],
+        ] },
         { title: 'Roles', items: [
           ['Junior', 'sprout'], ['Mid', 'plant', 'tabler'], ['Senior', 'tree-deciduous'], ['Lead', 'trees'],
           ['Manager', 'tie-bow'], ['Artist', 'brush'], ['QA', 'search-check'], ['QA checklist', 'search-checkbox'], ['Person', 'user'],
