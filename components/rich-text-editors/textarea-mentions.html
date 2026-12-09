@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Textarea Mentions</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/rich-text-editors/textarea-mentions">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<!-- A pull request description. The field is a plain <textarea>; what you type is what is stored. -->
+<div class="app">
+  <header class="app-bar"><span class="app-id">#218</span>Add retry backoff to webhook delivery</header>
+
+  <label class="tm-label" for="tm">Description</label>
+  <!-- Two layers share one grid cell: a painted copy of the text behind, the real textarea in front. -->
+  <div class="tm-box">
+    <div class="tm-layer tm-paint" aria-hidden="true"></div>
+    <textarea class="tm-layer tm-field" id="tm" rows="4" spellcheck="false"
+      role="combobox" aria-autocomplete="list" aria-expanded="false" aria-haspopup="listbox" aria-controls="tm-list"
+      placeholder="Describe the change. @ mentions a person, # links an issue."></textarea>
+  </div>
+
+  <p class="tm-label">Rendered</p>
+  <div class="tm-out" id="tm-out"></div>
+</div>
+
+<div class="tm-anchor"></div>
+<div class="tm-pop" id="tm-pop" popover="manual">
+  <ul class="tm-list" id="tm-list" role="listbox" aria-label="Suggestions" tabindex="-1"></ul>
+</div>
+<output class="sr-only" id="tm-status"></output>
+<!-- Icon the script adds later: referenced once here so the sprite includes it. -->
+<svg class="sr-only" aria-hidden="true"><use href="#i-users"/></svg>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Field */
+  --tm-bg: light-dark(#ffffff, #1d1f24);                    /* Field fill, drawn by the box behind both layers */
+  --tm-border: light-dark(#80858f, #838896);                /* Border, 1px; 3:1 against the page */
+  --tm-radius: 10px;                                        /* Corner radius */
+  --tm-pad: 12px;                                           /* Padding, all sides; identical on both layers */
+  --tm-size: 14px;                                          /* Text size, line height 1.5; identical on both layers */
+  --tm-fg: light-dark(#1c1d21, #ececef);                    /* Text */
+  --tm-placeholder: light-dark(#5d6169, #a0a4ae);           /* Placeholder, 4.5:1 */
+  --tm-focus: light-dark(#2b59e0, #8ea6ff);                 /* Focus ring, 2px, offset 1px */
+
+  /* @group Known mention */
+  --tm-mark: light-dark(#e6ecfd, #1f2a4d);                  /* Tint behind a finished mention that exists, radius 4px */
+  --tm-link: light-dark(#2b59e0, #8ea6ff);                  /* A mention once rendered, weight 500 */
+
+  /* @group List */
+  --tm-pop-bg: light-dark(#ffffff, #23252b);                /* List surface */
+  --tm-pop-border: light-dark(rgb(16 18 27 / 0.12), rgb(255 255 255 / 0.1));   /* Hairline border, 1px */
+  --tm-pop-radius: 12px;                                    /* Corner radius */
+  --tm-pop-w: 300px;                                        /* Fixed width */
+  --tm-pop-shadow: 0 1px 2px light-dark(rgb(16 18 27 / 0.06), rgb(0 0 0 / 0.3)),
+                   0 12px 32px -6px light-dark(rgb(16 18 27 / 0.2), rgb(0 0 0 / 0.55));   /* Elevation, two layers */
+  --tm-rows: 5;                                             /* Rows shown before the list scrolls */
+  --tm-muted: light-dark(#5d6169, #a0a4ae);                 /* Handle, number and empty state */
+
+  /* @group Option */
+  --tm-item-h: 40px;                                        /* Row height */
+  --tm-item-px: 8px;                                        /* Horizontal padding */
+  --tm-item-radius: 8px;                                    /* Active-row corner radius */
+  --tm-gap: 10px;                                           /* Gap between slot and text */
+  --tm-slot: 24px;                                          /* Leading slot: avatar, team icon or status ring */
+  --tm-active: light-dark(#f0f2f7, #2f323a);                /* Active row; keyboard and pointer share it */
+  --tm-match: light-dark(#2b59e0, #8ea6ff);                 /* Matched characters, weight 650 */
+  --tm-av-bg: light-dark(#e3e5ec, #353841);                 /* Avatar fill; initials 9px, weight 600 */
+  --tm-av-fg: light-dark(#3d414a, #d0d3da);                 /* Avatar initials */
+
+  /* @group Status ring (issues) */
+  --tm-todo: light-dark(#5d6169, #a0a4ae);                  /* Open: empty ring */
+  --tm-progress: light-dark(#8a5a00, #f0b429);              /* In progress: half filled */
+  --tm-done: light-dark(#16703c, #4cc38a);                  /* Closed: filled */
+}
+
+/* ---- The field: two layers in one grid cell ----
+   Both layers must have identical font, padding, border and wrapping, or the highlights drift
+   off the text. One shared rule (.tm-layer) makes that impossible to forget. */
+.tm-box {
+  display: grid;
+  border-radius: var(--tm-radius);
+  background: var(--tm-bg);
+  border: 1px solid var(--tm-border);
+}
+.tm-box:has(.tm-field:focus-visible) { outline: 2px solid var(--tm-focus); outline-offset: 1px; }
+.tm-layer {
+  grid-area: 1 / 1;
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--tm-pad);
+  border: 0;
+  font: inherit;
+  font-size: var(--tm-size);
+  line-height: 1.5;
+  letter-spacing: normal;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  tab-size: 4;
+}
+.tm-paint { color: transparent; pointer-events: none; }                 /* only its backgrounds show */
+.tm-paint mark { color: transparent; background: var(--tm-mark); border-radius: 4px; }
+.tm-field {
+  field-sizing: content;              /* grows with its text, so the layers stay the same height */
+  min-height: 5.5lh;
+  resize: none;
+  overflow: hidden;
+  background: none;
+  color: var(--tm-fg);
+  outline: none;                      /* the box shows the focus ring */
+}
+.tm-field::placeholder { color: var(--tm-placeholder); }
+
+/* ---- Rendered: what the posted text becomes ---- */
+.tm-out { min-height: 3lh; font-size: var(--tm-size); line-height: 1.5; overflow-wrap: anywhere; }
+.tm-link { color: var(--tm-link); font-weight: 500; }
+.tm-out:empty::before { content: "Nothing yet"; color: var(--tm-muted); }
+
+/* ---- The list ---- */
+.tm-anchor { position: fixed; width: 0; pointer-events: none; }
+.tm-pop {
+  inset: auto; margin: 4px 0; padding: 0; border: 0; background: none; overflow: visible;
+  position-area: block-end span-inline-end;
+  position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  transition: display 80ms allow-discrete, overlay 80ms allow-discrete;
+}
+.tm-list {
+  width: var(--tm-pop-w); max-width: calc(100vw - 16px);
+  max-height: calc(var(--tm-item-h) * var(--tm-rows) + 8px);
+  margin: 0; padding: 4px; list-style: none; box-sizing: border-box;
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  background: var(--tm-pop-bg); border: 1px solid var(--tm-pop-border); border-radius: var(--tm-pop-radius);
+  box-shadow: var(--tm-pop-shadow); color: var(--tm-fg); user-select: none;
+  opacity: 0; translate: 0 4px; transition: opacity 80ms, translate 80ms;
+}
+.tm-pop:popover-open .tm-list {
+  opacity: 1; translate: 0; transition-duration: 120ms;
+  @starting-style { opacity: 0; translate: 0 4px; }
+}
+@media (prefers-reduced-motion: reduce) { .tm-pop, .tm-list { transition: none; } }
+
+.tm-list [role="option"] {
+  display: grid; grid-template-columns: var(--tm-slot) minmax(0, 1fr); align-items: center; column-gap: var(--tm-gap);
+  height: var(--tm-item-h); padding: 0 var(--tm-item-px); border-radius: var(--tm-item-radius); cursor: default;
+}
+.tm-list [role="option"][aria-selected="true"] { background: var(--tm-active); }
+.tm-main { display: grid; min-width: 0; }
+.tm-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; font-weight: 500; line-height: 18px; }
+.tm-sub  { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--tm-muted); line-height: 16px; }
+.tm-id   { color: var(--tm-muted); font-weight: 400; font-variant-numeric: tabular-nums; margin-inline-end: 6px; }
+.tm-pop mark { background: none; color: var(--tm-match); font-weight: 650; }
+.tm-av {
+  display: grid; place-items: center; width: var(--tm-slot); height: var(--tm-slot); border-radius: 50%;
+  background: var(--tm-av-bg); color: var(--tm-av-fg); font-size: 9px; font-weight: 600;
+}
+.tm-av .icon { width: 13px; height: 13px; }
+.tm-ring {
+  --ring: var(--tm-todo); --fill: 0%;
+  box-sizing: border-box; width: 14px; height: 14px; justify-self: center; padding: 2px;
+  border: 1.5px solid var(--ring); border-radius: 50%;
+  background: conic-gradient(var(--ring) var(--fill), transparent 0) content-box;
+}
+.tm-ring[data-status="progress"] { --ring: var(--tm-progress); --fill: 50%; }
+.tm-ring[data-status="done"]     { --ring: var(--tm-done);     --fill: 100%; }
+.tm-empty { margin: 0; padding: 12px 10px; color: var(--tm-muted); font-size: 13px; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (forced-colors: active) {
+  .tm-paint mark { background: Mark; }
+  .tm-list [role="option"][aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+}
+
+/* ---- Demo surface (not part of the component) ---- */
+body { background: light-dark(#f4f5f8, #141518); color: var(--tm-fg); font-size: 14px; }
+.app { display: flex; flex-direction: column; gap: 8px; padding: 0 16px 16px; }
+.app-bar { display: flex; align-items: center; gap: 10px; height: 44px; margin: 0 -16px 8px; padding: 0 16px; border-bottom: 1px solid light-dark(#e3e5ec, #26282e); font-weight: 500; }
+.app-id { color: var(--tm-muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+.tm-label { margin: 6px 0 0; font-size: 12.5px; font-weight: 500; color: var(--tm-muted); }
+</style>
+
+<script type="text/plain" data-demo="js">
+// WHAT THE PLATFORM DOES: the text, caret, undo and (with field-sizing) the height of the box.
+// WHAT THIS SCRIPT DOES: finds the trigger before the caret, lists matches, types the choice
+// into the textarea, paints known mentions behind the text, and measures where the list goes.
+
+/* ---- Data and the registry. `values(query)` may return an array or a promise of one. ---- */
+const PEOPLE = [
+  { id: 'mara',   label: 'Mara Kim',    init: 'MK' },
+  { id: 'theo',   label: 'Theo Park',   init: 'TP' },
+  { id: 'ines',   label: 'Ines Duarte', init: 'ID' },
+  { id: 'priya',  label: 'Priya Raman', init: 'PR' },
+  { id: 'jonas',  label: 'Jonas Weber', init: 'JW' },
+  { id: 'northwind/engineering', label: 'Engineering team', team: true },
+];
+const ISSUES = [
+  { id: '142', label: 'Retry failed webhook deliveries with backoff', status: 'progress' },
+  { id: '141', label: 'Invoice PDF cuts off long customer names',     status: 'todo' },
+  { id: '139', label: 'Keyboard shortcuts for the board view',        status: 'progress' },
+  { id: '137', label: 'Audit color contrast in the dark theme',       status: 'todo' },
+  { id: '136', label: 'Search ignores accented characters',           status: 'done' },
+];
+/** Best matches first: prefix, then start of a word, then anywhere. */
+function rank(items, q, fields) {
+  q = q.toLowerCase();
+  if (!q) return items;
+  const score = it => Math.min(...fields.map(f => {
+    const text = it[f].toLowerCase(), i = text.indexOf(q);
+    return i < 0 ? 9 : i === 0 ? 0 : /\W/.test(text[i - 1]) ? 1 : 2;
+  }));
+  return items.map(it => [score(it), it]).filter(([s]) => s < 9).sort((a, b) => a[0] - b[0]).map(([, it]) => it);
+}
+const TRIGGERS = {
+  '@': { noun: 'people', items: PEOPLE, values: q => rank(PEOPLE, q, ['id', 'label']) },
+  '#': { noun: 'issues', items: ISSUES, values: q => rank(ISSUES, q, ['id', 'label']) },
+};
+
+/* ---- Elements and state ---- */
+const $ = s => document.querySelector(s);
+const ta = $('#tm'), paintEl = $('.tm-paint'), out = $('#tm-out');
+const pop = $('#tm-pop'), list = $('#tm-list'), anchor = $('.tm-anchor'), status = $('#tm-status');
+let trig = null, shown = [], active = -1, dismissed = null, seq = 0;
+
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+function hl(text, q) {
+  const i = q ? text.toLowerCase().indexOf(q.toLowerCase()) : -1;
+  return i < 0 ? esc(text) : `${esc(text.slice(0, i))}<mark>${esc(text.slice(i, i + q.length))}</mark>${esc(text.slice(i + q.length))}`;
+}
+
+/* ---- The text is the document. Finished mentions are found with a regex, then checked. ---- */
+const TOKEN = /(^|\s)([@#])([\w./-]+)/g;
+const known = (ch, id) => TRIGGERS[ch].items.some(i => i.id === id);
+/** Escape `text`, wrapping every known mention in wrap(token). Used for both layers, so they agree. */
+function decorate(text, wrap) {
+  let html = '', last = 0;
+  for (const m of text.matchAll(TOKEN)) {
+    if (!known(m[2], m[3])) continue;                        // @zed is just text; nobody is notified
+    const start = m.index + m[1].length, end = start + m[2].length + m[3].length;
+    html += esc(text.slice(last, start)) + wrap(text.slice(start, end));
+    last = end;
+  }
+  return html + esc(text.slice(last));
+}
+function render() {
+  const v = ta.value;
+  paintEl.innerHTML = decorate(v, t => `<mark>${esc(t)}</mark>`) + '​';   // the extra char keeps a trailing newline's height
+  out.innerHTML = decorate(v, t => `<span class="tm-link">${esc(t)}</span>`).replace(/\n/g, '<br>');
+}
+
+/* ---- Trigger and caret ---- */
+/** The trigger ending at the caret, or null. Same rule as the contenteditable page: start of text or whitespace first. */
+function findTrigger() {
+  if (ta.selectionStart !== ta.selectionEnd) return null;
+  const before = ta.value.slice(0, ta.selectionStart);
+  const m = /(^|\s)([@#])([\w./-]{0,24})$/.exec(before);
+  return m && { from: before.length - m[2].length - m[3].length, to: before.length, char: m[2], query: m[3] };
+}
+/** Viewport rectangle of the character at `index`, read from the painted layer (same text, same wrapping). */
+function rectAt(index) {
+  const walker = document.createTreeWalker(paintEl, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(), pos = 0; n; pos += n.length, n = walker.nextNode()) {
+    if (index < pos + n.length) {
+      const r = new Range();
+      r.setStart(n, index - pos); r.setEnd(n, index - pos + 1);
+      return r.getBoundingClientRect();
+    }
+  }
+}
+
+async function update() {
+  const t = findTrigger();
+  if (!t) { dismissed = null; return close(); }
+  if (dismissed === t.from) return;                          // Esc was pressed on this trigger
+  trig = t;
+  const mine = ++seq;                                        // only the newest answer may draw
+  const found = await TRIGGERS[t.char].values(t.query);      // an array now; a promise of one works unchanged
+  if (mine !== seq || !trig) return;
+  shown = found.slice(0, 12);
+  list.replaceChildren(...shown.map(row), ...(shown.length ? [] : [empty(t)]));
+  const b = rectAt(t.from);
+  Object.assign(anchor.style, { left: `${b.left}px`, top: `${b.top}px`, height: `${b.height}px` });
+  if (!pop.matches(':popover-open')) pop.showPopover({ source: anchor });
+  ta.ariaExpanded = 'true';
+  setActive(shown.length ? 0 : -1);
+  status.textContent = shown.length ? `${shown.length} ${TRIGGERS[t.char].noun}` : `No ${TRIGGERS[t.char].noun}`;
+}
+function close() {
+  seq++; trig = null;
+  if (pop.matches(':popover-open')) pop.hidePopover();
+  ta.ariaExpanded = 'false'; ta.ariaActiveDescendantElement = null;
+}
+function row(it) {
+  const li = document.createElement('li');
+  li.role = 'option';
+  li.innerHTML = trig.char === '@'
+    ? `<span class="tm-av" aria-hidden="true">${it.team ? '<svg class="icon"><use href="#i-users"/></svg>' : it.init}</span>
+       <span class="tm-main"><span class="tm-name">${hl(it.label, trig.query)}</span><span class="tm-sub">@${hl(it.id, trig.query)}</span></span>`
+    : `<i class="tm-ring" data-status="${it.status}" aria-hidden="true"></i>
+       <span class="tm-main"><span class="tm-name"><span class="tm-id">#${hl(it.id, trig.query)}</span>${hl(it.label, trig.query)}</span></span>`;
+  return li;
+}
+const empty = t => Object.assign(document.createElement('p'), { className: 'tm-empty', textContent: `No ${TRIGGERS[t.char].noun} match “${t.query}”` });
+
+function setActive(i) {
+  const opts = [...list.querySelectorAll('[role=option]')];
+  opts.forEach(o => o.ariaSelected = null);
+  active = opts.length ? (i + opts.length) % opts.length : -1;
+  const o = opts[active];
+  if (o) o.ariaSelected = 'true';
+  ta.ariaActiveDescendantElement = o ?? null;
+  o?.scrollIntoView({ block: 'nearest', container: 'nearest' });
+}
+
+/** Type the choice over "@ma". insertText keeps the textarea's own undo stack; setRangeText would not. */
+function choose(item) {
+  const t = trig;
+  if (!t || !item) return;
+  ta.setSelectionRange(t.from, t.to);
+  document.execCommand('insertText', false, t.char + item.id + ' ');
+  close();
+}
+
+/* ---- Events ---- */
+ta.addEventListener('input', () => { render(); update(); });
+ta.addEventListener('keyup', e => { if (/^(Arrow(Left|Right)|Home|End)$/.test(e.key)) update(); });   // caret moves without typing
+ta.addEventListener('click', update);
+ta.addEventListener('blur', close);
+ta.addEventListener('keydown', e => {
+  if (!pop.matches(':popover-open')) return;
+  const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+  if (step) { e.preventDefault(); setActive(active + step); }
+  else if ((e.key === 'Enter' || e.key === 'Tab') && active >= 0) { e.preventDefault(); choose(shown[active]); }
+  else if (e.key === 'Escape') { e.preventDefault(); dismissed = trig?.from ?? null; close(); }
+});
+list.addEventListener('pointermove', e => {
+  const i = [...list.children].indexOf(e.target.closest('[role=option]'));
+  if (i >= 0 && i !== active) setActive(i);
+});
+pop.addEventListener('mousedown', e => e.preventDefault());     // keep focus in the textarea
+list.addEventListener('click', e => {
+  const i = [...list.children].indexOf(e.target.closest('[role=option]'));
+  if (i >= 0) choose(shown[i]);
+});
+render();
+</script>
+
+<script type="text/plain" data-demo="pin">
+// At rest: a description with two finished mentions and "@pr" typed at the end, so the list is open.
+{
+  const field = document.getElementById('tm');
+  field.value = 'Fixes #142, thanks @mara for the review.\ncc @pr';
+  field.setSelectionRange(field.value.length, field.value.length);
+  field.dispatchEvent(new Event('input', { bubbles: true }));
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="520" data-hint="Click the description and type @ or #. Finished mentions that exist are tinted; @zed is only text."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv">
+        <tbody>
+          <tr><th>Textarea</th><td>An ordinary <code>&lt;textarea&gt;</code> with <code>field-sizing: content</code>. The browser owns the caret, selection, undo, spell check and the on-screen keyboard. It is the combobox: <code>role="combobox"</code> with <code>aria-expanded</code>.</td></tr>
+          <tr><th>Painted layer</th><td>A hidden copy of the same text behind the textarea, in one grid cell. It does two jobs: it tints finished mentions that exist (a textarea cannot style part of its text), and it tells the script where on screen a character is.</td></tr>
+          <tr><th>Matching layers</th><td>Both layers share one rule for font, padding, border and wrapping. If either differs by a pixel the tints drift off the words.</td></tr>
+          <tr><th>Trigger</th><td><code>@</code> for people and teams (<code>@mara</code>, <code>@northwind/engineering</code>), <code>#</code> for issues and pull requests (<code>#142</code>), at the start of the text or after whitespace.</td></tr>
+          <tr><th>List</th><td>Same design as the Mention Editor’s: a 300px popover under the trigger, five rows, highlighted matches. A person shows name and handle; an issue shows number, title and a status ring.</td></tr>
+          <tr><th>Rendered</th><td>What the posted text becomes. A mention that exists turns blue; one that does not stays plain, which is why the tint appears only for known ones.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv">
+        <tbody>
+          <tr><th>What is stored</th><td>The text, exactly as typed: <code>Fixes #142, thanks @mara</code>. Nothing needs converting to save, paste into another app, or send in a form post. GitHub works the same way. The cost: a mention is only a name; renaming a handle breaks old text, and nothing stops someone typing <code>@zed</code>.</td></tr>
+          <tr><th>Choosing</th><td><kbd>Enter</kbd>, <kbd>Tab</kbd> or a click types the handle or number in place of what was typed, plus a space. It uses <code>execCommand('insertText')</code>, which keeps undo: <kbd>Ctrl</kbd>+<kbd>Z</kbd> brings back the typed <code>@pr</code>.</td></tr>
+          <tr><th>Placing the list</th><td>The script reads the rectangle of the trigger character from the painted layer with a <code>Range</code> and moves a zero-width anchor there. The classic alternative is a hidden mirror <code>&lt;div&gt;</code> that copies the textarea’s styles (the approach behind Tribute-style libraries); here the layer already exists.</td></tr>
+          <tr><th>Values callback</th><td><code>values(query)</code> returns an array or a promise of one; the demo uses arrays, and a counter drops any answer that is not the newest. For a server, add an <code>AbortController</code> and the loading and error states from the Mention Editor.</td></tr>
+          <tr><th>Caret moves</th><td>Clicking or pressing ←, → or Home/End re-reads the caret, so the list opens when the caret lands at the end of <code>@ma</code> and closes when it leaves.</td></tr>
+          <tr><th>Esc</th><td>Closes the list and keeps it closed for that trigger.</td></tr>
+          <tr><th>Growing</th><td><code>field-sizing: content</code> keeps the textarea as tall as its text, so the painted layer needs no scroll syncing. With a maximum height the textarea would scroll and the layers would drift; sync <code>scrollTop</code> if you add one.</td></tr>
+          <tr><th>Not here</th><td>Chips, deleting a mention as one unit, and showing a person’s display name instead of their handle. Those need a document model: see the Mention Editor.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th>Typing</th><td>Filters the list; the first match is active.</td></tr>
+          <tr><th><kbd>↓</kbd> <kbd>↑</kbd></th><td>Move the active option, wrapping. Only while the list is open.</td></tr>
+          <tr><th><kbd>Enter</kbd> <kbd>Tab</kbd></th><td>Insert the active option.</td></tr>
+          <tr><th><kbd>Esc</kbd></th><td>Close the list; the text stays.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>This is the combobox pattern with a textarea as the field: focus stays in it, <code>aria-expanded</code> and <code>aria-controls</code> describe the list and <code>aria-activedescendant</code> (by element reference) names the active option. APG documents the single-line text input; the multi-line case is our adaptation.</li>
+          <li>The painted layer is <code>aria-hidden</code> and the tint is decoration: a mention is still just its typed text, so nothing depends on seeing the color.</li>
+          <li>Counts are announced through a polite status region.</li>
+          <li>Because the text is plain, spell check, dictation, browser translation and the system’s text services all behave normally.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

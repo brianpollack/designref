@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Material 3 Mentions</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/rich-text-editors/material-3-mentions">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<!-- A shared note with a comment field. Same two-layer textarea as the Textarea Mentions page. -->
+<div class="app">
+  <h1 class="app-title">Lisbon trip</h1>
+
+  <div class="m3m-field">
+    <label class="m3m-label" for="m3m">Comment</label>
+    <div class="m3m-box">
+      <div class="m3m-layer m3m-paint" aria-hidden="true"></div>
+      <textarea class="m3m-layer m3m-input" id="m3m" rows="3" spellcheck="false"
+        role="combobox" aria-autocomplete="list" aria-expanded="false" aria-haspopup="listbox" aria-controls="m3m-list"
+        aria-describedby="m3m-help" placeholder="Say something"></textarea>
+    </div>
+    <p class="m3m-help" id="m3m-help">Type @ to mention a person, # to link a task</p>
+  </div>
+
+  <p class="app-label">Rendered</p>
+  <div class="m3m-out" id="m3m-out"></div>
+</div>
+
+<div class="m3m-anchor"></div>
+<div class="m3m-pop" id="m3m-pop" popover="manual">
+  <ul class="m3m-menu" id="m3m-list" role="listbox" aria-label="Suggestions" tabindex="-1"></ul>
+</div>
+<output class="sr-only" id="m3m-status"></output>
+<!-- Icons the script adds later: referenced once here so the sprite includes them. -->
+<svg class="sr-only" aria-hidden="true"><use href="#i-person"/><use href="#i-group"/><use href="#i-task_alt"/></svg>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Material 3 roles used here (values from ColorLightTokens.kt and ColorDarkTokens.kt) ---- */
+:root {
+  color-scheme: light dark;
+  --md-sys-color-surface: light-dark(#FEF7FF, #141218);
+  --md-sys-color-surface-container-low: light-dark(#F7F2FA, #1D1B20);
+  --md-sys-color-on-surface: light-dark(#1D1B20, #E6E0E9);
+  --md-sys-color-on-surface-variant: light-dark(#49454F, #CAC4D0);
+  --md-sys-color-outline: light-dark(#79747E, #938F99);
+  --md-sys-color-primary: light-dark(#6750A4, #D0BCFF);
+  --md-sys-color-secondary: light-dark(#625B71, #CCC2DC);
+  --md-sys-color-secondary-container: light-dark(#E8DEF8, #4A4458);
+  --md-sys-color-on-secondary-container: light-dark(#1D192B, #E8DEF8);
+
+  /* @group Outlined text field */
+  --m3m-radius: 4px;                                        /* Container corner (ContainerShape: CornerExtraSmall) */
+  --m3m-outline: 1px;                                       /* Outline, resting (OutlineWidth) */
+  --m3m-focus-outline: 3px;                                 /* Outline when focused (FocusOutlineWidth) */
+  --m3m-pad: 16px;                                          /* Text padding, start and end (TextFieldPadding) */
+  --m3m-outline-color: var(--md-sys-color-outline);         /* Outline (OutlineColor: outline) */
+  --m3m-focus-color: var(--md-sys-color-primary);           /* Outline, label and caret when focused (primary) */
+  --m3m-input-color: var(--md-sys-color-on-surface);        /* Entered text, BodyLarge: 16px, line height 24px, weight 400 (on-surface) */
+  --m3m-label-color: var(--md-sys-color-on-surface-variant);   /* Label, placeholder and supporting text (on-surface-variant) */
+  --m3m-label-size: 12px;                                   /* Floated label and supporting text, line height 16px */
+  --m3m-support-gap: 4px;                                   /* Space above the supporting text (SupportingTopPadding) */
+  --m3m-min-h: 96px;                                        /* Minimum height: three 24px lines plus padding (ours; M3’s field is 56px for one line) */
+
+  /* @group Menu (StandardMenuTokens, SegmentedMenuTokens) */
+  --m3m-menu-container: var(--md-sys-color-surface-container-low);   /* Container fill (SurfaceContainerLow) */
+  --m3m-menu-shape: 16px;                                   /* Container corners (Large) */
+  --m3m-menu-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 6px 2px rgb(0 0 0 / 0.15);   /* Elevation level 2 */
+  --m3m-menu-w: 300px;                                      /* Width (ours: Compose’s menu is 112–280dp, wider here for task titles) */
+  --m3m-menu-pad: 4px;                                      /* Inset of items from the container edge (GroupPadding) */
+  --m3m-rows: 4;                                            /* Rows shown before the list scrolls */
+
+  /* @group Menu item */
+  --m3m-item-h: 60px;                                       /* Row height with supporting text (44px without) */
+  --m3m-item-px: 16px;                                      /* Leading and trailing padding (ItemLeadingSpace, ItemTrailingSpace) */
+  --m3m-item-py: 8px;                                       /* Top and bottom padding (ItemTopSpace, ItemBottomSpace) */
+  --m3m-gap: 12px;                                          /* Icon to label, label to trailing text (ItemBetweenSpace) */
+  --m3m-icon: 20px;                                         /* Leading icon */
+  --m3m-item-shape: 4px;                                    /* Item corners (ExtraSmall) */
+  --m3m-label-color-item: var(--md-sys-color-on-surface);   /* Label, BodyLarge: 16px, line height 24px, tracking 0.5px (OnSurface) */
+  --m3m-support-color: var(--md-sys-color-on-surface-variant);   /* Supporting text, BodyMedium: 14px, line height 20px, tracking 0.25px; icons; trailing text LabelSmall: 11px, line height 16px, weight 500 (OnSurfaceVariant) */
+  --m3m-state-layer: 10%;                                   /* Active item layer in on-surface (focus state layer); pointer and keyboard share it (ours) */
+  --m3m-ring: 3px;                                          /* Active item focus indicator, drawn inside the item, in secondary */
+  --m3m-match: var(--md-sys-color-primary);                 /* Matched characters, weight 700 (ours) */
+
+  /* @group Mentions in text */
+  --m3m-mark: var(--md-sys-color-secondary-container);      /* Tint behind a finished mention that exists (SecondaryContainer) */
+  --m3m-link: var(--md-sys-color-primary);                  /* A mention once rendered, weight 500 (primary) */
+
+  /* @group Motion */
+  --m3m-dur: 150ms;                                         /* Fade in, the fast effects spring’s settle time; none with reduced motion */
+}
+
+/* ---- Outlined text field: label floated into the outline (always floated here: the field is a comment box with a hint) ---- */
+.m3m-field { position: relative; font-family: "Roboto Flex", Roboto, system-ui, sans-serif; }
+.m3m-box {
+  display: grid;
+  border: var(--m3m-outline) solid var(--m3m-outline-color);
+  border-radius: var(--m3m-radius);
+  background: var(--md-sys-color-surface);
+}
+.m3m-box:hover { border-color: var(--md-sys-color-on-surface); }
+/* Focus thickens the outline to 3px without moving the text: the box border turns primary (1px) and the
+   field adds the other 2px as an inset shadow. The shadow is on the field itself, where focus lands. */
+.m3m-box:has(.m3m-input:focus) { border-color: var(--m3m-focus-color); }
+.m3m-input:focus {
+  box-shadow: inset 0 0 0 calc(var(--m3m-focus-outline) - var(--m3m-outline)) var(--m3m-focus-color);
+  border-radius: calc(var(--m3m-radius) - var(--m3m-outline));
+}
+.m3m-label {
+  position: absolute; z-index: 1; top: -8px; left: 12px; padding: 0 4px;
+  background: var(--md-sys-color-surface); color: var(--m3m-label-color);
+  font-size: var(--m3m-label-size); line-height: 16px; letter-spacing: 0.4px;
+}
+.m3m-field:has(.m3m-input:focus) .m3m-label { color: var(--m3m-focus-color); }
+.m3m-help { margin: var(--m3m-support-gap) 0 0; padding: 0 var(--m3m-pad); color: var(--m3m-label-color); font-size: var(--m3m-label-size); line-height: 16px; letter-spacing: 0.4px; }
+
+/* Two layers in one grid cell: identical metrics, or the tints drift off the words. */
+.m3m-layer {
+  grid-area: 1 / 1; box-sizing: border-box; margin: 0; padding: 16px var(--m3m-pad);
+  border: 0; font: inherit; font-size: 16px; line-height: 24px; letter-spacing: 0.5px;
+  white-space: pre-wrap; overflow-wrap: break-word;
+}
+.m3m-paint { color: transparent; pointer-events: none; }
+.m3m-paint mark { color: transparent; background: var(--m3m-mark); border-radius: 4px; }
+.m3m-input {
+  field-sizing: content; min-height: var(--m3m-min-h); resize: none; overflow: hidden;
+  background: none; color: var(--m3m-input-color); caret-color: var(--m3m-focus-color); outline: none;
+}
+.m3m-input::placeholder { color: var(--m3m-label-color); }
+
+.m3m-out { min-height: 3lh; font-family: "Roboto Flex", Roboto, system-ui, sans-serif; font-size: 16px; line-height: 24px; letter-spacing: 0.5px; overflow-wrap: anywhere; }
+.m3m-link { color: var(--m3m-link); font-weight: 500; }
+.m3m-out:empty::before { content: "Nothing yet"; color: var(--m3m-label-color); }
+
+/* ---- Menu ---- */
+.m3m-anchor { position: fixed; width: 0; pointer-events: none; }
+.m3m-pop {
+  inset: auto; margin: 4px 0; padding: 0; border: 0; background: none; overflow: visible;
+  position-area: block-end span-inline-end;
+  position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  transition: display 80ms allow-discrete, overlay 80ms allow-discrete;
+}
+.m3m-menu {
+  width: var(--m3m-menu-w); max-width: calc(100vw - 16px); box-sizing: border-box;
+  max-height: calc(var(--m3m-item-h) * var(--m3m-rows) + var(--m3m-menu-pad) * 2);
+  margin: 0; padding: var(--m3m-menu-pad); list-style: none; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  background: var(--m3m-menu-container); border-radius: var(--m3m-menu-shape); box-shadow: var(--m3m-menu-shadow);
+  font-family: "Roboto Flex", Roboto, system-ui, sans-serif; user-select: none;
+  opacity: 0; transition: opacity 80ms linear;
+}
+.m3m-pop:popover-open .m3m-menu { opacity: 1; transition-duration: var(--m3m-dur); @starting-style { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .m3m-pop, .m3m-menu { transition: none; } }
+
+.m3m-menu [role="option"] {
+  position: relative; display: grid; grid-template-columns: var(--m3m-icon) minmax(0, 1fr) auto; align-items: center; column-gap: var(--m3m-gap);
+  min-height: var(--m3m-item-h); box-sizing: border-box; padding: var(--m3m-item-py) var(--m3m-item-px);
+  border-radius: var(--m3m-item-shape); color: var(--m3m-label-color-item); cursor: default;
+}
+/* Active item: a 10% layer of the content color, and the focus ring drawn inside. */
+.m3m-menu [role="option"][aria-selected="true"],
+.m3m-menu [role="option"]:focus-visible {                      /* the same look if an option ever takes real focus */
+  background: color-mix(in srgb, var(--md-sys-color-on-surface) var(--m3m-state-layer), transparent);
+  outline: var(--m3m-ring) solid var(--md-sys-color-secondary); outline-offset: calc(var(--m3m-ring) * -1);
+}
+.m3m-menu .icon { width: var(--m3m-icon); height: var(--m3m-icon); color: var(--m3m-support-color); }
+.m3m-main { display: grid; min-width: 0; }
+.m3m-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; line-height: 24px; letter-spacing: 0.5px; }
+.m3m-sub  { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--m3m-support-color); font-size: 14px; line-height: 20px; letter-spacing: 0.25px; }
+.m3m-trail { color: var(--m3m-support-color); font-size: 11px; line-height: 16px; font-weight: 500; letter-spacing: 0.5px; }
+.m3m-menu mark { background: none; color: var(--m3m-match); font-weight: 700; }
+.m3m-empty { margin: 0; padding: 16px; color: var(--m3m-support-color); font-size: 14px; line-height: 20px; letter-spacing: 0.25px; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (forced-colors: active) {
+  .m3m-paint mark { background: Mark; }
+  .m3m-menu [role="option"][aria-selected="true"] { outline-color: Highlight; }
+}
+
+/* ---- Demo surface (not part of the component) ---- */
+body { background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); font-family: "Roboto Flex", Roboto, system-ui, sans-serif; }
+.app { display: flex; flex-direction: column; gap: 12px; padding: 24px 16px 16px; }
+.app-title { margin: 0 0 8px; font-size: 22px; line-height: 28px; font-weight: 400; }
+.app-label { margin: 12px 0 0; font-size: 12px; line-height: 16px; letter-spacing: 0.5px; font-weight: 500; color: var(--m3m-label-color); }
+</style>
+
+<script type="text/plain" data-demo="js">
+// The same mechanism as the Textarea Mentions page (read its notes): a trigger regex before the caret,
+// a values() callback per character, a painted layer behind the textarea, execCommand to keep undo.
+// Only the data and the row markup differ: a leading icon, supporting text and a trailing status.
+
+const PEOPLE = [
+  { id: 'mara',  label: 'Mara Kim',    sub: 'Engineering' },
+  { id: 'theo',  label: 'Theo Park',   sub: 'Engineering' },
+  { id: 'ines',  label: 'Ines Duarte', sub: 'Design' },
+  { id: 'priya', label: 'Priya Raman', sub: 'Product' },
+  { id: 'trip',  label: 'Trip group',  sub: 'Group · 4 people', group: true },
+];
+const TASKS = [
+  { id: '12', label: 'Book flights to Lisbon',    trail: 'Open' },
+  { id: '14', label: 'Reserve tram 28 tickets',   trail: 'In progress' },
+  { id: '15', label: 'Pack the film camera',      trail: 'Open' },
+  { id: '17', label: 'Find a pastéis bakery',     trail: 'Done' },
+];
+function rank(items, q, fields) {
+  q = q.toLowerCase();
+  if (!q) return items;
+  const score = it => Math.min(...fields.map(f => {
+    const text = it[f].toLowerCase(), i = text.indexOf(q);
+    return i < 0 ? 9 : i === 0 ? 0 : /\W/.test(text[i - 1]) ? 1 : 2;
+  }));
+  return items.map(it => [score(it), it]).filter(([s]) => s < 9).sort((a, b) => a[0] - b[0]).map(([, it]) => it);
+}
+const TRIGGERS = {
+  '@': { noun: 'people', items: PEOPLE, values: q => rank(PEOPLE, q, ['id', 'label']) },
+  '#': { noun: 'tasks',  items: TASKS,  values: q => rank(TASKS, q, ['id', 'label']) },
+};
+
+const $ = s => document.querySelector(s);
+const ta = $('#m3m'), paintEl = $('.m3m-paint'), out = $('#m3m-out');
+const pop = $('#m3m-pop'), list = $('#m3m-list'), anchor = $('.m3m-anchor'), status = $('#m3m-status');
+let trig = null, shown = [], active = -1, dismissed = null, seq = 0;
+
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+function hl(text, q) {
+  const i = q ? text.toLowerCase().indexOf(q.toLowerCase()) : -1;
+  return i < 0 ? esc(text) : `${esc(text.slice(0, i))}<mark>${esc(text.slice(i, i + q.length))}</mark>${esc(text.slice(i + q.length))}`;
+}
+
+const TOKEN = /(^|\s)([@#])([\w./-]+)/g;
+const known = (ch, id) => TRIGGERS[ch].items.some(i => i.id === id);
+/** Escape `text`, wrapping every known mention in wrap(token): one function for both layers. */
+function decorate(text, wrap) {
+  let html = '', last = 0;
+  for (const m of text.matchAll(TOKEN)) {
+    if (!known(m[2], m[3])) continue;
+    const start = m.index + m[1].length, end = start + m[2].length + m[3].length;
+    html += esc(text.slice(last, start)) + wrap(text.slice(start, end));
+    last = end;
+  }
+  return html + esc(text.slice(last));
+}
+function render() {
+  const v = ta.value;
+  paintEl.innerHTML = decorate(v, t => `<mark>${esc(t)}</mark>`) + '​';
+  out.innerHTML = decorate(v, t => `<span class="m3m-link">${esc(t)}</span>`).replace(/\n/g, '<br>');
+}
+
+function findTrigger() {
+  if (ta.selectionStart !== ta.selectionEnd) return null;
+  const before = ta.value.slice(0, ta.selectionStart);
+  const m = /(^|\s)([@#])([\w./-]{0,24})$/.exec(before);
+  return m && { from: before.length - m[2].length - m[3].length, to: before.length, char: m[2], query: m[3] };
+}
+/** Viewport rectangle of the character at `index`, read from the painted layer. */
+function rectAt(index) {
+  const walker = document.createTreeWalker(paintEl, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(), pos = 0; n; pos += n.length, n = walker.nextNode()) {
+    if (index < pos + n.length) {
+      const r = new Range();
+      r.setStart(n, index - pos); r.setEnd(n, index - pos + 1);
+      return r.getBoundingClientRect();
+    }
+  }
+}
+
+async function update() {
+  const t = findTrigger();
+  if (!t) { dismissed = null; return close(); }
+  if (dismissed === t.from) return;
+  trig = t;
+  const mine = ++seq;                                        // only the newest answer may draw
+  const found = await TRIGGERS[t.char].values(t.query);
+  if (mine !== seq || !trig) return;
+  shown = found.slice(0, 12);
+  list.replaceChildren(...shown.map(row), ...(shown.length ? [] : [empty(t)]));
+  const b = rectAt(t.from);
+  Object.assign(anchor.style, { left: `${b.left}px`, top: `${b.top}px`, height: `${b.height}px` });
+  if (!pop.matches(':popover-open')) pop.showPopover({ source: anchor });
+  ta.ariaExpanded = 'true';
+  setActive(shown.length ? 0 : -1);
+  status.textContent = shown.length ? `${shown.length} ${TRIGGERS[t.char].noun}` : `No ${TRIGGERS[t.char].noun}`;
+}
+function close() {
+  seq++; trig = null;
+  if (pop.matches(':popover-open')) pop.hidePopover();
+  ta.ariaExpanded = 'false'; ta.ariaActiveDescendantElement = null;
+}
+/** One row: [icon] [label over supporting text] [trailing status]. */
+function row(it) {
+  const li = document.createElement('li');
+  li.role = 'option';
+  li.innerHTML = trig.char === '@'
+    ? `<svg class="icon" aria-hidden="true"><use href="#i-${it.group ? 'group' : 'person'}"/></svg>
+       <span class="m3m-main"><span class="m3m-name">${hl(it.label, trig.query)}</span><span class="m3m-sub">@${hl(it.id, trig.query)} · ${esc(it.sub)}</span></span>`
+    : `<svg class="icon" aria-hidden="true"><use href="#i-task_alt"/></svg>
+       <span class="m3m-main"><span class="m3m-name">${hl(it.label, trig.query)}</span><span class="m3m-sub">#${hl(it.id, trig.query)}</span></span>
+       <span class="m3m-trail">${esc(it.trail)}</span>`;
+  return li;
+}
+const empty = t => Object.assign(document.createElement('p'), { className: 'm3m-empty', textContent: `No ${TRIGGERS[t.char].noun} match “${t.query}”` });
+
+function setActive(i) {
+  const opts = [...list.querySelectorAll('[role=option]')];
+  opts.forEach(o => o.ariaSelected = null);
+  active = opts.length ? (i + opts.length) % opts.length : -1;
+  const o = opts[active];
+  if (o) o.ariaSelected = 'true';
+  ta.ariaActiveDescendantElement = o ?? null;
+  o?.scrollIntoView({ block: 'nearest', container: 'nearest' });
+}
+function choose(item) {
+  const t = trig;
+  if (!t || !item) return;
+  ta.setSelectionRange(t.from, t.to);
+  document.execCommand('insertText', false, t.char + item.id + ' ');
+  close();
+}
+
+ta.addEventListener('input', () => { render(); update(); });
+ta.addEventListener('keyup', e => { if (/^(Arrow(Left|Right)|Home|End)$/.test(e.key)) update(); });
+ta.addEventListener('click', update);
+ta.addEventListener('blur', close);
+ta.addEventListener('keydown', e => {
+  if (!pop.matches(':popover-open')) return;
+  const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+  if (step) { e.preventDefault(); setActive(active + step); }
+  else if ((e.key === 'Enter' || e.key === 'Tab') && active >= 0) { e.preventDefault(); choose(shown[active]); }
+  else if (e.key === 'Escape') { e.preventDefault(); dismissed = trig?.from ?? null; close(); }
+});
+list.addEventListener('pointermove', e => {
+  const i = [...list.children].indexOf(e.target.closest('[role=option]'));
+  if (i >= 0 && i !== active) setActive(i);
+});
+pop.addEventListener('mousedown', e => e.preventDefault());
+list.addEventListener('click', e => {
+  const i = [...list.children].indexOf(e.target.closest('[role=option]'));
+  if (i >= 0) choose(shown[i]);
+});
+render();
+</script>
+
+<script type="text/plain" data-demo="pin">
+// At rest: a comment with a finished mention and "#1" typed at the end, so the task list is open.
+{
+  const field = document.getElementById('m3m');
+  field.value = 'Thanks @mara! Can you also look at #1';
+  field.setSelectionRange(field.value.length, field.value.length);
+  field.dispatchEvent(new Event('input', { bubbles: true }));
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="440" data-hint="Click the field and type @ or #. Finished mentions that exist are tinted."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv">
+        <tbody>
+          <tr><th>Outlined field</th><td>Material 3’s outlined text field: a 1px outline that becomes 3px and primary when focused, 4px corners, 16px side padding, body large text. The label sits in the outline, always floated here, since a comment box has a hint to show; supporting text sits 4px below.</td></tr>
+          <tr><th>Multi-line</th><td>M3’s field is 56px for one line. This one grows from three lines (96px) with <code>field-sizing</code>; the outline and label behave as in the single-line field. That height is ours.</td></tr>
+          <tr><th>Menu</th><td>M3’s vertical menu: surface-container-low, 16px corners, level 2 elevation, 4px inset. Wider than Compose’s default so task titles fit.</td></tr>
+          <tr><th>Item</th><td>A 20px leading icon, the name in body large with supporting text in body medium under it, and optional trailing text in label small (a task’s status). 60px high with supporting text; 16px side padding; 12px between parts.</td></tr>
+          <tr><th>Active item</th><td>A 10% layer of the content color and the 3px focus ring inside the item. Pointer and keyboard share it, so there is one highlight. Material uses separate hover (8%) and focus layers; merging them is ours, and it is the choice that fits a combobox.</td></tr>
+          <tr><th>Mention in text</th><td>A finished mention that exists is tinted secondary-container behind the text, and rendered in primary.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv">
+        <tbody>
+          <tr><th>Mechanism</th><td>Identical to the Textarea Mentions page: the text is the document (<code>@mara</code>, <code>#14</code>), a regex finds a trigger ending at the caret after whitespace, a <code>values(query)</code> callback supplies the rows, a painted layer behind the field tints finished mentions and locates the trigger for the menu, and <code>execCommand('insertText')</code> keeps undo.</td></tr>
+          <tr><th>Choosing</th><td><kbd>Enter</kbd>, <kbd>Tab</kbd> or a click replaces the typed trigger with <code>@mara </code> or <code>#14 </code>.</td></tr>
+          <tr><th>Dismissing</th><td><kbd>Esc</kbd>, blur, or moving the caret off the trigger. <kbd>Esc</kbd> keeps it closed for that trigger.</td></tr>
+          <tr><th>Motion</th><td>Fades in over 150ms, the fast effects spring’s settle time on the Expressive menu page. Material opens its menus with a scale as well; a mention list is placed at the caret, so a scale from a corner would look off, and this page leaves it out. No motion with reduced motion.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>↓</kbd> <kbd>↑</kbd></th><td>Move the active item, wrapping. Only while the menu is open.</td></tr>
+          <tr><th><kbd>Enter</kbd> <kbd>Tab</kbd></th><td>Insert the active item.</td></tr>
+          <tr><th><kbd>Esc</kbd></th><td>Close the menu; the text stays.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>The field is the combobox (focus stays in it; <code>aria-activedescendant</code> by element reference names the active item). The hint text is tied to it with <code>aria-describedby</code>. Counts go to a polite status region.</li>
+          <li>The status of a task is text (“Open”, “In progress”, “Done”), never color alone.</li>
+          <li>See the Rules check for the measured target size and contrast in this demo.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

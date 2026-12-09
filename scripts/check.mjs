@@ -108,6 +108,12 @@ for (const section of C.sections) {
         if (!st) fail(`${dir}/${k.id}: stack "${k.stack}" is not in catalog.js STACKS`);
         else if (!existsSync(join(ROOT, st.script))) fail(`${dir}/${k.id}: stack script ${st.script} is missing`);
       }
+      for (const lib of k.libs ?? []) {
+        // A lib's vendored script must exist, or the demo has no library to run.
+        const l = C.LIBS?.[lib];
+        if (!l) fail(`${dir}/${k.id}: lib "${lib}" is not in catalog.js LIBS`);
+        else if (!existsSync(join(ROOT, l.script))) fail(`${dir}/${k.id}: lib script ${l.script} is missing`);
+      }
       const documented = (html.match(/--[\w-]+\s*:[^;]+;[ \t]*\/\*/g) ?? []).length;
       if (!documented) fail(`${dir}/${k.id}: no documented tokens (spec table would be empty)`);
       tokens += documented;

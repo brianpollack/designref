@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flowchart</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/flow-diagrams/flowchart">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<!-- A process with two conditions and two loops, drawn in SVG. Each shape means one thing: a pill starts or
+     ends, a rectangle is an action, a diamond asks a question. Steps are numbered so text can refer to them
+     ("go to step 2"); a dashed line returns to an earlier step. The text version below is the same chart as a list. -->
+<div class="app">
+  <figure class="fc">
+    <svg class="fc-svg" viewBox="0 0 480 668" role="img" aria-labelledby="fc-title fc-desc">
+      <title id="fc-title">Review a pull request</title>
+      <desc id="fc-desc">A flowchart with three steps and two conditions. Failed checks and requested changes each send the pull request back a step. The full chart is in the text version below.</desc>
+      <defs>
+        <!-- One arrowhead for every line; context-stroke takes the color of the line it ends. -->
+        <marker id="fc-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M0 0 10 5 0 10z" fill="context-stroke"/>
+        </marker>
+      </defs>
+
+      <!-- Lines first, so shapes sit on top of them -->
+      <g class="fc-edges">
+        <path d="M120 56V90"/>
+        <path d="M120 134V182"/>
+        <path d="M120 266V314"/>
+        <path d="M220 224H305"/>
+        <path class="fc-loop" d="M380 202V112H210"/>
+        <path d="M120 358V406"/>
+        <path d="M120 490V538"/>
+        <path d="M220 448H305"/>
+        <path class="fc-loop" d="M380 426V336H210"/>
+        <path d="M120 582V612"/>
+      </g>
+
+      <!-- Start -->
+      <g class="fc-node fc-term" transform="translate(40 16)"><rect width="160" height="40"/><text x="80" y="20">Pull request opened</text></g>
+
+      <!-- Step 1 and its condition -->
+      <g class="fc-node fc-step" transform="translate(30 90)"><rect width="180" height="44"/><text x="90" y="22">Run automated checks</text>
+        <g class="fc-badge"><circle r="11"/><text>1</text></g></g>
+      <g class="fc-node fc-decision" transform="translate(20 182)"><path d="M100 0 200 42 100 84 0 42z"/><text x="100" y="42">Checks pass?</text></g>
+      <text class="fc-label" x="132" y="296">Yes</text>
+      <text class="fc-label fc-label--mid" x="262" y="212">No</text>
+      <g class="fc-node fc-step" transform="translate(305 202)"><rect width="150" height="44"/><text x="75" y="22">Fix and push</text>
+        <g class="fc-badge"><circle r="12"/><text>1a</text></g></g>
+
+      <!-- Step 2 and its condition -->
+      <g class="fc-node fc-step" transform="translate(30 314)"><rect width="180" height="44"/><text x="90" y="22">Request review</text>
+        <g class="fc-badge"><circle r="11"/><text>2</text></g></g>
+      <g class="fc-node fc-decision" transform="translate(20 406)"><path d="M100 0 200 42 100 84 0 42z"/><text x="100" y="42">Approved?</text></g>
+      <text class="fc-label" x="132" y="520">Yes</text>
+      <text class="fc-label fc-label--mid" x="262" y="436">No</text>
+      <g class="fc-node fc-step" transform="translate(305 426)"><rect width="150" height="44"/><text x="75" y="22">Address comments</text>
+        <g class="fc-badge"><circle r="12"/><text>2a</text></g></g>
+
+      <!-- Step 3 and End -->
+      <g class="fc-node fc-step" transform="translate(30 538)"><rect width="180" height="44"/><text x="90" y="22">Merge</text>
+        <g class="fc-badge"><circle r="11"/><text>3</text></g></g>
+      <g class="fc-node fc-term" transform="translate(40 612)"><rect width="160" height="40"/><text x="80" y="20">Merged</text></g>
+    </svg>
+    <figcaption>Reviewing a pull request. Dashed lines go back to an earlier step. The same chart as a list follows.</figcaption>
+  </figure>
+
+  <!-- The same chart as an ordered list. Shown to everyone, not hidden: it is the long description. -->
+  <details class="fc-long">
+    <summary>Text version</summary>
+    <ol>
+      <li>Start: a pull request is opened.</li>
+      <li><strong>Step 1.</strong> Run automated checks.</li>
+      <li>Condition: do the checks pass? If yes, go to step 2. If no, <strong>step 1a</strong>: fix and push, then return to step 1.</li>
+      <li><strong>Step 2.</strong> Request review.</li>
+      <li>Condition: is it approved? If yes, go to step 3. If no, <strong>step 2a</strong>: address the comments, then return to step 2.</li>
+      <li><strong>Step 3.</strong> Merge.</li>
+      <li>End: the pull request is merged.</li>
+    </ol>
+  </details>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Line */
+  --fc-line-w: 1.5px;                                         /* Connector and shape outline width */
+  --fc-loop-dash: 5 4;                                        /* Dash of a line that returns to an earlier step: 5 on, 4 off */
+  --fc-radius: 8px;                                           /* Action rectangle corner radius; pills use a full radius */
+
+  /* @group Type */
+  --fc-size: 14px;                                            /* Text inside shapes, weight 500 */
+  --fc-label-size: 12px;                                      /* Yes and No on a line, weight 600 */
+  --fc-badge-size: 11px;                                      /* Step number, weight 700 */
+
+  /* @group Color */
+  --fc-bg: light-dark(#ffffff, #17181c);                      /* Page */
+  --fc-text: light-dark(#1c1d21, #ececef);                    /* Shape text and labels: 16.8:1 light, 15.1:1 dark */
+  --fc-muted: light-dark(#5d6169, #a0a4ae);                   /* Caption and list notes */
+  --fc-line: light-dark(#80858f, #838896);                    /* Lines and action outlines: 3.2:1 light, 5.0:1 dark on the page */
+  --fc-step-fill: light-dark(#f4f5f8, #23252b);               /* Action rectangle */
+  --fc-decision-fill: light-dark(#e6ecfd, #1f2a4d);           /* Decision diamond */
+  --fc-accent: light-dark(#2b59e0, #8ea6ff);                  /* Decision outline and step number: 5.8:1 light, 7.6:1 dark */
+  --fc-focus: light-dark(#2b59e0, #8ea6ff);                   /* Focus ring */
+}
+
+/* ---- Component ---- */
+.fc { margin: 0; }
+.fc-svg { display: block; width: 100%; max-width: 480px; height: auto; margin-inline: auto; overflow: visible; }
+
+/* Lines: solid forward, dashed back to an earlier step. Arrowheads come from the marker. */
+.fc-edges path { fill: none; stroke: var(--fc-line); stroke-width: var(--fc-line-w); marker-end: url(#fc-arrow); }
+.fc-edges .fc-loop { stroke-dasharray: var(--fc-loop-dash); }
+
+/* Shapes: each means one thing, so each has its own outline, not only its own color */
+.fc-node text { fill: var(--fc-text); font: 500 var(--fc-size) var(--fc-font); text-anchor: middle; dominant-baseline: central; }
+.fc-step rect { fill: var(--fc-step-fill); stroke: var(--fc-line); stroke-width: var(--fc-line-w); rx: var(--fc-radius); }
+.fc-decision path { fill: var(--fc-decision-fill); stroke: var(--fc-accent); stroke-width: var(--fc-line-w); stroke-linejoin: round; }
+.fc-term rect { fill: var(--fc-text); rx: 20px; }
+.fc-term text { fill: var(--fc-bg); }
+
+/* Step number: a filled dot on the shape's top-left corner */
+.fc-badge circle { fill: var(--fc-accent); }
+.fc-badge text { fill: var(--fc-bg); font: 700 var(--fc-badge-size) var(--fc-font); }
+
+/* Yes and No sit on the line, with a halo in the page color so the line never crosses the letters */
+.fc-label {
+  fill: var(--fc-text); font: 600 var(--fc-label-size) var(--fc-font);
+  paint-order: stroke; stroke: var(--fc-bg); stroke-width: 4px; stroke-linejoin: round;
+}
+.fc-label--mid { text-anchor: middle; }
+
+.fc figcaption { margin-top: 12px; color: var(--fc-muted); font: 400 13px/18px var(--fc-font); }
+
+/* The text version: the same chart as an ordered list */
+.fc-long { margin-top: 16px; font: 400 14px/20px var(--fc-font); }
+.fc-long summary { cursor: pointer; font-weight: 600; width: fit-content; border-radius: 4px; }
+.fc-long summary:focus-visible { outline: 2px solid var(--fc-focus); outline-offset: 2px; }
+.fc-long ol { margin: 10px 0 0; padding-inline-start: 22px; display: grid; gap: 6px; }
+.fc-long li::marker { color: var(--fc-muted); }
+
+/* Forced colors: outlines and text use system colors, and the pills keep a visible edge */
+@media (forced-colors: active) {
+  .fc-edges path, .fc-step rect, .fc-decision path { stroke: CanvasText; }
+  .fc-term rect { fill: Canvas; stroke: CanvasText; }
+  .fc-term text, .fc-badge text { fill: CanvasText; }
+  .fc-badge circle { fill: Canvas; stroke: CanvasText; }
+}
+
+/* ---- Demo surface (not part of the component) ---- */
+:root { --fc-font: system-ui, sans-serif; }
+body { margin: 0; background: var(--fc-bg); color: var(--fc-text); font: 400 15px/20px var(--fc-font); }
+.app { max-width: 640px; margin: 0 auto; padding: 20px 24px 32px; }
+</style>
+
+<script type="text/plain" data-demo="pin">
+{
+  // The rest state is in the markup: the text version is closed, the chart is shown.
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="800" data-hint="Open the text version under the chart."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Pill</th><td>Start or end. A flow has one start; it can have several ends.</td></tr>
+        <tr><th>Rectangle</th><td>An action: one verb and what it acts on. Numbered, so text can say “back to step 1”.</td></tr>
+        <tr><th>Diamond</th><td>A condition. The question is written inside as a question, and each way out is labelled with an answer.</td></tr>
+        <tr><th>Line and arrow</th><td>Direction of the flow. Solid goes forward; dashed returns to an earlier step. Lines enter at the top or side and leave at the bottom or side.</td></tr>
+        <tr><th>Label</th><td>Yes or No on the exits of a diamond, written on the line.</td></tr>
+        <tr><th>Text version</th><td>The same chart as an ordered list, with “if yes, go to step 2” written out.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Shape meanings follow the usual flowchart set: Mermaid’s documentation names a rectangle a process, a stadium a terminal point and a diamond a decision. The numbers are ours. The chart is a 480 × 668 SVG that scales with its container; text is 14px at that size.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Direction</th><td>Top to bottom for a short process on a narrow page; left to right when the chart is wide and has a few steps. Keep one direction through the whole chart.</td></tr>
+        <tr><th>Questions</th><td>The question goes in the diamond and the answers on the lines after it. A diamond is not a step: nothing is done in it. (Camunda’s BPMN guide uses the same convention.)</td></tr>
+        <tr><th>Loops</th><td>A return to an earlier step goes up the side, dashed, and enters the step from the side. It keeps the main path straight.</td></tr>
+        <tr><th>Size</th><td>Beyond about fifteen shapes, split it: a step that is itself a process becomes its own chart.</td></tr>
+        <tr><th>Not for</th><td>A fixed list of steps with no branches. A numbered list or a step indicator says that with less.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves to the text version summary.</td></tr>
+          <tr><th><kbd>Enter</kbd> <kbd>Space</kbd></th><td>Opens or closes the text version.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>A flowchart is a complex image. The SVG has <code>role="img"</code> with a short title and description, and the long description is the ordered list beside it.</li>
+          <li>The list is on the page for everyone, not hidden from sighted people. W3C’s guidance is that long descriptions help people with low vision and those new to the subject too. Place it next to the chart; a link to it is fine on a normal page.</li>
+          <li>Steps are numbered in the list and on the chart, so both read the same: “step 1a” is the same place in each.</li>
+          <li>The branches never rely on color. Diamonds have their own shape, loops are dashed, and every exit has the word Yes or No.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

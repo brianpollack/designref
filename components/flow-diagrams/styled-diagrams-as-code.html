@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Styled Diagrams as Code</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/flow-diagrams/styled-diagrams-as-code">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     This page loads Mermaid into each frame (catalog `libs: ['mermaid']`).
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<!-- The plain-text diagram, dressed. Same editor idea as Diagrams as Code, with the levers that change how a
+     diagram looks: native swimlanes, tone colors, icons, a look (neo, classic, hand-drawn) and a layout engine. -->
+<div class="app">
+  <div class="sd-bar">
+    <label class="sd-field">Example
+      <select id="sd-pick">
+        <option value="swimlane">Swimlane, with tones</option>
+        <option value="icons">Swimlane, with icons</option>
+        <option value="story">Vertical flow with icon markers</option>
+        <option value="arch">Architecture, with icons</option>
+        <option value="seq">Sequence, with colored groups</option>
+      </select>
+    </label>
+    <label class="sd-field">Look
+      <select id="sd-look">
+        <option value="">Default</option>
+        <option value="classic">Classic</option>
+        <option value="neo">Neo</option>
+        <option value="handDrawn">Hand-drawn</option>
+      </select>
+    </label>
+    <label class="sd-field">Layout
+      <select id="sd-layout">
+        <option value="">Default</option>
+        <option value="dagre">Dagre</option>
+        <option value="elk">ELK</option>
+      </select>
+    </label>
+    <p class="sd-status" id="sd-status" role="status">Ready</p>
+  </div>
+
+  <label class="sd-field sd-field--stack">Mermaid source
+    <textarea id="sd-src" class="sd-src" spellcheck="false" rows="10"></textarea>
+  </label>
+
+  <div class="sd-out" id="sd-out"></div>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Editor */
+  --sd-radius: 8px;                                           /* Editor and select corner radius */
+  --sd-pad: 10px;                                             /* Editor inner padding */
+  --sd-code-size: 13px;                                       /* Source: monospace, line height 20px */
+
+  /* @group Type */
+  --sd-label-size: 12px;                                      /* Field labels, weight 600, line height 16px */
+  --sd-status-size: 12px;                                     /* Status line, line height 16px */
+
+  /* @group Color: the $names the examples use */
+  --sd-bg: light-dark(#ffffff, #17181c);                      /* $bg Page and diagram nodes */
+  --sd-surface: light-dark(#f4f5f8, #23252b);                 /* $surface Lanes, groups and the editor */
+  --sd-text: light-dark(#1c1d21, #ececef);                    /* $text Text: 16.8:1 light, 15.1:1 dark */
+  --sd-muted: light-dark(#5d6169, #a0a4ae);                   /* $muted Labels and status: 6.3:1 light, 7.1:1 dark */
+  --sd-line: light-dark(#80858f, #838896);                    /* $line Lines and borders: 3.2:1 light, 5.0:1 dark */
+  --sd-accent: light-dark(#2b59e0, #8ea6ff);                  /* $accent Neutral steps and focus */
+  --sd-accent-bg: light-dark(#e6ecfd, #1f2a4d);               /* $accentBg Neutral fill */
+  --sd-ok: light-dark(#16703c, #4cc38a);                      /* $ok Good outcome */
+  --sd-ok-bg: light-dark(#e3f4ea, #17301f);                   /* $okBg Good fill */
+  --sd-warn: light-dark(#8a5a00, #f0b429);                    /* $warn Attention */
+  --sd-warn-bg: light-dark(#fbf0d8, #3a2d10);                 /* $warnBg Attention fill */
+  --sd-bad: light-dark(#c0362c, #ff8a80);                     /* $bad Failure, and the syntax error message */
+  --sd-bad-bg: light-dark(#fbe5e3, #3d1d1a);                  /* $badBg Failure fill */
+}
+
+/* ---- Component ---- */
+.sd-bar { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 16px; margin-bottom: 12px; }
+.sd-field { display: grid; gap: 4px; color: var(--sd-muted); font: 600 var(--sd-label-size)/16px var(--sd-font); }
+.sd-field--stack { margin-bottom: 16px; }
+.sd-field select { padding: 6px 8px; border: 1px solid var(--sd-line); border-radius: var(--sd-radius); background: var(--sd-surface); color: var(--sd-text); font: 400 14px/20px var(--sd-font); }
+.sd-status { margin: 0 0 0 auto; color: var(--sd-muted); font: 400 var(--sd-status-size)/16px var(--sd-font); max-inline-size: 100%; }
+.sd-status[data-error] { color: var(--sd-bad); }
+
+.sd-src { box-sizing: border-box; inline-size: 100%; field-sizing: content; min-block-size: 10lh; max-block-size: 22lh; padding: var(--sd-pad); border: 1px solid var(--sd-line); border-radius: var(--sd-radius); background: var(--sd-surface); color: var(--sd-text); font: 400 var(--sd-code-size)/20px ui-monospace, monospace; tab-size: 2; resize: vertical; }
+.sd-field select:focus-visible, .sd-src:focus-visible { outline: 2px solid var(--sd-accent); outline-offset: 1px; }
+
+.sd-out { display: grid; justify-items: center; }
+.sd-out svg { max-inline-size: 100%; block-size: auto; }
+
+/* ---- Demo surface (not part of the component) ---- */
+:root { --sd-font: system-ui, sans-serif; }
+body { margin: 0; background: var(--sd-bg); color: var(--sd-text); font: 400 15px/20px var(--sd-font); }
+.app { max-width: 760px; margin: 0 auto; padding: 20px 24px 28px; }
+</style>
+
+<script type="text/plain" data-demo="js">
+// ---- Examples. $names are this page's colors (see the Color tokens); they are swapped in before drawing so ----
+// ---- one source reads right in light and dark. Replace them with your own hex values when you copy.      ----
+const EXAMPLES = {
+  swimlane: `swimlane-beta LR
+  accTitle: Support escalation
+  accDescr: A customer request is triaged by support. If it needs a code change, engineering fixes it, and support sends the answer.
+  subgraph customer [Customer]
+    open[Open a request]
+    confirm[Confirm the fix]
+  end
+  subgraph support [Support]
+    triage{Known issue?}
+    answer[Send the answer]
+  end
+  subgraph eng [Engineering]
+    fix[Prepare a fix]
+  end
+  open --> triage
+  triage -->|Yes| answer
+  triage -->|No| fix --> answer
+  answer --> confirm
+  classDef ask fill:$accentBg,stroke:$accent,color:$text
+  classDef work fill:$warnBg,stroke:$warn,color:$text
+  classDef good fill:$okBg,stroke:$ok,color:$text
+  class triage ask
+  class fix work
+  class confirm good`,
+  icons: `swimlane-beta LR
+  accTitle: Bug report to fix
+  accDescr: A customer reports a bug, support checks it, and engineering fixes it. Each step has an icon.
+  subgraph customer [Customer]
+    report@{ icon: "lucide:message-square", form: "rounded", label: "Report" }
+    done@{ icon: "lucide:circle-check", form: "rounded", label: "Confirm" }
+  end
+  subgraph support [Support]
+    check@{ icon: "lucide:shield-check", form: "rounded", label: "Reproduce" }
+  end
+  subgraph eng [Engineering]
+    fix@{ icon: "lucide:bug", form: "rounded", label: "Fix" }
+    ship@{ icon: "lucide:rocket", form: "rounded", label: "Release" }
+  end
+  report --> check --> fix --> ship --> done
+  classDef tone fill:$accentBg,stroke:$accent,color:$text
+  class report,check,fix,ship,done tone`,
+  story: `flowchart TB
+  accTitle: Checkout incident
+  accDescr: A release raises errors, the on-call engineer is paged, the release is rolled back, and it is resolved.
+  rel@{ icon: "lucide:rocket", form: "rounded", label: "Release 2.41", pos: "b" }
+  err@{ icon: "lucide:bug", form: "rounded", label: "Errors rise", pos: "b" }
+  page@{ icon: "lucide:message-square", form: "rounded", label: "Engineer paged", pos: "b" }
+  back@{ icon: "lucide:rotate-ccw", form: "rounded", label: "Rollback", pos: "b" }
+  ok@{ icon: "lucide:circle-check", form: "rounded", label: "Resolved", pos: "b" }
+  rel -->|09:12| err -->|09:31| page -->|09:45| back -->|09:58| ok
+  classDef tone fill:$accentBg,stroke:$accent,color:$text
+  classDef bad fill:$badBg,stroke:$bad,color:$text
+  classDef good fill:$okBg,stroke:$ok,color:$text
+  class rel,page,back tone
+  class err bad
+  class ok good`,
+  arch: `architecture-beta
+  accTitle: Web app
+  accDescr: Customers reach a web app, which calls an API that reads a database.
+  group edge(cloud)[Edge]
+  group core(server)[Core]
+  service users(lucide:user)[Customers] in edge
+  service web(internet)[Web app] in edge
+  service api(server)[API] in core
+  service db(database)[Database] in core
+  users:R -- L:web
+  web:R -- L:api
+  api:B -- T:db`,
+  seq: `sequenceDiagram
+  accTitle: Sign in with a one-time code
+  accDescr: The browser asks the server for a code, the server mails it, and the browser sends it back.
+  box $accentBgRgb Customer
+    participant B as Browser
+  end
+  box $okBgRgb Our systems
+    participant S as Server
+    participant M as Mail
+  end
+  B->>S: Request code
+  rect $warnBgRgb
+    S->>M: Send code
+    M-->>B: Email with code
+  end
+  B->>S: Submit code
+  S-->>B: Signed in`,
+};
+
+// ---- Icons: a small Lucide set registered as an Iconify-style pack, so "lucide:bug" works in any diagram. ----
+// Each body is the icon's inner SVG; the wrapper gives them Lucide's stroke style in the node's text color.
+const wrap = (body) => `<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</g>`;
+const LUCIDE = {
+  'user': `<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>`,
+  'mail': `<path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/>`,
+  'message-square': `<path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/>`,
+  'bug': `<path d="M12 20v-9"/><path d="M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4z"/><path d="M14.12 3.88 16 2"/><path d="M21 21a4 4 0 0 0-3.81-4"/><path d="M21 5a4 4 0 0 1-3.55 3.97"/><path d="M22 13h-4"/><path d="M3 21a4 4 0 0 1 3.81-4"/><path d="M3 5a4 4 0 0 0 3.55 3.97"/><path d="M6 13H2"/><path d="m8 2 1.88 1.88"/><path d="M9 7.13V6a3 3 0 1 1 6 0v1.13"/>`,
+  'rocket': `<path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09"/><path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05"/>`,
+  'server': `<rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/>`,
+  'git-pull-request': `<circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><line x1="6" x2="6" y1="9" y2="21"/>`,
+  'shield-check': `<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>`,
+  'rotate-ccw': `<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>`,
+  'circle-check': `<circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/>`,
+  'package': `<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/>`,
+  'clock': `<path d="M12 6v6l4 2"/><circle cx="12" cy="12" r="10"/>`
+};
+mermaid.registerIconPacks([{
+  name: 'lucide',
+  icons: { prefix: 'lucide', width: 24, height: 24, icons: Object.fromEntries(Object.entries(LUCIDE).map(([k, body]) => [k, { body: wrap(body) }])) },
+}]);
+
+const $ = (id) => document.getElementById(id);
+const pick = $('sd-pick'), look = $('sd-look'), layout = $('sd-layout'), src = $('sd-src'), out = $('sd-out'), status = $('sd-status');
+
+// ---- Colors: resolve each token (they hold light-dark() as text) by painting it on a probe element. ----
+const probe = document.createElement('i');
+document.body.append(probe);
+const rgb = (name) => { probe.style.color = `var(--sd-${name})`; return getComputedStyle(probe).color; };
+const hex = (c) => '#' + c.match(/\d+/g).slice(0, 3).map((n) => (+n).toString(16).padStart(2, '0')).join('');
+const NAMES = { bg: 'bg', surface: 'surface', text: 'text', muted: 'muted', line: 'line', accent: 'accent', accentBg: 'accent-bg', ok: 'ok', okBg: 'ok-bg', warn: 'warn', warnBg: 'warn-bg', bad: 'bad', badBg: 'bad-bg' };
+const HEX = {}, RGB = {};
+for (const [k, v] of Object.entries(NAMES)) { RGB[k] = rgb(v); HEX[k] = hex(RGB[k]); }
+probe.remove();
+// $okBg -> #e3f4ea ; $okBgRgb -> rgb(227,244,234) (sequence box and rect take rgb(), not hex).
+const paint = (text) => text.replace(/\$(\w+?)(Rgb)?\b/g, (m, k, r) => (r ? RGB[k]?.replace(/\s/g, '') : HEX[k]) ?? m);
+
+const dark = getComputedStyle(document.documentElement).colorScheme === 'dark' || matchMedia('(prefers-color-scheme: dark)').matches;
+mermaid.initialize({
+  startOnLoad: false, securityLevel: 'strict',
+  theme: 'base',   // the one theme that takes themeVariables in full
+  themeVariables: {
+    darkMode: dark, fontFamily: getComputedStyle(document.body).fontFamily,
+    background: HEX.bg, primaryColor: HEX.bg, primaryTextColor: HEX.text, primaryBorderColor: HEX.line,
+    secondaryColor: HEX.accentBg, tertiaryColor: HEX.bg, lineColor: HEX.line, textColor: HEX.text,
+    noteBkgColor: HEX.accentBg, noteTextColor: HEX.text, noteBorderColor: HEX.accent, edgeLabelBackground: HEX.bg,
+    // Lanes and groups are tinted bands; nodes sit on them in the page color.
+    clusterBkg: HEX.surface, clusterBorder: HEX.line,
+    archEdgeColor: HEX.line, archEdgeArrowColor: HEX.line, archGroupBorderColor: HEX.line,
+  },
+});
+
+// ---- Render. Look and Layout are added as front matter, unless the source has its own. ----
+const withConfig = (text) => {
+  if (/^\s*---/.test(text) || (!look.value && !layout.value)) return text;
+  const lines = ['---', 'config:'];
+  if (look.value) lines.push(`  look: ${look.value}`);
+  if (layout.value) lines.push(`  layout: ${layout.value}`);
+  return [...lines, '---', text].join('\n');
+};
+
+let n = 0, timer;
+async function draw() {
+  const text = withConfig(paint(src.value));
+  try {
+    await mermaid.parse(text);
+    const { svg } = await mermaid.render(`sd-svg-${++n}`, text);
+    out.innerHTML = svg;
+    status.removeAttribute('data-error');
+    status.textContent = 'Rendered';
+  } catch (e) {
+    // Mermaid can leave a half-built error node in <body>; remove it.
+    document.querySelectorAll('[id^="dsd-svg-"], [id^="sd-svg-"]').forEach((el) => { if (!out.contains(el)) el.remove(); });
+    status.dataset.error = '';
+    const lines = String(e.message ?? e).split('\n').filter(Boolean);
+    status.textContent = lines.length > 1 ? `${lines[0]} ${lines.at(-1)}` : lines[0];
+  }
+}
+
+// Debounce typing so a long diagram is not rebuilt on every key.
+src.addEventListener('input', () => { status.textContent = 'Rendering…'; clearTimeout(timer); timer = setTimeout(draw, 300); });
+pick.addEventListener('change', () => { src.value = EXAMPLES[pick.value]; draw(); });
+look.addEventListener('change', draw);
+layout.addEventListener('change', draw);
+
+src.value = EXAMPLES.swimlane;
+draw();
+</script>
+
+<script type="text/plain" data-demo="pin">
+{
+  // Rest state: the swimlane example, rendered by the demo script.
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="1100" data-hint="Change the example, the look and the layout. The code keeps its $colors."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Lanes</th><td>Mermaid draws swimlanes natively, from 11.16: <code>swimlane-beta</code>, then one <code>subgraph</code> per lane. A node belongs to one lane; an arrow across a lane border is the handoff. It is in beta, so the syntax may still change.</td></tr>
+        <tr><th>Tones</th><td><code>classDef</code> names a fill, stroke and text color; <code>class</code> applies it. Four tones here: neutral, attention, good, failure.</td></tr>
+        <tr><th>Icons</th><td>An icon node: <code>id@{ icon: "pack:name", form: "rounded", label: "…" }</code>. The pack is registered once, from your own icons or an Iconify set; this page registers a few from Lucide.</td></tr>
+        <tr><th>Look</th><td>Classic is the older boxy style, neo the newer softer one, hand-drawn a sketch. A diagram can set its own in front matter.</td></tr>
+        <tr><th>Layout</th><td>Dagre is the older layered layout; ELK is bundled since Mermaid 12 and handles dense graphs better. Set <code>layout: elk</code> in front matter.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">The editor is ours. The diagrams take the page’s colors through Mermaid’s <code>base</code> theme and the <code>$names</code> in the source, so both frames match. Mermaid 12.4.1 (MIT) is vendored.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>What each tool can style</h2>
+      <table class="kv long-keys wrap-cells">
+        <thead><tr><th>Tool</th><th>Color and style</th><th>Icons</th><th>Look</th><th>Layout</th><th>Swimlanes</th></tr></thead>
+        <tbody>
+          <tr><th>Mermaid</th><td><code>classDef</code>, <code>linkStyle</code>, themes, <code>themeVariables</code> on the <code>base</code> theme</td><td>Icon nodes and architecture icons from registered Iconify packs; Font Awesome</td><td>classic, neo, handDrawn</td><td>dagre, ELK, and others</td><td>Native <code>swimlane-beta</code> (beta)</td></tr>
+          <tr><th>PlantUML</th><td>Color on swimlanes, partitions and arrows; <code>skinparam</code> and <code>&lt;style&gt;</code> blocks</td><td>Sprites in text; OpenIconic <code>&lt;&amp;person&gt;</code> in creole text</td><td>Through style blocks</td><td>Graphviz-based</td><td><code>|Lane|</code> in the activity diagram, with a color per lane</td></tr>
+          <tr><th>D2</th><td><code>style.fill</code>, stroke, dash, shadow, 3D, border radius, fill patterns, themes by id, a dark theme</td><td><code>icon:</code> with a URL or file; a hosted set at icons.d2lang.com</td><td>Normal or <code>--sketch</code></td><td>dagre, ELK, TALA</td><td>No swimlane type in the docs read; containers and grids are the nearest</td></tr>
+        </tbody>
+      </table>
+      <p class="spec-note">Read from each tool’s own documentation (see Sources). Only Mermaid runs on this page.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>The same swimlane, three ways</h2>
+      <div class="prose">
+        <p>Customer reports, support triages, engineering fixes, customer confirms. Each is written from the tool’s documentation; the Mermaid one is what the editor above runs.</p>
+        <h3>Mermaid</h3>
+<pre><code>swimlane-beta LR
+  subgraph customer [Customer]
+    report[Report a problem]
+    confirm[Confirm the fix]
+  end
+  subgraph support [Support]
+    triage{Reproducible?}
+  end
+  subgraph eng [Engineering]
+    fix[Fix the bug]
+  end
+  report --&gt; triage
+  triage --&gt;|Yes| fix --&gt; confirm
+  triage -.-&gt;|No| report
+  classDef work fill:#fbf0d8,stroke:#8a5a00
+  class fix work</code></pre>
+        <h3>PlantUML activity</h3>
+<pre><code>@startuml
+|#palegreen|Customer|
+start
+:Report a problem;
+|#lightblue|Support|
+if (Reproducible?) then (yes)
+  |#lightyellow|Engineering|
+  :Fix the bug;
+  |Customer|
+  :Confirm the fix;
+else (no)
+  |Customer|
+  :Add details;
+endif
+stop
+@enduml</code></pre>
+        <h3>D2</h3>
+<pre><code>direction: right
+
+customer: Customer {
+  style.fill: "#e3f4ea"
+  report: Report a problem
+  confirm: Confirm the fix
+}
+support: Support {
+  style.fill: "#e6ecfd"
+  triage: Reproducible? {shape: diamond}
+}
+eng: Engineering {
+  style.fill: "#fbf0d8"
+  fix: Fix the bug {icon: https://example.com/bug.svg}
+}
+
+customer.report -&gt; support.triage
+support.triage -&gt; eng.fix: yes
+eng.fix -&gt; customer.confirm</code></pre>
+        <p>The D2 lanes are containers, placed by the layout engine, so they are groups and not guaranteed straight bands. Swap the example icon URL for a real one.</p>
+      </div>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Colors in code</th><td>Hex in <code>classDef</code>, <code>rgb()</code> in a sequence <code>box</code> and <code>rect</code> (a <code>#</code> starts a comment there). Mermaid’s docs say only hex works in <code>themeVariables</code>.</td></tr>
+        <tr><th>Look</th><td>Set per diagram in front matter (<code>config: look: handDrawn</code>) or for every diagram in <code>mermaid.initialize</code>. Swimlane, flowchart, class, state, ER and sequence diagrams default to <code>neo</code> since Mermaid 12.</td></tr>
+        <tr><th>Icons</th><td>Without a registered pack an icon node cannot draw. Register once, before rendering. Packs load only when a diagram uses them. Static renderers such as GitHub’s do not run your registration, so icon packs suit pages you host.</td></tr>
+        <tr><th>Layout</th><td>Layout changes where nodes land, not what the diagram says. If a lane order matters, keep dagre and check; try ELK when arrows cross too much.</td></tr>
+        <tr><th>Beta</th><td><code>swimlane-beta</code> and <code>architecture-beta</code> may change. Pin the Mermaid version, as this site does.</td></tr>
+        <tr><th>When to hand-draw</th><td>When a diagram must match a brand exactly, draw it as SVG with its own text version (see Swimlane Diagram). When it must live in a repository and stay editable as text, use these tools.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves through Example, Look, Layout and the editor.</td></tr>
+          <tr><th><kbd>↑</kbd> <kbd>↓</kbd></th><td>Change the choice while a list has focus.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>Every example carries <code>accTitle</code> and <code>accDescr</code>, which Mermaid writes into the SVG as its title and description. Add the long description as text beside it for a complex flow.</li>
+          <li>Tone is never the only signal. Failure and success steps also have a label or an icon; a lane is also its name.</li>
+          <li>The hand-drawn look is harder to read for some people. Keep it for sketches, not for the final version.</li>
+          <li>Check contrast of any color you pick: the page’s colors meet 3:1 for lines and 4.5:1 for text.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

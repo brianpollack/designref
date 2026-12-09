@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flow Diagrams & Timelines</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+</head>
+<!-- Category page. Title, summary and the concept list come from assets/catalog.js. -->
+<body data-page="components/flow-diagrams">
+  <main>
+    <div class="page">
+      <header class="page-header" data-auto></header>
+
+      <section data-concepts></section>
+
+      <section class="ruled">
+        <h2>Choosing one</h2>
+        <table class="kv long-keys">
+          <thead><tr><th>When you need to show…</th><th>Reach for</th></tr></thead>
+          <tbody>
+            <tr><th>A fixed list of steps, with a current one</th><td><a href="process-steps.html">Process Steps</a>, or <a href="carbon-progress-indicator.html">Carbon Progress Indicator</a> to match Carbon</td></tr>
+            <tr><th>A path with questions, branches and loops</th><td><a href="flowchart.html">Flowchart</a></td></tr>
+            <tr><th>The same, split by who does each step</th><td><a href="swimlane.html">Swimlane Diagram</a></td></tr>
+            <tr><th>A business process in the standard notation</th><td><a href="bpmn-style.html">BPMN-Style Process</a></td></tr>
+            <tr><th>What happened, in order, after the fact</th><td><a href="vertical-timeline.html">Vertical Timeline</a></td></tr>
+            <tr><th>A short plan or history left to right</th><td><a href="horizontal-timeline.html">Horizontal Timeline</a></td></tr>
+            <tr><th>Automated work in stages, with status and re-run</th><td><a href="pipeline-stages.html">Pipeline Stages</a></td></tr>
+            <tr><th>A diagram kept as text in a repository, or sequence, state and git diagrams</th><td><a href="diagrams-as-code.html">Diagrams as Code</a></td></tr>
+            <tr><th>Text diagrams with color, icons, a look and real swimlanes</th><td><a href="styled-diagrams-as-code.html">Styled Diagrams as Code</a></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="ruled prose">
+        <h2>Choosing a form</h2>
+        <p>Ask four things of the process, in this order. The first answer that is “yes” usually decides it.</p>
+        <ul>
+          <li><strong>Is it already over?</strong> Then it is a record: a timeline. Vertical for a long or text-heavy history, horizontal for a few milestones. A timeline shows order, not choices.</li>
+          <li><strong>Is the path fixed?</strong> Then steps: a stepper that shows where the person is, with nothing hidden. Carbon says to use one only when the steps are linear and the number does not change with conditions.</li>
+          <li><strong>Does it branch or loop?</strong> Then a flowchart. If different people or teams own different steps, cut it into lanes. If the audience is a business team that already reads BPMN, use that notation.</li>
+          <li><strong>Does it run by itself?</strong> Then stages with status, as CI tools draw them. The map is live and the state of each part is the point.</li>
+        </ul>
+        <p>Journeys and flows are different things. A user flow is the steps of one task in one product; a journey spans channels and time (NN/g). A flowchart draws the first. Do not use a flowchart for the second.</p>
+      </section>
+
+      <section class="ruled">
+        <h2>Ways to draw one</h2>
+        <table class="kv long-keys wrap-cells">
+          <thead><tr><th>Tool</th><th>You write</th><th>Good for</th><th>License</th></tr></thead>
+          <tbody>
+            <tr><th><a href="https://mermaid.js.org/">Mermaid</a></th><td>Text, in a code block</td><td>Docs and READMEs; GitHub renders it with no setup. Flowchart, native swimlane, sequence, state, timeline, git, Gantt, architecture with icons</td><td>MIT</td></tr>
+            <tr><th><a href="https://d2lang.com/">D2</a></th><td>Text, to a CLI</td><td>Architecture diagrams with nicer automatic layout and themes</td><td>MPL-2.0</td></tr>
+            <tr><th><a href="https://plantuml.com/">PlantUML</a></th><td>Text, to a Java tool or server</td><td>UML: activity, sequence, class, state</td><td>LGPL-3.0 (GitHub lists it)</td></tr>
+            <tr><th><a href="https://graphviz.org/">Graphviz</a></th><td>DOT text, to a CLI</td><td>Graphs and dependency maps laid out by algorithm</td><td>Open source</td></tr>
+            <tr><th><a href="https://bpmn.io/">bpmn.io</a></th><td>A BPMN file, edited by dragging</td><td>BPMN you can edit and run in a workflow engine; keep its watermark</td><td>Its own, watermark required</td></tr>
+            <tr><th><a href="https://reactflow.dev/">React Flow</a></th><td>React components</td><td>Node editors people drag and connect inside your product; has keyboard and ARIA support</td><td>MIT</td></tr>
+            <tr><th><a href="https://github.com/jgraph/drawio">draw.io</a></th><td>A drawing, by hand</td><td>One-off diagrams where you place every shape</td><td>Apache-2.0</td></tr>
+            <tr><th><a href="https://kroki.io/">Kroki</a></th><td>Any of the above, over an HTTP API</td><td>One service that renders Mermaid, PlantUML, D2, Graphviz, Structurizr and more to SVG or PNG; styling is each tool’s own</td><td>MIT</td></tr>
+            <tr><th><a href="https://likec4.dev/">LikeC4</a></th><td>An architecture model, in its own language</td><td>Software architecture: one model, many interactive views, exported to a site or React</td><td>MIT</td></tr>
+            <tr><th><a href="https://structurizr.com/">Structurizr</a></th><td>A C4 model, in its DSL</td><td>C4 architecture diagrams from one model; exports to PlantUML and Mermaid</td><td>Open source; its server binaries need a license</td></tr>
+            <tr><th>Hand-built SVG or HTML</th><td>Markup, as on these pages</td><td>A diagram you control to the pixel, themed with the page, with a text version beside it</td><td>Yours</td></tr>
+          </tbody>
+        </table>
+        <p class="spec-note">Text tools lay the diagram out for you, which is the point and the limit. When the shapes must sit exactly where you put them, draw by hand.</p>
+      </section>
+
+      <section class="ruled" data-core>
+        <h2>Core libraries</h2>
+      </section>
+
+      <section class="ruled prose">
+        <h2>The modern stack</h2>
+        <p>Most of a flow diagram is markup and CSS. All of this works in current Chrome, and each page says which it uses.</p>
+        <ul>
+          <li><strong>SVG with a <code>&lt;marker&gt;</code></strong> draws an arrowhead on any line. <code>fill="context-stroke"</code> makes it take the line’s color, so one marker serves every color.</li>
+          <li><strong><code>light-dark()</code></strong> puts both themes in one value, and a <code>forced-colors</code> block keeps lines and shapes visible in Windows high contrast.</li>
+          <li><strong>An ordered list</strong> is the right markup for steps and timelines. CSS draws the rail; the DOM keeps the order a screen reader needs.</li>
+          <li><strong>Container queries</strong> let a stepper flip to vertical, or a timeline go single-sided, by the width of its box and not the window.</li>
+          <li><strong>Subgrid</strong> lines up the markers of a horizontal timeline whichever side the text sits on.</li>
+          <li><strong><code>&lt;time datetime&gt;</code></strong> gives each event a machine-readable moment.</li>
+          <li><strong><code>&lt;details&gt;</code></strong> holds the text version of a diagram, closed by default and one keystroke away.</li>
+          <li><strong>Mermaid in the page</strong> is the one script on these pages: a 5.5 MB vendored file, only on the page that needs it.</li>
+        </ul>
+        <p>What a diagram still needs from you: a short description in the SVG, a long description as text (WAI), and a status that is never color alone.</p>
+      </section>
+
+      <section class="ruled prose" data-sources>
+        <h2>Sources</h2>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

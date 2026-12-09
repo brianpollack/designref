@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Swimlane Diagram</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/flow-diagrams/swimlane">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<!-- A flowchart cut into lanes, one per person or team. Where a step sits says who does it; an arrow that crosses
+     a lane border is a handoff. Shapes are the flowchart set: pill, rectangle, diamond; steps are numbered. -->
+<div class="app">
+  <figure class="sl">
+    <svg class="sl-svg" viewBox="0 0 540 452" role="img" aria-labelledby="sl-title sl-desc">
+      <title id="sl-title">Report a bug, in three lanes</title>
+      <desc id="sl-desc">Customer, Support and Engineering lanes. The customer reports a bug, support triages it and either asks for details or creates a ticket, engineering fixes and releases it, and support tells the customer. The full flow is in the text version below.</desc>
+      <defs>
+        <marker id="sl-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M0 0 10 5 0 10z" fill="context-stroke"/>
+        </marker>
+      </defs>
+
+      <!-- Lanes: a tinted band for the odd ones, a header, and a border between them -->
+      <g class="sl-lanes">
+        <rect class="sl-lane" x="0" y="0" width="180" height="452"/>
+        <rect class="sl-lane sl-lane--alt" x="180" y="0" width="180" height="452"/>
+        <rect class="sl-lane" x="360" y="0" width="180" height="452"/>
+        <path d="M0 36H540M180 0V452M360 0V452"/>
+        <text x="90" y="18">Customer</text><text x="270" y="18">Support</text><text x="450" y="18">Engineering</text>
+      </g>
+
+      <g class="sl-edges">
+        <path d="M90 88V116"/>
+        <path class="sl-handoff" d="M160 136H200"/>
+        <path d="M270 156V196"/>
+        <path d="M196 232H160"/>
+        <path class="sl-loop" d="M90 212V156"/>
+        <path d="M270 268V300"/>
+        <path class="sl-handoff" d="M340 320H380"/>
+        <path d="M450 340V388"/>
+        <path class="sl-handoff" d="M380 408H340"/>
+        <path class="sl-handoff" d="M200 408H160"/>
+      </g>
+
+      <!-- Customer -->
+      <g class="sl-node sl-term" transform="translate(20 52)"><rect width="140" height="36"/><text x="70" y="18">Hits a bug</text></g>
+      <g class="sl-node sl-step" transform="translate(20 116)"><rect width="140" height="40"/><text x="70" y="20">Report it</text><g class="sl-badge"><circle r="11"/><text>1</text></g></g>
+      <g class="sl-node sl-step" transform="translate(20 212)"><rect width="140" height="40"/><text x="70" y="20">Add details</text><g class="sl-badge"><circle r="12"/><text>2a</text></g></g>
+      <g class="sl-node sl-term" transform="translate(20 390)"><rect width="140" height="36"/><text x="70" y="18">Bug resolved</text></g>
+
+      <!-- Support -->
+      <g class="sl-node sl-step" transform="translate(200 116)"><rect width="140" height="40"/><text x="70" y="20">Triage</text><g class="sl-badge"><circle r="11"/><text>2</text></g></g>
+      <g class="sl-node sl-decision" transform="translate(196 196)"><path d="M74 0 148 36 74 72 0 36z"/><text x="74" y="36">Reproducible?</text></g>
+      <text class="sl-label sl-label--mid" x="178" y="222">No</text>
+      <text class="sl-label" x="282" y="290">Yes</text>
+      <g class="sl-node sl-step" transform="translate(200 300)"><rect width="140" height="40"/><text x="70" y="20">Create ticket</text><g class="sl-badge"><circle r="11"/><text>3</text></g></g>
+      <g class="sl-node sl-step" transform="translate(200 388)"><rect width="140" height="40"/><text x="70" y="20">Notify customer</text><g class="sl-badge"><circle r="11"/><text>6</text></g></g>
+
+      <!-- Engineering -->
+      <g class="sl-node sl-step" transform="translate(380 300)"><rect width="140" height="40"/><text x="70" y="20">Fix the bug</text><g class="sl-badge"><circle r="11"/><text>4</text></g></g>
+      <g class="sl-node sl-step" transform="translate(380 388)"><rect width="140" height="40"/><text x="70" y="20">Release the fix</text><g class="sl-badge"><circle r="11"/><text>5</text></g></g>
+    </svg>
+    <figcaption>Reporting a bug. Blue arrows hand the work to another lane; the dashed arrow goes back a step. The same flow as a list follows.</figcaption>
+  </figure>
+
+  <details class="sl-long">
+    <summary>Text version</summary>
+    <ol>
+      <li><strong>Customer.</strong> Hits a bug.</li>
+      <li><strong>Customer, step 1.</strong> Report it. Hand off to Support.</li>
+      <li><strong>Support, step 2.</strong> Triage.</li>
+      <li><strong>Support.</strong> Condition: is it reproducible? If no, hand back to the customer for <strong>step 2a</strong>, add details, then return to step 1. If yes, go to step 3.</li>
+      <li><strong>Support, step 3.</strong> Create a ticket. Hand off to Engineering.</li>
+      <li><strong>Engineering, step 4.</strong> Fix the bug.</li>
+      <li><strong>Engineering, step 5.</strong> Release the fix. Hand off to Support.</li>
+      <li><strong>Support, step 6.</strong> Notify the customer. Hand off to the Customer.</li>
+      <li><strong>Customer.</strong> The bug is resolved.</li>
+    </ol>
+  </details>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Line */
+  --sl-line-w: 1.5px;                                         /* Connector and shape outline width */
+  --sl-lane-line-w: 1px;                                      /* Lane borders and header rule */
+  --sl-loop-dash: 5 4;                                        /* Dash of a line back to an earlier step */
+  --sl-radius: 8px;                                           /* Action rectangle corner radius */
+
+  /* @group Type */
+  --sl-size: 14px;                                            /* Text inside shapes, weight 500 */
+  --sl-lane-size: 13px;                                       /* Lane name, weight 600 */
+  --sl-label-size: 12px;                                      /* Yes and No on a line, weight 600 */
+
+  /* @group Color */
+  --sl-bg: light-dark(#ffffff, #17181c);                      /* Page and the first and last lanes */
+  --sl-lane-alt: light-dark(#f4f5f8, #1d1f24);                /* Middle lane tint */
+  --sl-text: light-dark(#1c1d21, #ececef);                    /* Text in shapes and lane names: 16.8:1 light, 15.1:1 dark */
+  --sl-muted: light-dark(#5d6169, #a0a4ae);                   /* Caption */
+  --sl-line: light-dark(#80858f, #838896);                    /* Lines, lane borders and action outlines: 3.2:1 light, 5.0:1 dark */
+  --sl-step-fill: light-dark(#f4f5f8, #23252b);               /* Action rectangle */
+  --sl-decision-fill: light-dark(#e6ecfd, #1f2a4d);           /* Decision diamond */
+  --sl-accent: light-dark(#2b59e0, #8ea6ff);                  /* Handoff arrows, decision outline, step number: 5.8:1 light, 7.6:1 dark */
+  --sl-focus: light-dark(#2b59e0, #8ea6ff);                   /* Focus ring */
+}
+
+/* ---- Component ---- */
+.sl { margin: 0; }
+.sl-svg { display: block; width: 100%; max-width: 540px; height: auto; margin-inline: auto; overflow: visible; }
+
+/* Lanes: bands, a header rule, and borders between lanes */
+.sl-lane { fill: var(--sl-bg); }
+.sl-lane--alt { fill: var(--sl-lane-alt); }
+.sl-lanes path { fill: none; stroke: var(--sl-line); stroke-width: var(--sl-lane-line-w); }
+.sl-lanes text { fill: var(--sl-text); font: 600 var(--sl-lane-size) var(--sl-font); text-anchor: middle; dominant-baseline: central; }
+
+/* Lines: solid within a lane, blue across a lane border, dashed back to an earlier step */
+.sl-edges path { fill: none; stroke: var(--sl-line); stroke-width: var(--sl-line-w); marker-end: url(#sl-arrow); }
+.sl-edges .sl-handoff { stroke: var(--sl-accent); }
+.sl-edges .sl-loop { stroke-dasharray: var(--sl-loop-dash); }
+
+/* Shapes */
+.sl-node text { fill: var(--sl-text); font: 500 var(--sl-size) var(--sl-font); text-anchor: middle; dominant-baseline: central; }
+.sl-step rect { fill: var(--sl-step-fill); stroke: var(--sl-line); stroke-width: var(--sl-line-w); rx: var(--sl-radius); }
+.sl-decision path { fill: var(--sl-decision-fill); stroke: var(--sl-accent); stroke-width: var(--sl-line-w); stroke-linejoin: round; }
+.sl-term rect { fill: var(--sl-text); rx: 18px; }
+.sl-term text { fill: var(--sl-bg); }
+.sl-badge circle { fill: var(--sl-accent); }
+.sl-badge text { fill: var(--sl-bg); font: 700 11px var(--sl-font); }
+
+.sl-label {
+  fill: var(--sl-text); font: 600 var(--sl-label-size) var(--sl-font);
+  paint-order: stroke; stroke: var(--sl-bg); stroke-width: 4px; stroke-linejoin: round;
+}
+.sl-label--mid { text-anchor: middle; }
+
+.sl figcaption { margin-top: 12px; color: var(--sl-muted); font: 400 13px/18px var(--sl-font); }
+.sl-long { margin-top: 16px; font: 400 14px/20px var(--sl-font); }
+.sl-long summary { cursor: pointer; font-weight: 600; width: fit-content; border-radius: 4px; }
+.sl-long summary:focus-visible { outline: 2px solid var(--sl-focus); outline-offset: 2px; }
+.sl-long ol { margin: 10px 0 0; padding-inline-start: 22px; display: grid; gap: 6px; }
+.sl-long li::marker { color: var(--sl-muted); }
+
+@media (forced-colors: active) {
+  .sl-edges path, .sl-lanes path, .sl-step rect, .sl-decision path { stroke: CanvasText; }
+  .sl-term rect { fill: Canvas; stroke: CanvasText; }
+  .sl-term text, .sl-badge text { fill: CanvasText; }
+  .sl-badge circle { fill: Canvas; stroke: CanvasText; }
+}
+
+/* ---- Demo surface (not part of the component) ---- */
+:root { --sl-font: system-ui, sans-serif; }
+body { margin: 0; background: var(--sl-bg); color: var(--sl-text); font: 400 15px/20px var(--sl-font); }
+.app { max-width: 640px; margin: 0 auto; padding: 20px 24px 32px; }
+</style>
+
+<script type="text/plain" data-demo="pin">
+{
+  // The rest state is in the markup: the chart is shown and the text version is closed.
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="700" data-hint="Open the text version under the chart."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Lane</th><td>A band for one person, team or system, with its name in a header. Everything inside it is that lane’s work.</td></tr>
+        <tr><th>Step</th><td>A flowchart shape placed in the lane that does it. The shapes mean the same as in a flowchart: pill, rectangle, diamond.</td></tr>
+        <tr><th>Handoff</th><td>An arrow that crosses a lane border. Each one is a place a delay or a misunderstanding can happen, which is why they are drawn in color.</td></tr>
+        <tr><th>Loop</th><td>A dashed arrow back to an earlier step, here from “Add details” to “Report it”.</td></tr>
+        <tr><th>Number</th><td>Steps are numbered across lanes in the order they happen, so text can say “step 4”.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">The chart is a 540 × 452 SVG that scales with its container. Lanes are 180 wide; shapes 140 wide. Our own values, on the same palette as the other flow diagrams.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Use when</th><td>More than one person or team touches the process and the handoffs matter: approvals, support, onboarding, release. A single actor needs only a flowchart.</td></tr>
+        <tr><th>Lanes</th><td>Three to five. Order them by who starts the process, then by who gets the work next, so handoffs go to the neighbor wherever possible.</td></tr>
+        <tr><th>Flow</th><td>Time runs down the page here; many tools run it left to right with lanes as rows. Pick one and keep it.</td></tr>
+        <tr><th>Width</th><td>Lanes need room. On a narrow screen the chart scales down; past about four lanes, give it a horizontal scroll or split the process.</td></tr>
+        <tr><th>BPMN</th><td>BPMN uses the same idea with pools and lanes and its own symbols; the BPMN-style page shows them.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves to the text version summary.</td></tr>
+          <tr><th><kbd>Enter</kbd> <kbd>Space</kbd></th><td>Opens or closes the text version.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>The SVG is an image with a title and a description; the text version is its long description, an ordered list that names the lane of each step and the handoffs.</li>
+          <li>Who does a step is in words (“Support, step 2”), not only in where the shape sits.</li>
+          <li>Handoff arrows are blue and cross a lane border, and the list says “Hand off to Support”; color is not the only cue.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

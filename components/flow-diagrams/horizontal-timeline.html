@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Horizontal Timeline</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/flow-diagrams/horizontal-timeline">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<!-- Milestones left to right on one line, text alternating above and below so neighbors never collide. The list
+     scrolls sideways inside a labelled region; it never makes the page scroll. Done, current and planned are
+     different shapes (check, filled ring, hollow), and the state is also written. -->
+<div class="app">
+  <div class="ht" role="region" aria-label="Launch plan timeline" tabindex="0">
+    <ol class="ht-list">
+      <li class="ht-item" data-state="done">
+        <div class="ht-body">
+          <time class="ht-time" datetime="2026-01-06">6 Jan</time>
+          <p class="ht-title">Kickoff</p>
+          <p class="ht-state">Done</p>
+        </div>
+        <span class="ht-dot" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
+      </li>
+      <li class="ht-item" data-state="done">
+        <div class="ht-body">
+          <time class="ht-time" datetime="2026-02-03">3 Feb</time>
+          <p class="ht-title">Design freeze</p>
+          <p class="ht-state">Done</p>
+        </div>
+        <span class="ht-dot" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
+      </li>
+      <li class="ht-item" data-state="done">
+        <div class="ht-body">
+          <time class="ht-time" datetime="2026-03-10">10 Mar</time>
+          <p class="ht-title">Private beta</p>
+          <p class="ht-state">Done</p>
+        </div>
+        <span class="ht-dot" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
+      </li>
+      <li class="ht-item" data-state="current" aria-current="step">
+        <div class="ht-body">
+          <time class="ht-time" datetime="2026-04-14">14 Apr</time>
+          <p class="ht-title">Security review</p>
+          <p class="ht-state">In progress</p>
+        </div>
+        <span class="ht-dot" aria-hidden="true"><svg class="icon"><use href="#i-circle-dot"/></svg></span>
+      </li>
+      <li class="ht-item" data-state="planned">
+        <div class="ht-body">
+          <time class="ht-time" datetime="2026-05-12">12 May</time>
+          <p class="ht-title">Public launch</p>
+          <p class="ht-state">Planned</p>
+        </div>
+        <span class="ht-dot" aria-hidden="true"></span>
+      </li>
+      <li class="ht-item" data-state="planned">
+        <div class="ht-body">
+          <time class="ht-time" datetime="2026-06-09">9 Jun</time>
+          <p class="ht-title">Retrospective</p>
+          <p class="ht-state">Planned</p>
+        </div>
+        <span class="ht-dot" aria-hidden="true"></span>
+      </li>
+    </ol>
+  </div>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Layout */
+  --ht-item-w: 164px;                                         /* Width of one milestone; the list scrolls past the container */
+  --ht-body-h: 96px;                                          /* Height of the text area above and below the line */
+  --ht-dot: 28px;                                             /* Marker diameter, with a 2px ring; icon is 14px */
+  --ht-rail-w: 2px;                                           /* The line */
+
+  /* @group Type */
+  --ht-time-size: 12px;                                       /* Date: tabular figures, 500, line height 16px */
+  --ht-title-size: 14px;                                      /* Milestone: 600, line height 20px */
+  --ht-state-size: 12px;                                      /* State word: 400, line height 16px */
+
+  /* @group Color */
+  --ht-bg: light-dark(#ffffff, #17181c);                      /* Page and the planned marker fill */
+  --ht-text: light-dark(#1c1d21, #ececef);                    /* Title: 16.8:1 light, 15.1:1 dark */
+  --ht-muted: light-dark(#5d6169, #a0a4ae);                   /* Date and state: 6.3:1 light, 7.1:1 dark */
+  --ht-line: light-dark(#80858f, #838896);                    /* Rail and planned ring: 3.2:1 light, 5.0:1 dark */
+  --ht-accent: light-dark(#2b59e0, #8ea6ff);                  /* Done and current: 5.8:1 light, 7.6:1 dark */
+  --ht-accent-bg: light-dark(#e6ecfd, #1f2a4d);               /* Current marker fill */
+  --ht-on-accent: light-dark(#ffffff, #17181c);               /* Check mark on a done marker */
+  --ht-focus: light-dark(#2b59e0, #8ea6ff);                   /* Focus ring */
+}
+
+/* ---- Component ---- */
+/* The region scrolls; the list inside is as wide as its milestones. Snap keeps a milestone from stopping half cut. */
+.ht { overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; border-radius: 8px; }
+.ht:focus-visible { outline: 2px solid var(--ht-focus); outline-offset: 2px; }
+
+/* Three rows: text above, the line, text below. Each item spans all three with a subgrid, so the dots align. */
+.ht-list {
+  list-style: none; margin: 0; padding: 0; display: grid; inline-size: max-content;
+  grid-auto-flow: column; grid-auto-columns: var(--ht-item-w);
+  grid-template-rows: var(--ht-body-h) var(--ht-dot) var(--ht-body-h);
+}
+.ht-item { display: grid; grid-row: 1 / 4; grid-template-rows: subgrid; justify-items: center; position: relative; scroll-snap-align: center; }
+
+/* The line is this item's slice of the rail: full width, half at the two ends */
+.ht-item::before { content: ""; grid-row: 2; align-self: center; justify-self: stretch; block-size: var(--ht-rail-w); background: var(--ht-line); }
+.ht-item[data-state="done"]::before { background: var(--ht-accent); }
+.ht-item:first-child::before { margin-inline-start: 50%; }
+.ht-item:last-child::before { margin-inline-end: 50%; }
+
+.ht-dot { grid-row: 2; align-self: center; z-index: 1; display: grid; place-items: center; box-sizing: border-box; inline-size: var(--ht-dot); block-size: var(--ht-dot); border: 2px solid var(--ht-line); border-radius: 50%; background: var(--ht-bg); color: var(--ht-accent); }
+.ht-dot .icon { inline-size: 14px; block-size: 14px; }
+.ht-item[data-state="done"] .ht-dot { border-color: var(--ht-accent); background: var(--ht-accent); color: var(--ht-on-accent); }
+.ht-item[data-state="current"] .ht-dot { border-color: var(--ht-accent); background: var(--ht-accent-bg); }
+
+/* The dot is placed explicitly, so the body can sit in row 1 or 3. Odd milestones above, even below. */
+.ht-body { padding-inline: 8px; text-align: center; min-inline-size: 0; }
+.ht-item:nth-child(odd) .ht-body { grid-row: 1; align-self: end; padding-block-end: 8px; }
+.ht-item:nth-child(even) .ht-body { grid-row: 3; align-self: start; padding-block-start: 8px; }
+.ht-time { display: block; color: var(--ht-muted); font: 500 var(--ht-time-size)/16px var(--ht-font); font-variant-numeric: tabular-nums; }
+.ht-title { margin: 0; color: var(--ht-text); font: 600 var(--ht-title-size)/20px var(--ht-font); }
+.ht-state { margin: 0; color: var(--ht-muted); font: 400 var(--ht-state-size)/16px var(--ht-font); }
+.ht-item[data-state="current"] .ht-state { color: var(--ht-accent); font-weight: 600; }
+
+@media (forced-colors: active) {
+  .ht-item::before { background: CanvasText; }
+  .ht-dot { border-color: CanvasText; color: CanvasText; }
+  .ht-item[data-state="done"] .ht-dot { background: CanvasText; color: Canvas; }
+}
+
+/* ---- Demo surface (not part of the component) ---- */
+:root { --ht-font: system-ui, sans-serif; }
+body { margin: 0; background: var(--ht-bg); color: var(--ht-text); font: 400 15px/20px var(--ht-font); }
+.app { max-width: 720px; margin: 0 auto; padding: 24px; }
+</style>
+
+<script type="text/plain" data-demo="js">
+// Start with the current milestone in view. Without this a long plan opens at its first milestone, which is the
+// least useful place. scrollLeft is set directly: scrollIntoView would also scroll the page around the list.
+const region = document.querySelector('.ht');
+const current = region.querySelector('[aria-current]');
+region.scrollLeft = current.offsetLeft + current.offsetWidth / 2 - region.clientWidth / 2;
+</script>
+
+<script type="text/plain" data-demo="pin">
+{
+  // Rest state is set by the demo script: the current milestone is centered.
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="320" data-hint="Scroll sideways. The current milestone starts in view."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Rail</th><td>One horizontal line through every marker. The part already done is drawn in the accent color.</td></tr>
+        <tr><th>Marker</th><td>A circle on the line. Done is filled with a check, current is a ringed dot, planned is hollow. Shape differs, not only color.</td></tr>
+        <tr><th>Label</th><td>Date, title and state, in a block above or below the marker. Alternating sides gives each label twice the width of its slot.</td></tr>
+        <tr><th>Region</th><td>The scrolling box, with an accessible name. It is a landmark of its own, so a keyboard user can scroll it.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Direction</th><td>Left to right, earliest first, in left-to-right languages. In right-to-left ones the list reverses by itself because it uses logical properties; the order of the DOM stays chronological.</td></tr>
+        <tr><th>Start</th><td>Opens at the current milestone, not the first. When all are done or none have begun, it opens at the first.</td></tr>
+        <tr><th>Spacing</th><td>Even. The line does not show elapsed time. If the gaps matter, use a scaled roadmap instead and say which this is.</td></tr>
+        <tr><th>Few milestones</th><td>Under about five, the list fits and does not scroll. Past about ten, a vertical timeline reads better on a phone.</td></tr>
+        <tr><th>Snap</th><td><code>scroll-snap-type: x proximity</code> centers a milestone when a scroll ends near it, and leaves a free scroll alone.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Focuses the region, which shows a focus ring.</td></tr>
+          <tr><th><kbd>←</kbd> <kbd>→</kbd></th><td>Scroll the region sideways while it has focus.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>A scrolling region needs a keyboard way in. <code>tabindex="0"</code> with <code>role="region"</code> and a name satisfies that.</li>
+          <li>The current milestone has <code>aria-current="step"</code>. Done and planned are written out, so state is not carried by the marker alone.</li>
+          <li>The markers are decorative; the text says everything.</li>
+          <li>Do not hide content off-screen on mobile with no cue. The thin scrollbar and the cut-off next milestone show there is more.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

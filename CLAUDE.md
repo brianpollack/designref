@@ -28,7 +28,7 @@ assets/icon-libraries.js       Icon libraries we track: license, style, naming, 
 assets/icon-sets.js            GENERATED artwork for non-Lucide sets (scripts/fetch-icons.mjs)
 assets/icons-page.js           Renders icons.html
 assets/rules.js                Rules check: WCAG + per-core-library rules, measured in the demo frames
-assets/vendor/                 Vendored third-party scripts (Tailwind's browser build), loaded into demo frames
+assets/vendor/                 Vendored third-party scripts (Tailwind's browser build, Mermaid), loaded into demo frames
 components/<category>/index.html         Category page
 components/<category>/<concept>.html     Concept page
 templates/<category>/…                   Page Templates section (same layout)
@@ -64,6 +64,10 @@ scripts/                       new-category.sh, new-concept.sh, check.mjs, check
   inline`, tokens on `:root` with `light-dark()`); copy a library's real class strings, merged
   as tailwind-merge would. Pilot: `components/buttons/shadcn-buttons.html`. To upgrade Tailwind,
   download the new `@tailwindcss/browser` `dist/index.global.js` and bump `version`, `cdn` together.
+- **Libraries:** a demo that needs a script (Mermaid for diagrams-as-code) lists it as `libs: ['mermaid']`
+  in the catalog (registry: `CATALOG.LIBS`). `concept.js` puts the vendored file in every frame's
+  `<head>` before the demo JS runs; portable copies load the CDN. `check.mjs` fails if the file is
+  missing. To upgrade, download the new `cdn` file over `script` and bump `version` and `cdn` together.
 - **Icons:** a concept built to a core library uses that library's own icons when its
   license allows: `icons: 'material-symbols'` / `'fluent-system-icons'` / `'carbon-icons'`
   in the catalog (default `'lucide'`; SF Symbols can't ship, so Apple-style pages use
@@ -145,6 +149,10 @@ Sources (`data-sources`, auto from the concept's `refs`). Category pages add Cor
   closes it instead of moving it. Prefer one popover per trigger.
 - **Scroll containers are focusable** in Chrome; give a scrolling list `tabindex="-1"` if
   Tab must leave the component.
+- **No `#fragment` links in a demo:** the frame is a `srcdoc` document, so `href="#x"` navigates it to the
+  host page's URL and loads the whole site inside the frame. Use `<details>` or `aria-controls` instead.
+- **Icons used only in demo JS aren't in the sprite:** the harness scans the markup for `#i-name`. If JS
+  swaps an icon in later, also reference it once in the markup (a legend works).
 - **Lucide via `<use>` can't be filled** (`fill="none"` on the symbol); use a CSS mask.
 - **Keyboard context menu:** synthetic keys don't fire the browser's own `contextmenu`, so
   demos also handle Shift+F10 / ContextMenu on `keydown` (testable and consistent).

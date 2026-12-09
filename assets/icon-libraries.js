@@ -77,6 +77,10 @@ window.ICON_LIBRARIES = {
           ['Release', 'rocket'], ['Rollback', 'undo-2'], ['Environment', 'server'], ['Monitor', 'activity'], ['Incident', 'siren'],
           ['Security', 'shield-check'], ['Docs', 'file-text'],
         ] },
+        { title: 'Roles', items: [
+          ['Junior', 'sprout'], ['Mid', 'plant', 'tabler'], ['Senior', 'tree-deciduous'], ['Lead', 'trees'],
+          ['Manager', 'tie-bow'], ['Artist', 'brush'], ['QA', 'search-check'], ['QA checklist', 'search-checkbox'], ['Person', 'user'],
+        ] },
       ],
     },
   ],

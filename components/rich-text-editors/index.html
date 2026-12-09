@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rich Text Editors</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+</head>
+<!-- Category page. Title, summary and the concept list come from assets/catalog.js. -->
+<body data-page="components/rich-text-editors">
+  <main>
+    <div class="page">
+      <header class="page-header" data-auto></header>
+
+      <section data-concepts></section>
+
+      <section class="ruled">
+        <h2>Choosing one</h2>
+        <table class="kv long-keys">
+          <thead><tr><th>When the box is…</th><th>Reach for</th></tr></thead>
+          <tbody>
+            <tr><th>A comment or message box that shows names, not handles, and deletes a mention in one keystroke</th><td><a href="mention-editor.html">Mention Editor</a></td></tr>
+            <tr><th>A plain field: a pull request description, a commit message, Markdown, anything posted as text</th><td><a href="textarea-mentions.html">Textarea Mentions</a></td></tr>
+            <tr><th>Either of those, in Material 3’s own values</th><td><a href="material-3-mentions.html">Material 3 Mentions</a></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="ruled prose">
+        <h2>What every mention box has to answer</h2>
+        <p>The pages differ in look and storage. The questions are the same, and a library that skips one leaves it to you.</p>
+        <ul>
+          <li><strong>When does a trigger count?</strong> At the start of the text or after whitespace, so <code>a@b.com</code> and <code>page#top</code> stay text. Tiptap’s default allowed prefix is a space, and it can be changed.</li>
+          <li><strong>Who answers?</strong> A callback per trigger character, called with the query. It may be slow or fail, so it takes a way to cancel, and the editor ignores answers that are no longer the newest. Tiptap’s <code>items</code>, BlockNote’s <code>getItems</code>, quill-mention’s <code>source</code> and Tribute’s <code>values</code> are all this callback.</li>
+          <li><strong>What is stored?</strong> Three models. <em>Plain text</em> (<code>@mara</code>, <code>#142</code>) as on GitHub: portable, and a renamed handle breaks old text. <em>Id tokens in a plain field</em> (<code>&lt;@id&gt;</code>): stable, and the field shows something unreadable unless it is drawn over. <em>A document node</em> holding an id and a label, as in Tiptap and BlockNote: names render live, and the content is no longer a string.</li>
+          <li><strong>Who may be mentioned?</strong> A rule on the provider’s results, not on the editor. Slack does not notify someone outside a private channel, and Notion does not notify someone without access to the page.</li>
+          <li><strong>How is it used without a mouse or sight?</strong> Focus stays in the text, the highlighted option is described rather than focused, and counts are announced. APG has a combobox pattern for a single-line input and none for a rich editor, so every page here says what it adapted.</li>
+        </ul>
+      </section>
+
+      <section class="ruled">
+        <h2>Ways to build one</h2>
+        <table class="kv long-keys wrap-cells">
+          <thead><tr><th>Tool</th><th>Trigger and callback</th><th>A mention is…</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><th><a href="https://tiptap.dev/docs/editor/extensions/nodes/mention">Tiptap</a></th><td>A Suggestion config per trigger (<code>char</code>); <code>items({ query, signal })</code> may return a promise; render hooks for the list</td><td>A node with an id and a label</td><td>Built on ProseMirror. A <code>suggestions</code> array lets <code>@</code> and <code>#</code> coexist. The docs’ examples handle the list’s keys in the <code>onKeyDown</code> hook.</td></tr>
+            <tr><th><a href="https://www.blocknotejs.org/docs/react/components/suggestion-menus">BlockNote</a></th><td>A <code>SuggestionMenuController</code> per <code>triggerCharacter</code>, each with <code>getItems(query)</code></td><td>A custom inline content node</td><td>Block editor on ProseMirror and Tiptap; the docs add <code>@</code> mentions as a second menu next to <code>/</code>.</td></tr>
+            <tr><th><a href="https://lexical.dev/docs/intro">Lexical</a></th><td>Extensions, commands and listeners</td><td>Not confirmed here</td><td>Lists mentions as a use case. Check its docs for the current typeahead pieces; this site has not read them.</td></tr>
+            <tr><th><a href="https://docs.slatejs.org/">Slate</a></th><td>See the docs’ mentions example</td><td>An inline void element</td><td>MIT. A framework for building an editor, so most of the work on this page is yours.</td></tr>
+            <tr><th><a href="https://prosemirror.net/examples/">ProseMirror</a></th><td>Not in its docs; see Tiptap</td><td>—</td><td>No mention example in its own docs; use Tiptap’s Suggestion or write the plugin.</td></tr>
+            <tr><th><a href="https://github.com/quill-mention/quill-mention">Quill with quill-mention</a></th><td><code>mentionDenotationChars</code> and <code>source(searchTerm, renderList, mentionChar)</code></td><td>An embed with data attributes</td><td>MIT. <code>renderLoading</code> covers the pending state.</td></tr>
+            <tr><th><a href="https://github.com/zurb/tribute">Tribute</a></th><td>A collection per <code>trigger</code>; <code>values</code> is an array or a function of the text and a callback</td><td>Whatever <code>selectTemplate</code> returns: plain text or markup</td><td>No dependencies. Works on textareas and contenteditable, so it fits the plain-text model on <a href="textarea-mentions.html">Textarea Mentions</a>.</td></tr>
+            <tr><th><a href="https://codemirror.net/docs/ref/#autocomplete">CodeMirror 6</a></th><td>A completion source reads the text before the caret (<code>matchBefore</code>) and returns options, or a promise of them</td><td>Text</td><td>For code, Markdown and prompt editors. It has no trigger-character option; a source that matches <code>@\w*</code> does the job.</td></tr>
+            <tr><th><a href="https://github.com/facebook/draft-js">Draft.js</a></th><td>—</td><td>—</td><td>MIT, but in maintenance mode and archived; its README points to Lexical.</td></tr>
+            <tr><th>By hand, as on these pages</th><td>A regex before the caret, a registry of callbacks, a popover</td><td>Text, id tokens or an inline chip</td><td>About 250 lines of script. Worth it for one editor with two triggers; past that, a library’s document model earns its weight.</td></tr>
+          </tbody>
+        </table>
+        <p class="spec-note">API names above come from each project’s own docs. Licenses are given only where a page read for this site states one.</p>
+      </section>
+
+      <section class="ruled" data-core>
+        <h2>Core libraries</h2>
+      </section>
+
+      <section class="ruled prose">
+        <h2>The modern stack</h2>
+        <p>Most of a mention box is platform. All of this works in current Chrome, and each page says which it uses.</p>
+        <ul>
+          <li><strong><code>contenteditable</code></strong> gives the caret, selection, undo, spell check and IME for free. Non-editable inline elements inside it are the chips, and Backspace removes one whole.</li>
+          <li><strong>Selection and Range</strong> find the text before the caret and the on-screen rectangle of the trigger character.</li>
+          <li><strong>Popover and anchor positioning</strong> put the list in the top layer under the trigger and flip it when there is no room. The list is a manual popover so typing never dismisses it.</li>
+          <li><strong><code>AbortController</code></strong> cancels the request a new keystroke makes obsolete.</li>
+          <li><strong><code>ariaActiveDescendantElement</code></strong> names the highlighted option without giving each one an id.</li>
+          <li><strong><code>field-sizing: content</code></strong> grows a textarea, which keeps a painted layer behind it the same height with no scroll syncing.</li>
+          <li><strong><code>execCommand</code></strong> is deprecated, and still the only way to replace text and keep the browser’s undo stack. Range methods are cleaner and break Ctrl+Z.</li>
+        </ul>
+        <p>What still needs script: finding the trigger, the callback and its stale answers, the keyboard, and turning the choice into text or a chip.</p>
+      </section>
+
+      <section class="ruled prose" data-sources>
+        <h2>Sources</h2>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

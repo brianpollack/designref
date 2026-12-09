@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vertical Timeline</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/flow-diagrams/vertical-timeline">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<!-- An after-the-fact record: what happened, in order, with the time of each event. An ordered list, because the
+     order is the point. Each item's time is a <time> element with a machine-readable datetime. The radios only
+     change the layout (CSS :has() on the wrapper); the list is the same either way. -->
+<div class="app vt-wrap">
+  <fieldset class="vt-layout">
+    <legend>Layout</legend>
+    <label><input type="radio" id="vt-one" name="vt-layout" checked> One side</label>
+    <label><input type="radio" id="vt-two" name="vt-layout"> Two sides</label>
+  </fieldset>
+
+  <h3 class="vt-day">Checkout errors, 14 March</h3>
+  <ol class="vt" aria-label="Incident timeline">
+    <li class="vt-item" data-tone="accent">
+      <time class="vt-time" datetime="2026-03-14T09:12">09:12</time>
+      <span class="vt-dot" aria-hidden="true"><svg class="icon"><use href="#i-rocket"/></svg></span>
+      <div class="vt-body">
+        <p class="vt-title">Release 2.41 deployed</p>
+        <p class="vt-text">Rolled out to all regions by the pipeline.</p>
+      </div>
+    </li>
+    <li class="vt-item" data-tone="bad">
+      <time class="vt-time" datetime="2026-03-14T09:20">09:20</time>
+      <span class="vt-dot" aria-hidden="true"><svg class="icon"><use href="#i-circle-exclamation-point"/></svg></span>
+      <div class="vt-body">
+        <p class="vt-title">Error rate rises to 8%</p>
+        <p class="vt-text">Failed payments, all from the new checkout.</p>
+      </div>
+    </li>
+    <li class="vt-item" data-tone="warn">
+      <time class="vt-time" datetime="2026-03-14T09:31">09:31</time>
+      <span class="vt-dot" aria-hidden="true"><svg class="icon"><use href="#i-message-square"/></svg></span>
+      <div class="vt-body">
+        <p class="vt-title">On-call engineer paged</p>
+        <p class="vt-text">Acknowledged within two minutes.</p>
+      </div>
+    </li>
+    <li class="vt-item" data-tone="accent">
+      <time class="vt-time" datetime="2026-03-14T09:45">09:45</time>
+      <span class="vt-dot" aria-hidden="true"><svg class="icon"><use href="#i-rotate-ccw"/></svg></span>
+      <div class="vt-body">
+        <p class="vt-title">Rollback to 2.40 started</p>
+        <p class="vt-text">Chosen over a hotfix: faster and safer.</p>
+      </div>
+    </li>
+    <li class="vt-item" data-tone="ok">
+      <time class="vt-time" datetime="2026-03-14T09:58">09:58</time>
+      <span class="vt-dot" aria-hidden="true"><svg class="icon"><use href="#i-circle-check"/></svg></span>
+      <div class="vt-body">
+        <p class="vt-title">Resolved</p>
+        <p class="vt-text">Error rate back under 0.1%. 46 minutes in all.</p>
+      </div>
+    </li>
+  </ol>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Marker */
+  --vt-dot: 32px;                                             /* Marker diameter, with a 2px ring; icon is 16px */
+  --vt-rail-w: 2px;                                           /* Line joining the markers */
+
+  /* @group Layout */
+  --vt-time-w: 52px;                                          /* Time column, one-sided layout */
+  --vt-gap: 12px;                                             /* Between time, marker and text */
+  --vt-item-gap: 24px;                                        /* Space after each event */
+  --vt-two-sided-min: 480px;                                  /* Container width above which Two sides applies */
+
+  /* @group Type */
+  --vt-time-size: 13px;                                       /* Time: tabular figures, 500, line height 20px */
+  --vt-title-size: 15px;                                      /* Event title: 600, line height 20px */
+  --vt-text-size: 13px;                                       /* Detail: 400, line height 18px */
+
+  /* @group Color */
+  --vt-bg: light-dark(#ffffff, #17181c);                      /* Page */
+  --vt-text: light-dark(#1c1d21, #ececef);                    /* Title: 16.8:1 light, 15.1:1 dark */
+  --vt-muted: light-dark(#5d6169, #a0a4ae);                   /* Time and detail: 6.3:1 light, 7.1:1 dark */
+  --vt-line: light-dark(#80858f, #838896);                    /* The rail: 3.2:1 light, 5.0:1 dark */
+  --vt-accent: light-dark(#2b59e0, #8ea6ff);                  /* Neutral event */
+  --vt-accent-bg: light-dark(#e6ecfd, #1f2a4d);               /* Neutral marker fill */
+  --vt-ok: light-dark(#16703c, #4cc38a);                      /* Good outcome */
+  --vt-ok-bg: light-dark(#e3f4ea, #17301f);                   /* Good marker fill */
+  --vt-warn: light-dark(#8a5a00, #f0b429);                    /* Attention */
+  --vt-warn-bg: light-dark(#fbf0d8, #3a2d10);                 /* Attention marker fill */
+  --vt-bad: light-dark(#c0362c, #ff8a80);                     /* Failure */
+  --vt-bad-bg: light-dark(#fbe5e3, #3d1d1a);                  /* Failure marker fill */
+  --vt-focus: light-dark(#2b59e0, #8ea6ff);                   /* Focus ring */
+}
+
+/* ---- Component ---- */
+/* The container lets the list pick its own layout from its width, not the window's. */
+.vt { container: vt / inline-size; list-style: none; margin: 0; padding: 0; }
+
+.vt-item {
+  --tone: var(--vt-accent); --tone-bg: var(--vt-accent-bg);
+  position: relative; display: grid;
+  grid-template-columns: var(--vt-time-w) var(--vt-dot) 1fr;
+  column-gap: var(--vt-gap); padding-block-end: var(--vt-item-gap);
+}
+.vt-item[data-tone="ok"]   { --tone: var(--vt-ok);   --tone-bg: var(--vt-ok-bg); }
+.vt-item[data-tone="warn"] { --tone: var(--vt-warn); --tone-bg: var(--vt-warn-bg); }
+.vt-item[data-tone="bad"]  { --tone: var(--vt-bad);  --tone-bg: var(--vt-bad-bg); }
+
+/* The rail runs from under this marker to the next one. The last item has none. */
+.vt-item::before {
+  content: ""; position: absolute; inset-block: var(--vt-dot) 0;
+  inset-inline-start: calc(var(--vt-time-w) + var(--vt-gap) + var(--vt-dot) / 2 - var(--vt-rail-w) / 2);
+  inline-size: var(--vt-rail-w); background: var(--vt-line);
+}
+.vt-item:last-child::before { display: none; }
+
+.vt-time { grid-column: 1; grid-row: 1; text-align: end; padding-block-start: 6px; color: var(--vt-muted); font: 500 var(--vt-time-size)/20px var(--vt-font); font-variant-numeric: tabular-nums; }
+
+/* The marker has a ring, a tinted fill and an icon: the outcome is never color alone */
+.vt-dot { grid-column: 2; grid-row: 1; z-index: 1; display: grid; place-items: center; box-sizing: border-box; inline-size: var(--vt-dot); block-size: var(--vt-dot); border: 2px solid var(--tone); border-radius: 50%; background: var(--tone-bg); color: var(--tone); }
+.vt-dot .icon { inline-size: 16px; block-size: 16px; }
+
+.vt-body { grid-column: 3; grid-row: 1; padding-block-start: 5px; min-inline-size: 0; }
+.vt-title { margin: 0; color: var(--vt-text); font: 600 var(--vt-title-size)/20px var(--vt-font); }
+.vt-text { margin: 2px 0 0; color: var(--vt-muted); font: 400 var(--vt-text-size)/18px var(--vt-font); }
+
+/* Two sides: the rail moves to the middle and events alternate. Only when there is room, and only when chosen. */
+@container vt (min-width: 480px) {
+  .vt-wrap:has(#vt-two:checked) .vt-item { grid-template-columns: 1fr var(--vt-dot) 1fr; }
+  .vt-wrap:has(#vt-two:checked) .vt-item::before { inset-inline-start: calc(50% - var(--vt-rail-w) / 2); }
+  .vt-wrap:has(#vt-two:checked) .vt-item:nth-child(odd) .vt-body { grid-column: 1; text-align: end; }
+  .vt-wrap:has(#vt-two:checked) .vt-item:nth-child(odd) .vt-time { grid-column: 3; text-align: start; }
+}
+
+@media (forced-colors: active) {
+  .vt-item::before { background: CanvasText; }
+  .vt-dot { border-color: CanvasText; color: CanvasText; }
+}
+
+/* ---- Demo surface (not part of the component) ---- */
+:root { --vt-font: system-ui, sans-serif; }
+body { margin: 0; background: var(--vt-bg); color: var(--vt-text); font: 400 15px/20px var(--vt-font); }
+.app { max-width: 640px; margin: 0 auto; padding: 20px 24px 28px; }
+.vt-layout { display: flex; gap: 18px; margin: 0 0 18px; padding: 0; border: 0; font: 400 13px/18px var(--vt-font); color: var(--vt-muted); }
+.vt-layout legend { float: left; margin-inline-end: 18px; padding: 0; }
+.vt-layout label { display: flex; align-items: center; gap: 6px; color: var(--vt-text); }
+.vt-layout input { accent-color: var(--vt-accent); margin: 0; }
+.vt-layout input:focus-visible { outline: 2px solid var(--vt-focus); outline-offset: 2px; }
+.vt-day { margin: 0 0 16px; color: var(--vt-text); font: 600 13px/18px var(--vt-font); }
+</style>
+
+<script type="text/plain" data-demo="pin">
+{
+  // Rest state is One side, as in the markup. Nothing to simulate.
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="640" data-hint="Switch to Two sides. It applies once the list is wide enough."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Rail</th><td>The line that joins the markers. It says “these follow each other”; it carries no other meaning.</td></tr>
+        <tr><th>Marker</th><td>A ring with an icon, tinted by outcome: neutral, attention, failure, good. The icon and the title say the same thing as the color.</td></tr>
+        <tr><th>Time</th><td>A <code>&lt;time datetime&gt;</code> beside the marker. Shown short; the full date is in the attribute and in the heading above.</td></tr>
+        <tr><th>Title and detail</th><td>The title says what happened, as a short sentence. One line of detail at most.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Order</th><td>Oldest first for an incident or history read as a story. Newest first for a feed. Pick one per list and say so in a heading.</td></tr>
+        <tr><th>One side</th><td>The default and the one that works at every width. Time on the left, text on the right.</td></tr>
+        <tr><th>Two sides</th><td>Events alternate around a center rail, with the time on the opposite side. It needs about 480px; below that the list stays one-sided. It suits few, short events: alternating long text is hard to follow.</td></tr>
+        <tr><th>Gaps</th><td>Equal spacing says nothing about the time between events. When the gap matters (“2 hours later”), write it, or use a horizontal scale.</td></tr>
+        <tr><th>Long lists</th><td>Group by day under a heading. Load more at the end for a feed; do not hide the middle.</td></tr>
+        <tr><th>Not for</th><td>A process with choices or loops (use a flowchart), or one with a current step and steps still to come (use process steps).</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves between the layout radios. The timeline itself has no controls.</td></tr>
+          <tr><th><kbd>←</kbd> <kbd>→</kbd></th><td>Chooses the layout inside the radio group.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>An <code>&lt;ol&gt;</code> tells a screen reader there are five items and in what order. Do not draw the rail with elements that read as content; it is a pseudo-element.</li>
+          <li>The marker is decorative (<code>aria-hidden</code>); the outcome is in the title text. Do not rely on color or an icon alone.</li>
+          <li>The <code>&lt;time&gt;</code> element’s <code>datetime</code> gives the exact moment for tools; the visible text can be short.</li>
+          <li>Two sides changes only position. The reading order in the DOM stays chronological.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

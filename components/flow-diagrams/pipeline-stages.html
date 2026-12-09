@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pipeline Stages</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/flow-diagrams/pipeline-stages">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<!-- A live process map, the kind CI tools draw: stages left to right, jobs stacked inside a stage, a status on
+     everything. Stages run in order; jobs in a stage run together. A failed job offers Re-run. -->
+<div class="app">
+  <ul class="pl-legend" aria-label="Status icons">
+    <li><svg class="icon" data-status="success"><use href="#i-circle-check"/></svg>Passed</li>
+    <li><svg class="icon" data-status="failed"><use href="#i-circle-x"/></svg>Failed</li>
+    <li><svg class="icon" data-status="running"><use href="#i-loader-circle"/></svg>Running</li>
+    <li><svg class="icon" data-status="skipped"><use href="#i-circle-minus"/></svg>Skipped</li>
+    <li><svg class="icon" data-status="pending"><use href="#i-circle"/></svg>Waiting</li>
+  </ul>
+
+  <div class="pl" role="group" aria-label="Pipeline for commit 3f9c2a1">
+    <ol class="pl-stages">
+      <li class="pl-stage" data-status="success">
+        <h3 class="pl-stage-name"><svg class="icon" aria-hidden="true"><use href="#i-circle-check"/></svg>Build</h3>
+        <ul class="pl-jobs">
+          <li class="pl-job" data-status="success"><svg class="icon" aria-hidden="true"><use href="#i-circle-check"/></svg><span class="pl-job-name">compile</span><span class="pl-job-meta">48s</span><span class="sr">Passed</span></li>
+          <li class="pl-job" data-status="success"><svg class="icon" aria-hidden="true"><use href="#i-circle-check"/></svg><span class="pl-job-name">lint</span><span class="pl-job-meta">12s</span><span class="sr">Passed</span></li>
+        </ul>
+      </li>
+      <li class="pl-stage" data-status="failed">
+        <h3 class="pl-stage-name"><svg class="icon" aria-hidden="true"><use href="#i-circle-x"/></svg>Test</h3>
+        <ul class="pl-jobs">
+          <li class="pl-job" data-status="success"><svg class="icon" aria-hidden="true"><use href="#i-circle-check"/></svg><span class="pl-job-name">unit</span><span class="pl-job-meta">1m 04s</span><span class="sr">Passed</span></li>
+          <li class="pl-job" data-status="failed" data-name="integration"><svg class="icon" aria-hidden="true"><use href="#i-circle-x"/></svg><span class="pl-job-name">integration</span><span class="pl-job-meta">2m 31s</span><span class="sr">Failed</span><button class="pl-rerun" type="button" aria-label="Re-run integration"><svg class="icon" aria-hidden="true"><use href="#i-rotate-ccw"/></svg>Re-run</button></li>
+          <li class="pl-job" data-status="skipped"><svg class="icon" aria-hidden="true"><use href="#i-circle-minus"/></svg><span class="pl-job-name">e2e</span><span class="pl-job-meta">needs integration</span><span class="sr">Skipped</span></li>
+        </ul>
+      </li>
+      <li class="pl-stage" data-status="pending">
+        <h3 class="pl-stage-name"><svg class="icon" aria-hidden="true"><use href="#i-circle"/></svg>Deploy</h3>
+        <ul class="pl-jobs">
+          <li class="pl-job" data-status="pending"><svg class="icon" aria-hidden="true"><use href="#i-circle"/></svg><span class="pl-job-name">staging</span><span class="sr">Waiting</span></li>
+          <li class="pl-job" data-status="pending"><svg class="icon" aria-hidden="true"><use href="#i-circle"/></svg><span class="pl-job-name">production</span><span class="sr">Waiting</span></li>
+        </ul>
+      </li>
+    </ol>
+  </div>
+  <p class="pl-live" role="status"></p>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Layout */
+  --pl-stage-w: 184px;                                        /* Width of one stage column */
+  --pl-stage-gap: 36px;                                       /* Between stages; holds the connector */
+  --pl-job-gap: 8px;                                          /* Between jobs in a stage */
+  --pl-job-h: 40px;                                           /* Job card minimum height */
+  --pl-radius: 8px;                                           /* Job card corner radius */
+  --pl-line-w: 2px;                                           /* Connector between stages */
+
+  /* @group Type */
+  --pl-stage-size: 13px;                                      /* Stage name: 600, line height 20px */
+  --pl-job-size: 14px;                                        /* Job name: 500, line height 20px */
+  --pl-meta-size: 12px;                                       /* Duration or reason: 400, line height 16px */
+
+  /* @group Color */
+  --pl-bg: light-dark(#ffffff, #17181c);                      /* Page */
+  --pl-surface: light-dark(#f4f5f8, #23252b);                 /* Job card */
+  --pl-text: light-dark(#1c1d21, #ececef);                    /* Text: 16.8:1 light, 15.1:1 dark */
+  --pl-muted: light-dark(#5d6169, #a0a4ae);                   /* Meta, skipped and waiting: 6.3:1 light, 7.1:1 dark */
+  --pl-line: light-dark(#80858f, #838896);                    /* Connector: 3.2:1 light, 5.0:1 dark */
+  --pl-accent: light-dark(#2b59e0, #8ea6ff);                  /* Running, focus */
+  --pl-ok: light-dark(#16703c, #4cc38a);                      /* Passed icon: 5.6:1 light, 8.2:1 dark */
+  --pl-bad: light-dark(#c0362c, #ff8a80);                     /* Failed icon: 4.9:1 light, 7.1:1 dark */
+  --pl-bad-bg: light-dark(#fbe5e3, #3d1d1a);                  /* Failed job card */
+  --pl-focus: light-dark(#2b59e0, #8ea6ff);                   /* Focus ring */
+}
+
+/* ---- Component ---- */
+.pl { overflow-x: auto; padding-block: 2px; }
+.pl-stages { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--pl-stage-gap); inline-size: max-content; }
+.pl-stage { inline-size: var(--pl-stage-w); position: relative; --tone: var(--pl-muted); }
+
+/* Connector: a line from the previous stage's edge to this one, level with the stage name */
+.pl-stage + .pl-stage::before { content: ""; position: absolute; inset-block-start: 10px; inset-inline-end: 100%; inline-size: var(--pl-stage-gap); block-size: var(--pl-line-w); background: var(--pl-line); }
+
+.pl-stage-name { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; color: var(--pl-text); font: 600 var(--pl-stage-size)/20px var(--pl-font); }
+.pl-jobs { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--pl-job-gap); }
+
+/* One status → one tone, used by the stage name, the job icon and (when failed) the card */
+[data-status="success"] { --tone: var(--pl-ok); }
+[data-status="failed"]  { --tone: var(--pl-bad); }
+[data-status="running"] { --tone: var(--pl-accent); }
+[data-status="skipped"], [data-status="pending"] { --tone: var(--pl-muted); }
+.pl .icon, .pl-legend .icon { inline-size: 16px; block-size: 16px; flex: none; color: var(--tone); }
+
+/* A job: icon, name, then duration. Failed gets a tint and a Re-run button on its own row. */
+.pl-job { display: grid; grid-template-columns: 16px 1fr auto; align-items: center; column-gap: 8px; min-block-size: var(--pl-job-h); padding: 8px 12px; border-radius: var(--pl-radius); background: var(--pl-surface); }
+.pl-job[data-status="failed"] { background: var(--pl-bad-bg); }
+.pl-job-name { color: var(--pl-text); font: 500 var(--pl-job-size)/20px var(--pl-font); }
+.pl-job-meta { color: var(--pl-muted); font: 400 var(--pl-meta-size)/16px var(--pl-font); font-variant-numeric: tabular-nums; }
+.pl-job[data-status="skipped"] .pl-job-name, .pl-job[data-status="pending"] .pl-job-name { color: var(--pl-muted); }
+.pl-job[data-status="running"] .icon { animation: pl-spin 1s linear infinite; }
+@keyframes pl-spin { to { rotate: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .pl-job[data-status="running"] .icon { animation: none; } }
+
+.pl-rerun { grid-column: 2 / 4; justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-block-size: 28px; margin-top: 6px; padding: 0 10px; border: 1px solid var(--pl-line); border-radius: 6px; background: var(--pl-bg); color: var(--pl-text); font: 500 13px/20px var(--pl-font); cursor: pointer; }
+.pl-rerun .icon { color: var(--pl-text); }
+.pl-rerun:hover { background: var(--pl-surface); }
+.pl-rerun:focus-visible { outline: 2px solid var(--pl-focus); outline-offset: 2px; }
+.pl-job:not([data-status="failed"]) .pl-rerun { display: none; }
+
+/* The text for a screen reader; the icon and meta carry the same for sighted users */
+.sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (forced-colors: active) {
+  .pl-stage + .pl-stage::before { background: CanvasText; }
+  .pl .icon, .pl-legend .icon { color: CanvasText; }
+  .pl-job { border: 1px solid CanvasText; }
+}
+
+/* ---- Demo surface (not part of the component) ---- */
+:root { --pl-font: system-ui, sans-serif; }
+body { margin: 0; background: var(--pl-bg); color: var(--pl-text); font: 400 15px/20px var(--pl-font); }
+.app { max-width: 720px; margin: 0 auto; padding: 20px 24px 28px; }
+.pl-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 20px; padding: 0; color: var(--pl-muted); font: 400 13px/18px var(--pl-font); }
+.pl-legend li { display: flex; align-items: center; gap: 6px; }
+.pl-live { margin: 16px 0 0; color: var(--pl-muted); font: 400 13px/18px var(--pl-font); min-block-size: 18px; }
+</style>
+
+<script type="text/plain" data-demo="js">
+// Re-run: a failed job goes to running, then passes. This only shows the states changing; a real pipeline
+// would call its API and listen for the result. Each change updates the job's icon, its status text, the
+// stage's status and a polite live region, so the new state is announced as well as drawn.
+const ICONS = { success: 'i-circle-check', failed: 'i-circle-x', running: 'i-loader-circle', skipped: 'i-circle-minus', pending: 'i-circle' };
+const WORDS = { success: 'Passed', failed: 'Failed', running: 'Running', skipped: 'Skipped', pending: 'Waiting' };
+const live = document.querySelector('.pl-live');
+
+function setStatus(el, status, selector) {
+  el.dataset.status = status;
+  el.querySelector(selector).querySelector('use').setAttribute('href', '#' + ICONS[status]);
+}
+
+// A stage is failed if any job failed, running if any runs, passed when every job passed or was skipped.
+function refreshStage(stage) {
+  const states = [...stage.querySelectorAll('.pl-job')].map((j) => j.dataset.status);
+  const next = states.includes('failed') ? 'failed'
+    : states.includes('running') ? 'running'
+    : states.every((s) => s === 'success' || s === 'skipped') ? 'success' : 'pending';
+  setStatus(stage, next, '.pl-stage-name');
+}
+
+document.querySelector('.pl').addEventListener('click', (e) => {
+  const btn = e.target.closest('.pl-rerun');
+  if (!btn) return;
+  const job = btn.closest('.pl-job');
+  const stage = job.closest('.pl-stage');
+  const word = (s) => { job.querySelector('.sr').textContent = WORDS[s]; };
+
+  setStatus(job, 'running', 'svg'); word('running'); refreshStage(stage);
+  live.textContent = `${job.dataset.name}: running`;
+  setTimeout(() => {
+    setStatus(job, 'success', 'svg'); word('success'); refreshStage(stage);
+    live.textContent = `${job.dataset.name}: passed`;
+  }, 1600);
+});
+</script>
+
+<script type="text/plain" data-demo="pin">
+{
+  // Rest state is the markup: one failed job, with its Re-run button.
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="520" data-hint="Re-run the failed job."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Stage</th><td>A column with a name and a status. Stages run in order, left to right; a line joins each to the next.</td></tr>
+        <tr><th>Job</th><td>One unit of work inside a stage. Jobs in a stage run at the same time, so they are stacked, not joined.</td></tr>
+        <tr><th>Status icon</th><td>Five states, five shapes: check, cross, spinner, minus, empty circle. Color is added to the shape, never instead of it.</td></tr>
+        <tr><th>Meta</th><td>Duration for a finished job; the reason for a skipped one.</td></tr>
+        <tr><th>Action</th><td>Only on a job that can be acted on. Failed shows Re-run; a running job would show Cancel.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Status of a stage</th><td>Derived from its jobs: failed if any failed, running if any runs, passed when all passed or were skipped, otherwise waiting.</td></tr>
+        <tr><th>Downstream</th><td>When a stage fails, later stages stay waiting or are skipped, and say why. The map shows how far the work got.</td></tr>
+        <tr><th>Re-run</th><td>Changes that job to running in place, with no page change. When it finishes, the stage status updates and the change is announced.</td></tr>
+        <tr><th>Narrow</th><td>The map scrolls sideways inside its own box. It does not reflow into a column, because the left-to-right order is the meaning.</td></tr>
+        <tr><th>Motion</th><td>The running spinner turns; with reduced motion it holds still and the icon and “Running” still say so.</td></tr>
+        <tr><th>Not for</th><td>A process with decisions and loops (use a flowchart) or a person’s steps (use process steps). This is for work that runs by itself and reports back.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves to each Re-run button. Jobs themselves are not controls.</td></tr>
+          <tr><th><kbd>Enter</kbd> <kbd>Space</kbd></th><td>Re-runs the job.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>Each job reads “integration, Failed, 2m 31s”. The icon is decorative; the word is in the text.</li>
+          <li>The status change is announced through a <code>role="status"</code> region, so a screen reader user hears “integration: running” then “passed”.</li>
+          <li>The group is named (“Pipeline for commit 3f9c2a1”) and the stages are an ordered list.</li>
+          <li>Re-run’s name includes the job (“Re-run integration”), because several may be on screen.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

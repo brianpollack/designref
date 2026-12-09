@@ -61,6 +61,11 @@ svg.icon { width: 16px; height: 16px; flex: none; }`;
   const title = () => Site.here.concept?.title ?? document.title;
   /** The concept's CSS stack (catalog `stack` → CATALOG.STACKS), or null for plain CSS. */
   const stack = () => window.CATALOG.STACKS?.[Site.here.concept?.stack] ?? null;
+  /** `<script>` tags for the concept's `libs` (catalog LIBS): vendored in frames, CDN in portable copies. */
+  const libTags = (portable) => (Site.here.concept?.libs ?? [])
+    .map(k => window.CATALOG.LIBS?.[k])
+    .filter(Boolean)
+    .map(l => `<script src="${portable ? l.cdn : Site.url(l.script)}"></script>`);
   /** The concept's icon library (catalog `icons`, default Lucide) and its registry entry. */
   const iconSet = () => Site.here.concept?.icons ?? 'lucide';
   const iconLib = () => window.ICON_LIBRARIES.libraries[iconSet()];
@@ -89,6 +94,7 @@ svg.icon { width: 16px; height: 16px; flex: none; }`;
       '<meta name="viewport" content="width=device-width, initial-scale=1">',
       `<title>${esc(title())}</title>`,
       ...(stack() ? stackHead(scheme, portable) : [`<style>\n${DEMO_BASE}\n</style>`, `<style>\n${src.css}\n</style>`]),
+      ...libTags(portable),
       '</head>',
       inert ? '<body inert>' : '<body>',
       sprite,

@@ -1,0 +1,713 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mention Editor</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/rich-text-editors/mention-editor">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<!-- An issue with one comment, and the editor for the next. The thread is drawn from data by script. -->
+<div class="app">
+  <header class="app-bar"><span class="app-id">NW-142</span>Retry failed webhook deliveries with backoff</header>
+  <ol class="thread" aria-label="Comments"></ol>
+
+  <form class="me" id="me-form">
+    <!-- A text box that is also a list's owner: DOM focus never leaves it (see the Accessibility notes). -->
+    <div class="me-editor" id="editor" role="textbox" aria-multiline="true" aria-label="Add a comment"
+         aria-autocomplete="list" aria-controls="me-list" contenteditable spellcheck="false"
+         data-placeholder="Add a comment. Type @ for people, # for issues."></div>
+    <div class="me-foot">
+      <!-- The same triggers as buttons: for touch, and for people who don't know the characters. -->
+      <button type="button" class="me-tool" data-trigger="@" aria-label="Mention someone"><svg class="icon"><use href="#i-at-sign"/></svg></button>
+      <button type="button" class="me-tool" data-trigger="#" aria-label="Link an issue"><svg class="icon"><use href="#i-hash"/></svg></button>
+      <button type="submit" class="me-send" disabled>Comment</button>
+    </div>
+    <dl class="me-model">
+      <dt>Stored</dt><dd id="stored"></dd>
+      <dt>Notifies</dt><dd id="notifies"></dd>
+    </dl>
+  </form>
+
+  <!-- Demo control, not part of the component: how the "server" behaves when asked. -->
+  <fieldset class="mode">
+    <legend>Search service</legend>
+    <label><input type="radio" name="mode" value="fast" checked> Fast</label>
+    <label><input type="radio" name="mode" value="slow"> Slow</label>
+    <label><input type="radio" name="mode" value="fail"> Failing</label>
+  </fieldset>
+</div>
+
+<!-- Zero-width anchor, moved to the trigger character; the list anchors to it. -->
+<div class="me-anchor"></div>
+
+<!-- The suggestion list. A manual popover: typing must never light-dismiss it. -->
+<div class="me-pop" id="me-pop" popover="manual">
+  <div class="me-panel" aria-busy="false">
+    <div class="me-head"><span class="me-kind"></span><span class="me-bar"></span></div>
+    <p class="me-note" hidden></p>
+    <ul class="me-list" id="me-list" role="listbox" aria-label="Suggestions" tabindex="-1"></ul>
+  </div>
+</div>
+<!-- Icons the script adds later: referenced once here so the sprite includes them. -->
+<svg class="sr-only" aria-hidden="true"><use href="#i-users"/><use href="#i-refresh-cw"/></svg>
+<!-- Result counts for screen readers (WCAG 4.1.3). Never moves focus. -->
+<output class="sr-only" id="me-status"></output>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens: everything a designer needs to match the editor and its list ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Editor */
+  --me-bg: light-dark(#ffffff, #1d1f24);                    /* Editor fill */
+  --me-border: light-dark(#80858f, #838896);                /* Border, 1px; 3:1 against the page */
+  --me-radius: 10px;                                        /* Corner radius */
+  --me-pad: 12px;                                           /* Padding, all sides */
+  --me-size: 14px;                                          /* Text size, line height 1.5 */
+  --me-fg: light-dark(#1c1d21, #ececef);                    /* Text */
+  --me-placeholder: light-dark(#5d6169, #a0a4ae);           /* Placeholder, 4.5:1 */
+  --me-min-h: 72px;                                         /* Minimum height; grows with text up to the maximum */
+  --me-max-h: 180px;                                        /* Maximum height; then it scrolls */
+  --me-focus: light-dark(#2b59e0, #8ea6ff);                 /* Focus ring, 2px, offset 1px */
+
+  /* @group Chip */
+  --me-chip-radius: 6px;                                    /* Corner radius; padding 0 6px, weight 500 */
+  --me-user-bg: light-dark(#e6ecfd, #1f2a4d);               /* Person or group chip fill */
+  --me-user-fg: light-dark(#2b59e0, #8ea6ff);               /* Person or group chip text, 4.5:1 on the fill */
+  --me-ref-bg: light-dark(#eceef3, #2a2d35);                /* Issue chip fill */
+  --me-ref-fg: light-dark(#2f333b, #d4d7de);                /* Issue chip text; the ID uses tabular numerals */
+
+  /* @group List */
+  --me-pop-bg: light-dark(#ffffff, #23252b);                /* List surface */
+  --me-pop-border: light-dark(rgb(16 18 27 / 0.12), rgb(255 255 255 / 0.1));   /* Hairline border, 1px */
+  --me-pop-radius: 12px;                                    /* Corner radius */
+  --me-pop-w: 300px;                                        /* Fixed width, so results never reflow it */
+  --me-pop-shadow: 0 1px 2px light-dark(rgb(16 18 27 / 0.06), rgb(0 0 0 / 0.3)),
+                   0 12px 32px -6px light-dark(rgb(16 18 27 / 0.2), rgb(0 0 0 / 0.55));   /* Elevation, two layers */
+  --me-head-h: 28px;                                        /* Heading row: the list's name, 11.5px, weight 500 */
+  --me-head-fg: light-dark(#5d6169, #a0a4ae);               /* Heading, secondary text and empty state */
+  --me-rows: 5;                                             /* Rows shown before the list scrolls */
+
+  /* @group Option */
+  --me-item-h: 40px;                                        /* Row height, one or two lines */
+  --me-item-px: 8px;                                        /* Horizontal padding */
+  --me-item-radius: 8px;                                    /* Active-row corner radius */
+  --me-gap: 10px;                                           /* Gap between slot and text */
+  --me-slot: 24px;                                          /* Leading slot: avatar, group icon or status ring */
+  --me-label-size: 13.5px;                                  /* Name or title, weight 500 */
+  --me-sub-size: 12px;                                      /* Role or group size, secondary color */
+  --me-active: light-dark(#f0f2f7, #2f323a);                /* Active row; keyboard and pointer share it */
+  --me-match: light-dark(#2b59e0, #8ea6ff);                 /* Matched characters, weight 650 */
+  --me-av-bg: light-dark(#e3e5ec, #353841);                 /* Avatar fallback fill; initials 9px, weight 600 */
+  --me-av-fg: light-dark(#3d414a, #d0d3da);                 /* Avatar initials */
+
+  /* @group States */
+  --me-bad: light-dark(#c0362c, #ff8a80);                   /* Error message */
+  --me-skeleton: light-dark(#e3e5ec, #353841);              /* Placeholder bars while the first results load */
+  --me-skeleton-delay: 150ms;                               /* Wait before placeholders show, so quick answers never flash */
+
+  /* @group Status ring (issues) */
+  --me-todo: light-dark(#5d6169, #a0a4ae);                  /* Todo: empty ring */
+  --me-progress: light-dark(#8a5a00, #f0b429);              /* In progress: half filled */
+  --me-done: light-dark(#16703c, #4cc38a);                  /* Done: filled */
+
+  /* @group Motion */
+  --me-in: 120ms;                                           /* List fade-in, 4px rise; none with reduced motion */
+}
+
+/* ---- Editor ---- */
+.me-editor {
+  min-height: var(--me-min-h);
+  max-height: var(--me-max-h);
+  overflow-y: auto;
+  padding: var(--me-pad);
+  border: 1px solid var(--me-border);
+  border-radius: var(--me-radius);
+  background: var(--me-bg);
+  color: var(--me-fg);
+  font-size: var(--me-size);
+  line-height: 1.5;
+  white-space: pre-wrap;              /* keeps typed line breaks and spaces */
+  overflow-wrap: anywhere;
+}
+.me-editor:focus-visible { outline: 2px solid var(--me-focus); outline-offset: 1px; }
+/* Empty editors have no children (script clears the stray <br> Chrome leaves), so the placeholder is plain CSS. */
+.me-editor:empty::before { content: attr(data-placeholder); color: var(--me-placeholder); pointer-events: none; }
+
+/* ---- Chip: one atom in the text. contenteditable=false makes Backspace remove it whole. ---- */
+.me-chip {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: var(--me-chip-radius);
+  background: var(--me-user-bg);
+  color: var(--me-user-fg);
+  font-weight: 500;
+  white-space: nowrap;
+  user-select: all;                   /* one click selects the whole chip */
+}
+.me-chip[data-kind="issue"] { background: var(--me-ref-bg); color: var(--me-ref-fg); font-variant-numeric: tabular-nums; }
+
+/* Status ring: shape differs as well as color (empty, half, full). */
+.me-ring {
+  --ring: var(--me-todo); --fill: 0%;
+  display: inline-block; box-sizing: border-box; width: 12px; height: 12px; margin-inline-end: 5px;
+  vertical-align: -1px; padding: 2px; border: 1.5px solid var(--ring); border-radius: 50%;
+  background: conic-gradient(var(--ring) var(--fill), transparent 0) content-box;
+}
+.me-ring[data-status="progress"] { --ring: var(--me-progress); --fill: 50%; }
+.me-ring[data-status="done"]     { --ring: var(--me-done);     --fill: 100%; }
+
+/* ---- Footer, and what the document holds ---- */
+.me-foot { display: flex; align-items: center; gap: 4px; margin-top: 8px; }
+.me-tool {
+  display: grid; place-items: center; width: 32px; height: 32px; padding: 0;
+  border: 0; border-radius: 8px; background: none; color: var(--me-head-fg); cursor: pointer;
+}
+.me-tool:hover { background: var(--me-active); color: var(--me-fg); }
+.me-tool:focus-visible, .me-send:focus-visible { outline: 2px solid var(--me-focus); outline-offset: 1px; }
+.me-tool .icon { width: 16px; height: 16px; }
+.me-send {
+  margin-inline-start: auto; height: 32px; padding: 0 14px; border: 0; border-radius: 8px;
+  background: var(--me-user-fg); color: var(--me-bg); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.me-send:disabled { opacity: 0.4; cursor: default; }
+.me-model { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 10px 0 0; font-size: 12px; color: var(--me-head-fg); }
+.me-model dt { font-weight: 500; }
+.me-model dd { margin: 0; font-family: ui-monospace, "SF Mono", Menlo, monospace; overflow-wrap: anywhere; min-height: 1lh; }
+
+/* ---- The list: anchored to the trigger character ---- */
+.me-anchor { position: fixed; width: 0; pointer-events: none; }
+.me-pop {
+  inset: auto; margin: 4px 0; padding: 0; border: 0; background: none; overflow: visible;   /* reset the UA box */
+  /* Below the trigger line, left edges aligned; flip above or to the left when there's no room. */
+  position-area: block-end span-inline-end;
+  position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  transition: display 80ms allow-discrete, overlay 80ms allow-discrete;
+}
+.me-panel {
+  position: relative;
+  width: var(--me-pop-w);
+  max-width: calc(100vw - 16px);
+  background: var(--me-pop-bg);
+  border: 1px solid var(--me-pop-border);
+  border-radius: var(--me-pop-radius);
+  box-shadow: var(--me-pop-shadow);
+  color: var(--me-fg);
+  overflow: hidden;
+  user-select: none;
+  opacity: 0; translate: 0 4px;
+  transition: opacity 80ms, translate 80ms;
+}
+.me-pop:popover-open .me-panel {
+  opacity: 1; translate: 0;
+  transition-duration: var(--me-in);
+  @starting-style { opacity: 0; translate: 0 4px; }
+}
+.me-head {
+  display: flex; align-items: flex-end; height: var(--me-head-h); padding: 0 calc(var(--me-item-px) + 6px) 6px;
+  color: var(--me-head-fg); font-size: 11.5px; font-weight: 500; line-height: 14px;
+}
+/* Indeterminate bar along the top edge while the callback is pending; old rows stay put underneath. */
+.me-bar { position: absolute; inset: 0 0 auto; height: 2px; overflow: hidden; opacity: 0; }
+.me-bar::before { content: ""; display: block; width: 40%; height: 100%; background: var(--me-match); }
+[aria-busy="true"] .me-bar { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  [aria-busy="true"] .me-bar::before { animation: me-slide 900ms ease-in-out infinite; }
+  .me-sk::before, .me-sk::after { animation: me-pulse 1.2s ease-in-out infinite; }
+}
+@media (prefers-reduced-motion: reduce) { .me-pop, .me-panel { transition: none; } }
+@keyframes me-slide { from { translate: -100%; } to { translate: 250%; } }
+@keyframes me-pulse { 50% { opacity: 0.45; } }
+
+.me-list {
+  margin: 0; padding: 0 4px 4px; list-style: none;
+  max-height: calc(var(--me-item-h) * var(--me-rows) + 4px);
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+}
+.me-list [role="option"], .me-sk {
+  display: grid; grid-template-columns: var(--me-slot) minmax(0, 1fr); align-items: center; column-gap: var(--me-gap);
+  height: var(--me-item-h); padding: 0 var(--me-item-px); border-radius: var(--me-item-radius); cursor: default;
+}
+.me-list [role="option"][aria-selected="true"] { background: var(--me-active); }
+.me-main { display: grid; min-width: 0; }
+.me-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--me-label-size); font-weight: 500; line-height: 18px; }
+.me-sub  { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--me-sub-size); color: var(--me-head-fg); line-height: 16px; }
+.me-id   { color: var(--me-head-fg); font-weight: 400; font-variant-numeric: tabular-nums; margin-inline-end: 6px; }
+.me-pop mark { background: none; color: var(--me-match); font-weight: 650; }
+.me-av {
+  display: grid; place-items: center; width: var(--me-slot); height: var(--me-slot); border-radius: 50%;
+  background: var(--me-av-bg); color: var(--me-av-fg); font-size: 9px; font-weight: 600;
+}
+.me-av .icon { width: 13px; height: 13px; }
+.me-list .me-ring { justify-self: center; margin: 0; width: 14px; height: 14px; vertical-align: baseline; }
+.me-list .retry { color: var(--me-match); }
+.me-list .retry .icon { width: 15px; height: 15px; justify-self: center; }
+
+/* First load only: grey bars where rows will be. */
+.me-sk::before { content: ""; width: var(--me-slot); height: var(--me-slot); border-radius: 50%; background: var(--me-skeleton); }
+.me-sk::after  { content: ""; grid-column: 2; height: 10px; width: 70%; border-radius: 5px; background: var(--me-skeleton); }
+
+/* Empty and error messages replace the rows. */
+.me-note:not([hidden]) { display: block; margin: 0; padding: 2px 14px 14px; color: var(--me-head-fg); font-size: 13px; }
+.me-note:has(+ .me-list:not(:empty)) { padding-bottom: 6px; }   /* an error is followed by its Try again row */
+.me-note.is-error { color: var(--me-bad); }
+
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (forced-colors: active) {
+  .me-chip { border: 1px solid CanvasText; }
+  .me-list [role="option"][aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+}
+
+/* ---- Demo surface (not part of the component) ---- */
+body { background: light-dark(#f4f5f8, #141518); color: var(--me-fg); font-size: 14px; }
+.app { display: flex; flex-direction: column; gap: 14px; height: 100%; padding: 0 16px 14px; }
+.app-bar { display: flex; align-items: center; gap: 10px; height: 44px; margin: 0 -16px; padding: 0 16px; border-bottom: 1px solid light-dark(#e3e5ec, #26282e); font-weight: 500; }
+.app-id { color: var(--me-head-fg); font-weight: 400; font-variant-numeric: tabular-nums; }
+.thread { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 0; list-style: none; display: grid; align-content: start; gap: 12px; }
+.post { display: grid; grid-template-columns: 28px 1fr; gap: 10px; }
+.post .av { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--me-av-bg); color: var(--me-av-fg); font-size: 10px; font-weight: 600; }
+.post p { margin: 0; line-height: 1.5; }
+.post-meta { font-size: 12.5px; color: var(--me-head-fg); }
+.post-meta b { color: var(--me-fg); font-weight: 600; margin-inline-end: 6px; }
+.mode { display: flex; align-items: center; gap: 14px; margin: 0; padding: 0; border: 0; font-size: 12.5px; color: var(--me-head-fg); }
+.mode legend { float: left; margin-inline-end: 14px; padding: 0; }
+.mode label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+.mode input { margin: 0; accent-color: var(--me-user-fg); }
+</style>
+
+<script type="text/plain" data-demo="js">
+// WHAT THE PLATFORM DOES: caret, selection, text editing, undo, IME, the list's placement and top layer.
+// WHAT THIS SCRIPT DOES: finds a trigger before the caret, asks a provider callback for results,
+// shows them, and swaps the typed text for a chip. A framework editor does the same in its own words.
+
+/* ---- Data: stands in for a server. A real provider would fetch() and pass { signal } along. ---- */
+const PEOPLE = [
+  { id: 'mk', label: 'Mara Kim',    sub: 'Engineering', init: 'MK' },
+  { id: 'tp', label: 'Theo Park',   sub: 'Engineering', init: 'TP' },
+  { id: 'id', label: 'Ines Duarte', sub: 'Design',      init: 'ID' },
+  { id: 'pr', label: 'Priya Raman', sub: 'Product',     init: 'PR' },
+  { id: 'jw', label: 'Jonas Weber', sub: 'Support',     init: 'JW' },
+  { id: 'ak', label: 'Ayesha Khan', sub: 'Engineering', init: 'AK' },
+  { id: 'engineering', label: 'engineering', sub: 'Group · 3 people', group: true, members: ['mk', 'tp', 'ak'] },
+];
+const ISSUES = [
+  { id: 'NW-142', label: 'Retry failed webhook deliveries with backoff', status: 'progress' },
+  { id: 'NW-141', label: 'Invoice PDF cuts off long customer names',     status: 'todo' },
+  { id: 'NW-139', label: 'Keyboard shortcuts for the board view',        status: 'progress' },
+  { id: 'NW-137', label: 'Audit color contrast in the dark theme',       status: 'todo' },
+  { id: 'NW-136', label: 'Search ignores accented characters',           status: 'done' },
+  { id: 'NW-133', label: 'Move notifications to the new queue',          status: 'done' },
+];
+const LATENCY = { fast: 80, slow: 900, fail: 400 };   // ms the fake service takes
+const mode = () => document.querySelector('[name=mode]:checked').value;
+
+/** Resolve after `ms`, or reject the moment `signal` aborts (what fetch() does for you). */
+const wait = (ms, signal) => new Promise((ok, no) => {
+  const t = setTimeout(ok, ms);
+  signal.addEventListener('abort', () => { clearTimeout(t); no(signal.reason); }, { once: true });
+});
+
+/** Best matches first: prefix, then start of a word, then anywhere. `fields` are searched in order. */
+function rank(items, q, fields) {
+  q = q.toLowerCase();
+  if (!q) return items;
+  const score = it => Math.min(...fields.map(f => {
+    const text = it[f].toLowerCase(), i = text.indexOf(q);
+    return i < 0 ? 9 : i === 0 ? 0 : /\W/.test(text[i - 1]) ? 1 : 2;
+  }));
+  return items.map(it => [score(it), it]).filter(([s]) => s < 9).sort((a, b) => a[0] - b[0]).map(([, it]) => it);
+}
+
+/** The fake service call every provider goes through. */
+async function lookup(items, q, fields, { signal }) {
+  await wait(LATENCY[mode()], signal);
+  if (mode() === 'fail') throw new Error('503');
+  return rank(items, q, fields).slice(0, 12);
+}
+
+/* ---- The registry: one entry per trigger character. Adding "/" or ":" is one more entry. ----
+   search(query, { signal }) → Promise<item[]>. It owns the data source; the editor owns everything else. */
+const TRIGGERS = {
+  '@': { name: 'People', noun: 'people', search: (q, o) => lookup(PEOPLE, q, ['label', 'id'], o) },
+  '#': { name: 'Issues', noun: 'issues', search: (q, o) => lookup(ISSUES, q, ['id', 'label'], o) },
+};
+
+/* ---- Elements and state ---- */
+const $ = s => document.querySelector(s);
+const editor = $('#editor'), form = $('#me-form'), send = $('.me-send'), thread = $('.thread');
+const pop = $('#me-pop'), panel = $('.me-panel'), list = $('#me-list'), note = $('.me-note');
+const anchor = $('.me-anchor'), status = $('#me-status');
+let trig = null;            // the trigger under the caret: { node, from, to, char, query }
+let ctl = null;             // AbortController of the request in flight
+let shown = [];             // items behind the option elements, same order
+let active = -1;            // index of the highlighted option
+let dismissed = null;       // a trigger the user closed with Esc; stays closed until it changes
+let composing = false;      // an IME is mid-composition
+let lastChar = '';          // which list the rows on screen belong to
+let skelTimer = 0;
+
+/** Escape text for innerHTML (quotes too, for attributes). */
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+/** Wrap the first match of q in <mark>. */
+function hl(text, q) {
+  const i = q ? text.toLowerCase().indexOf(q.toLowerCase()) : -1;
+  return i < 0 ? esc(text) : `${esc(text.slice(0, i))}<mark>${esc(text.slice(i, i + q.length))}</mark>${esc(text.slice(i + q.length))}`;
+}
+
+/* ---- Finding the trigger ---- */
+/** A trigger is "@" or "#" at the start of a text node or after whitespace, then up to 24 query
+    characters, ending exactly at the caret. The prefix rule keeps a@b.com and page#top from opening it. */
+function findTrigger() {
+  const sel = getSelection();
+  if (!sel.rangeCount || !sel.isCollapsed || !editor.contains(sel.anchorNode) || sel.anchorNode.nodeType !== Node.TEXT_NODE) return null;
+  const node = sel.anchorNode, before = node.data.slice(0, sel.anchorOffset);
+  const m = /(^|\s)([@#])([^\s@#]{0,24})$/.exec(before);
+  return m && { node, from: before.length - m[2].length - m[3].length, to: before.length, char: m[2], query: m[3] };
+}
+
+/** Re-read the caret. Runs after typing and after every selection change. */
+function update() {
+  if (composing) return;                                     // wait for the IME to commit
+  const t = findTrigger();
+  if (!t) { dismissed = null; return close(); }
+  if (dismissed && dismissed.node === t.node && dismissed.from === t.from) return;   // Esc was pressed here
+  const same = trig && ['node', 'from', 'char', 'query'].every(k => trig[k] === t[k]);
+  trig = t;
+  if (!same) { place(t); load(t); }
+}
+
+/** Put the zero-width anchor on the trigger character; the list hangs from it. */
+function place(t) {
+  const r = new Range();
+  r.setStart(t.node, t.from); r.setEnd(t.node, t.from + 1);
+  const b = r.getBoundingClientRect();
+  Object.assign(anchor.style, { left: `${b.left}px`, top: `${b.top}px`, height: `${b.height}px` });
+}
+const reveal = () => { if (!pop.matches(':popover-open')) pop.showPopover({ source: anchor }); };
+function close() {
+  clearTimeout(skelTimer); ctl?.abort();
+  if (pop.matches(':popover-open')) pop.hidePopover();
+  trig = null; lastChar = ''; editor.ariaActiveDescendantElement = null;
+}
+
+/* ---- Asking the provider ---- */
+async function load(t) {
+  ctl?.abort();                                              // a newer keystroke supersedes the old request
+  ctl = new AbortController();
+  const { signal } = ctl, trigger = TRIGGERS[t.char];
+  $('.me-kind').textContent = trigger.name;
+  panel.ariaBusy = 'true';
+  clearTimeout(skelTimer);
+  // Switching lists (@ to #): rows from the other list would be wrong under the new heading, so
+  // close it. It reopens when the first results or the placeholders are ready.
+  if (lastChar && lastChar !== t.char) { pop.hidePopover(); lastChar = ''; shown = []; list.replaceChildren(); }
+  // First results for this list: show placeholders, but only if the answer is slow (no flash).
+  if (lastChar !== t.char) skelTimer = setTimeout(skeleton, 150);
+  try {
+    const items = await trigger.search(t.query, { signal });
+    if (signal.aborted) return;                              // never draw an out-of-date answer
+    clearTimeout(skelTimer); panel.ariaBusy = 'false'; lastChar = t.char;
+    items.length ? rows(items, t.query, trigger) : message(`No ${trigger.noun} match “${t.query}”`);
+  } catch (err) {
+    if (signal.aborted) return;                              // aborted on purpose: not a failure
+    clearTimeout(skelTimer); panel.ariaBusy = 'false'; lastChar = t.char;
+    fail(trigger);
+  }
+}
+
+function rows(items, q, trigger) {
+  note.hidden = true;
+  shown = items.slice(0, 12);
+  list.replaceChildren(...shown.map(it => {
+    const li = document.createElement('li');
+    li.role = 'option';
+    li.innerHTML = trig.char === '@'
+      ? `${it.group ? '<span class="me-av"><svg class="icon"><use href="#i-users"/></svg></span>' : `<span class="me-av" aria-hidden="true">${it.init}</span>`}
+         <span class="me-main"><span class="me-name">${hl(it.label, q)}</span><span class="me-sub">${esc(it.sub)}</span></span>`
+      : `<i class="me-ring" data-status="${it.status}" aria-hidden="true"></i>
+         <span class="me-main"><span class="me-name"><span class="me-id">${hl(it.id, q)}</span>${hl(it.label, q)}</span></span>`;
+    return li;
+  }));
+  reveal();
+  setActive(0);
+  say(`${items.length} ${trigger.noun}`);
+}
+function message(text, isError = false) {
+  shown = []; list.replaceChildren();
+  note.textContent = text; note.hidden = false; note.classList.toggle('is-error', isError);
+  reveal(); setActive(-1); say(text);
+}
+/** An error keeps the editor usable: say so, and offer a retry as an option, reachable by keyboard. */
+function fail(trigger) {
+  message(`Couldn’t load ${trigger.noun}.`, true);
+  const li = document.createElement('li');
+  li.role = 'option'; li.className = 'retry';
+  li.innerHTML = '<svg class="icon"><use href="#i-refresh-cw"/></svg><span class="me-main"><span class="me-name">Try again</span></span>';
+  shown = [{ retry: true }]; list.replaceChildren(li); setActive(0);
+}
+function skeleton() {
+  list.replaceChildren(...[1, 2, 3].map(() => Object.assign(document.createElement('li'), { className: 'me-sk' })));
+  shown = []; note.hidden = true; reveal();
+}
+const say = text => { status.textContent = text; };
+
+/* ---- Choosing ---- */
+/** Move the highlight. DOM focus stays in the editor; the list is described, not focused. */
+function setActive(i) {
+  const opts = [...list.querySelectorAll('[role=option]')];
+  opts.forEach(o => o.ariaSelected = null);
+  active = opts.length ? (i + opts.length) % opts.length : -1;
+  const o = opts[active];
+  if (o) o.ariaSelected = 'true';
+  editor.ariaActiveDescendantElement = o ?? null;            // element reflection: no ids needed
+  o?.scrollIntoView({ block: 'nearest', container: 'nearest' });   // scrolls the list, never the page
+}
+
+/** Chip markup for one reference. Looked up by id on every render, so a rename or a status change shows. */
+function chipHTML(kind, id, fallback) {
+  const e = (kind === 'issue' ? ISSUES : PEOPLE).find(x => x.id === id) ?? { label: fallback };
+  const body = kind === 'issue' ? `<i class="me-ring" data-status="${e.status ?? 'todo'}" aria-hidden="true"></i>${esc(id)}` : `@${esc(e.label)}`;
+  return `<span class="me-chip" contenteditable="false" data-kind="${kind}" data-id="${esc(id)}" data-label="${esc(e.label)}"${kind === 'issue' ? ` title="${esc(e.label)}"` : ''}>${body}</span>`;
+}
+
+/** Replace "@ma" (the trigger and its query) with a chip and a space. execCommand keeps the browser's
+    own undo stack, so Ctrl+Z puts "@ma" back. It is deprecated but is still the only way to do that. */
+function choose(item) {
+  if (item.retry) return load(trig);
+  const t = trig;
+  if (!t) return;
+  const r = new Range();
+  r.setStart(t.node, t.from); r.setEnd(t.node, t.to);
+  getSelection().removeAllRanges(); getSelection().addRange(r);
+  const kind = t.char === '#' ? 'issue' : item.group ? 'group' : 'user';
+  document.execCommand('insertHTML', false, chipHTML(kind, item.id, item.label) + '&nbsp;');
+  close();
+}
+
+/* ---- Events ---- */
+editor.addEventListener('input', () => {
+  // Chrome leaves a lone <br> after everything is deleted, which would hide the placeholder.
+  if (editor.childNodes.length === 1 && editor.firstChild.nodeName === 'BR') editor.replaceChildren();
+  sync(); update();
+});
+document.addEventListener('selectionchange', update);
+editor.addEventListener('compositionstart', () => { composing = true; });
+editor.addEventListener('compositionend', () => { composing = false; update(); });
+editor.addEventListener('blur', close);
+
+editor.addEventListener('keydown', e => {
+  if (e.isComposing) return;
+  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); return form.requestSubmit(); }
+  if (!pop.matches(':popover-open')) return;                 // closed: every key is plain text editing
+  const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+  if (step) { e.preventDefault(); setActive(active + step); }
+  else if ((e.key === 'Enter' || e.key === 'Tab') && active >= 0) { e.preventDefault(); choose(shown[active]); }
+  else if (e.key === 'Escape') { e.preventDefault(); dismissed = trig && { node: trig.node, from: trig.from }; close(); }
+});
+// Enter makes a line break, not a <div>: keeps the document flat and easy to serialize.
+editor.addEventListener('beforeinput', e => {
+  if (e.inputType === 'insertParagraph') { e.preventDefault(); document.execCommand('insertLineBreak'); }
+});
+// Paste as plain text; pasted HTML would bring another page's styles into the document.
+editor.addEventListener('paste', e => {
+  e.preventDefault();
+  document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
+});
+
+// The pointer moves the same highlight as the arrow keys; pressing must not steal focus from the editor.
+list.addEventListener('pointermove', e => {
+  const i = [...list.children].indexOf(e.target.closest('[role=option]'));
+  if (i >= 0 && i !== active) setActive(i);
+});
+pop.addEventListener('mousedown', e => e.preventDefault());
+list.addEventListener('click', e => {
+  const i = [...list.children].indexOf(e.target.closest('[role=option]'));
+  if (i >= 0) choose(shown[i]);
+});
+
+// Buttons type the trigger for you, adding a space first when the caret is touching a word.
+form.addEventListener('mousedown', e => { if (e.target.closest('.me-tool')) e.preventDefault(); });
+form.addEventListener('click', e => {
+  const b = e.target.closest('[data-trigger]');
+  if (!b) return;
+  editor.focus({ preventScroll: true });
+  const sel = getSelection(), n = sel.anchorNode;
+  const touching = n?.nodeType === Node.TEXT_NODE && /\S$/.test(n.data.slice(0, sel.anchorOffset));
+  document.execCommand('insertText', false, (touching ? ' ' : '') + b.dataset.trigger);
+});
+// Changing the service's behavior re-asks immediately if a list is open.
+document.querySelector('.mode').addEventListener('change', () => trig && load(trig));
+
+/* ---- The document: what is stored, and who it notifies ---- */
+/** Walk the editor into parts: { t: 'text', v } or { t: 'user' | 'group' | 'issue', id, label }. */
+function parts() {
+  const out = [];
+  (function walk(parent) {
+    for (const c of parent.childNodes) {
+      const last = out.at(-1), text = c.nodeType === Node.TEXT_NODE ? c.data.replace(/ /g, ' ') : c.nodeName === 'BR' ? '\n' : null;
+      if (text !== null) last?.t === 'text' ? last.v += text : out.push({ t: 'text', v: text });
+      else if (c.dataset?.kind) out.push({ t: c.dataset.kind, id: c.dataset.id, label: c.dataset.label });
+      else walk(c);                                          // a wrapper the browser added
+    }
+  })(editor);
+  return out;
+}
+/** Who gets a notification: people named, plus the members of any group, once each. */
+function notified(ps) {
+  const ids = new Set();
+  for (const p of ps) {
+    if (p.t === 'user') ids.add(p.id);
+    if (p.t === 'group') PEOPLE.find(x => x.id === p.id)?.members.forEach(m => ids.add(m));
+  }
+  return [...ids].map(id => PEOPLE.find(x => x.id === id).label);
+}
+function sync() {
+  const ps = parts();
+  // Id tokens, the way Discord writes mentions into message text: <@id>. Ours: <#id> for issues.
+  $('#stored').textContent = ps.map(p => p.t === 'text' ? p.v : p.t === 'issue' ? `<#${p.id}>` : `<@${p.id}>`).join('') || '—';
+  $('#notifies').textContent = notified(ps).join(', ') || '—';
+  send.disabled = !ps.some(p => p.t !== 'text' || p.v.trim());
+}
+
+/* ---- Posting: the stored parts are enough to draw the comment, chips included ---- */
+function addPost(who, init, when, ps) {
+  const li = document.createElement('li');
+  li.className = 'post';
+  li.innerHTML = `<span class="av" aria-hidden="true">${init}</span><div><p class="post-meta"><b>${who}</b>${when}</p>
+    <p>${ps.map(p => p.t === 'text' ? esc(p.v).replace(/\n/g, '<br>') : chipHTML(p.t, p.id, p.label)).join('')}</p></div>`;
+  thread.append(li);
+  li.scrollIntoView({ block: 'nearest', container: 'nearest' });
+}
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  const ps = parts(), who = notified(ps);
+  addPost('You', 'YO', 'now', ps);
+  editor.replaceChildren(); sync();
+  say(`Comment posted${who.length ? `. Notified ${who.join(', ')}` : ''}`);
+});
+
+addPost('Theo Park', 'TP', '2 hours ago', [
+  { t: 'text', v: 'The retry cap is hit before the backoff finishes. ' }, { t: 'user', id: 'mk', label: 'Mara Kim' },
+  { t: 'text', v: ' can you check? Same cause as ' }, { t: 'issue', id: 'NW-139', label: 'Keyboard shortcuts for the board view' }, { t: 'text', v: '.' },
+]);
+sync();
+</script>
+
+<script type="text/plain" data-demo="pin">
+// At rest: a draft with one chip already in it, and "#ret" typed at the end, so the issue list is open.
+{
+  const ed = document.getElementById('editor');
+  ed.innerHTML = 'Thanks ' + chipHTML('user', 'mk', 'Mara Kim') + '&nbsp;— tracked in #ret';
+  const last = ed.lastChild;
+  getSelection().collapse(last, last.length);
+  ed.dispatchEvent(new Event('input', { bubbles: true }));
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="620" data-hint="Click the editor and type @ or #, or use the buttons. Switch the search service to Slow or Failing, then try again."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv">
+        <tbody>
+          <tr><th>Editor</th><td>A <code>contenteditable</code> element: the browser owns the caret, selection, undo, spell check and IME. It grows with its text from 72px to 180px, then scrolls.</td></tr>
+          <tr><th>Trigger</th><td>One character per list: <code>@</code> for people and groups, <code>#</code> for issues. Each has an entry in a registry holding its name and a <code>search(query, { signal })</code> callback. The editor knows nothing about people or issues.</td></tr>
+          <tr><th>Prefix rule</th><td>The trigger counts only at the start of a line or after whitespace, so <code>a@b.com</code> and <code>page#top</code> never open a list. Tiptap’s default is the same (a space).</td></tr>
+          <tr><th>List</th><td>A 300px popover under the trigger character, flipping above or sideways when there is no room. A heading names the list; up to five rows show, then it scrolls.</td></tr>
+          <tr><th>Option</th><td>Person: avatar, name, role. Group: a people icon, the group’s name and size. Issue: status ring, ID, title. The typed text is highlighted in the name or ID.</td></tr>
+          <tr><th>Chip</th><td>The choice becomes one non-editable atom in the text. A person is <code>@Name</code> in blue; an issue is its status ring and ID in grey. Backspace removes it whole.</td></tr>
+          <tr><th>Loading bar</th><td>A 2px line along the list’s top edge while the callback is pending. The old rows stay until new ones arrive, so the list never blanks between keystrokes.</td></tr>
+          <tr><th>Placeholders</th><td>Grey bars, shown only for the first results of a list and only if they take longer than 150ms.</td></tr>
+          <tr><th>Empty and error</th><td>One line replaces the rows. An error adds a <em>Try again</em> option, so retrying is a keyboard action too.</td></tr>
+          <tr><th>Stored and Notifies</th><td>The document as the server would receive it (id tokens, never display names) and who it would notify, with groups expanded. In the demo only, to show the model.</td></tr>
+          <tr><th>@ and # buttons</th><td>Type the trigger for you. They exist for touch and for people who do not know the characters.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv">
+        <tbody>
+          <tr><th>Detecting</th><td>After every <code>input</code> and <code>selectionchange</code>, take the text before the caret in the current text node and match <code>(^|\s)([@#])([^\s@#]{0,24})$</code>. A match must end at the caret, so moving away closes the list. Queries have no spaces; Tiptap’s <code>allowSpaces</code> option is the way to support “Mara K”.</td></tr>
+          <tr><th>Calling the provider</th><td><code>search(query, { signal })</code> returns a promise of items. Each keystroke aborts the previous request with an <code>AbortController</code> and ignores any answer that still arrives: a slow reply for “ma” can never overwrite the reply for “mar”. Tiptap’s <code>items({ query, signal })</code> works the same way. Add a debounce in front of a real server.</td></tr>
+          <tr><th>An empty query</th><td>Typing only the trigger asks the provider with an empty string. Return recents or the likeliest people, not everything.</td></tr>
+          <tr><th>Ranking</th><td>Prefix, then start of a word, then anywhere; <code>#14</code> finds <code>NW-142</code> by number, and <code>#retry</code> by title. Ranking belongs to the provider, so it can use the server’s own search.</td></tr>
+          <tr><th>Choosing</th><td><kbd>Enter</kbd>, <kbd>Tab</kbd> or a click replaces the trigger and its query with a chip and a space, and puts the caret after it. The replacement goes through <code>execCommand('insertHTML')</code>, which is deprecated but keeps the browser’s undo stack: <kbd>Ctrl</kbd>+<kbd>Z</kbd> brings back <code>@ma</code>. Doing it with <code>Range</code> methods is cleaner and breaks undo.</td></tr>
+          <tr><th>Dismissing</th><td><kbd>Esc</kbd> closes the list and keeps it closed for that trigger until the trigger changes. Blur, a space, deleting the trigger or moving the caret away also close it.</td></tr>
+          <tr><th>Slow</th><td>Rows already on screen stay; the bar runs. On the first open, placeholders appear after 150ms. Choosing a row while a newer request is pending uses the row the user can see.</td></tr>
+          <tr><th>Failing</th><td>The editor stays fully usable: the message says what failed and <em>Try again</em> repeats the same query. Typing more also retries. Nothing is thrown at the user.</td></tr>
+          <tr><th>IME</th><td>While an IME composition is open (<code>compositionstart</code> to <code>compositionend</code>) the editor does not look for triggers; it checks once when the text commits.</td></tr>
+          <tr><th>Paste and Enter</th><td>Paste is taken as plain text. Enter inserts a line break (a <code>&lt;br&gt;</code>) and <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>Enter</kbd> submits, so the document stays flat.</td></tr>
+          <tr><th>Posting</th><td>The editor is read into parts (<code>text</code>, <code>user</code>, <code>group</code>, <code>issue</code>) holding ids. The comment is drawn from those, looking each id up again, so a renamed person or a closed issue shows its current state.</td></tr>
+          <tr><th>Not in the channel</th><td>The demo notifies everyone named. Slack, Notion and GitHub only notify people who can see the thread, and Slack warns the author when the person is outside the channel. That is a rule on the provider’s items (a <code>canNotify</code> flag and a note on the row), not on the editor.</td></tr>
+          <tr><th>Motion</th><td>The list fades in and rises 4px over 120ms; the loading bar slides. None of it runs with reduced motion, and the bar becomes a static line.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th>Typing</th><td>Filters the list. The first match becomes active after every keystroke.</td></tr>
+          <tr><th><kbd>↓</kbd> <kbd>↑</kbd></th><td>Move the active option, wrapping at the ends. Only while the list is open; otherwise they move the caret.</td></tr>
+          <tr><th><kbd>Enter</kbd> <kbd>Tab</kbd></th><td>Insert the active option. With no option (empty or error), the key does its normal job.</td></tr>
+          <tr><th><kbd>Esc</kbd></th><td>Close the list; the text stays.</td></tr>
+          <tr><th><kbd>⌫</kbd></th><td>Removes a chip whole. One more <kbd>Ctrl</kbd>+<kbd>Z</kbd> restores the typed trigger.</td></tr>
+          <tr><th><kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>Enter</kbd></th><td>Post the comment.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>The list follows the combobox pattern: DOM focus stays in the editor, and the highlighted option is named with <code>aria-activedescendant</code> (set through <code>ariaActiveDescendantElement</code>, so options need no ids). APG puts <code>role="combobox"</code> on a single-line text input. A multi-line, rich editor has no APG pattern, so this is ours: the editor is a <code>textbox</code> with <code>aria-autocomplete="list"</code>, <code>aria-controls</code> and the active descendant. <code>aria-expanded</code> is not offered on a textbox, so the state is carried by the status message instead. Not tested with a screen reader.</li>
+          <li>Counts and failures are announced in a polite status region (WCAG 4.1.3): “5 people”, “No issues match “zz””, “Couldn’t load people.” The list itself is not a status message.</li>
+          <li>The buttons are labelled “Mention someone” and “Link an issue”, so the feature is reachable without knowing the characters.</li>
+          <li>Chips are plain text to a screen reader (“@Mara Kim”). Issue chips carry the title in <code>title</code>, which touch and keyboard users never see: show it in a hover card or after the ID if it matters.</li>
+          <li>Status is never color alone: the ring’s fill differs (empty, half, full) and the title is in the list. Person chips pass 4.5:1 on their fill in both themes.</li>
+          <li>Forced colors: chips gain a border and the active row gets a Highlight outline.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

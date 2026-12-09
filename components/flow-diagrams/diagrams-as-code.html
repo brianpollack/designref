@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diagrams as Code</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/flow-diagrams/diagrams-as-code">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     This page also loads Mermaid into each frame (catalog `libs: ['mermaid']`).
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<!-- A live Mermaid editor: text in, diagram out. The text is the source of truth; the SVG is rebuilt from it.
+     Mermaid itself is the vendored library (assets/vendor/mermaid.min.js), loaded in the page's <head>. -->
+<div class="app">
+  <div class="dc-bar">
+    <label class="dc-field">Example
+      <select id="dc-pick">
+        <option value="flowchart">Flowchart</option>
+        <option value="sequence">Sequence</option>
+        <option value="state">State</option>
+        <option value="timeline">Timeline</option>
+        <option value="git">Git graph</option>
+      </select>
+    </label>
+    <p class="dc-status" id="dc-status" role="status">Ready</p>
+  </div>
+
+  <label class="dc-field dc-field--stack">Mermaid source
+    <textarea id="dc-src" class="dc-src" spellcheck="false" rows="9"></textarea>
+  </label>
+
+  <div class="dc-out" id="dc-out"></div>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Editor */
+  --dc-radius: 8px;                                           /* Editor and select corner radius */
+  --dc-pad: 10px;                                             /* Editor inner padding */
+  --dc-code-size: 13px;                                       /* Source: monospace, line height 20px */
+
+  /* @group Type */
+  --dc-label-size: 12px;                                      /* Field labels, weight 600, line height 16px */
+  --dc-status-size: 12px;                                     /* Status line, line height 16px */
+
+  /* @group Color */
+  --dc-bg: light-dark(#ffffff, #17181c);                      /* Page */
+  --dc-surface: light-dark(#f4f5f8, #23252b);                 /* Editor and diagram nodes */
+  --dc-text: light-dark(#1c1d21, #ececef);                    /* Text: 16.8:1 light, 15.1:1 dark */
+  --dc-muted: light-dark(#5d6169, #a0a4ae);                   /* Labels and status: 6.3:1 light, 7.1:1 dark */
+  --dc-line: light-dark(#80858f, #838896);                    /* Diagram lines and borders: 3.2:1 light, 5.0:1 dark */
+  --dc-accent: light-dark(#2b59e0, #8ea6ff);                  /* Focus and highlights */
+  --dc-accent-bg: light-dark(#e6ecfd, #1f2a4d);               /* Decision nodes and notes */
+  --dc-ok: light-dark(#16703c, #4cc38a);                      /* Git branch 2 */
+  --dc-warn: light-dark(#8a5a00, #f0b429);                    /* Git branch 3 */
+  --dc-bad: light-dark(#c0362c, #ff8a80);                     /* Syntax error message and git branch 4: 4.9:1 light, 7.1:1 dark */
+}
+
+/* ---- Component ---- */
+.dc-bar { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+.dc-field { display: grid; gap: 4px; color: var(--dc-muted); font: 600 var(--dc-label-size)/16px var(--dc-font); }
+.dc-field--stack { margin-bottom: 16px; }
+.dc-field select { padding: 6px 8px; border: 1px solid var(--dc-line); border-radius: var(--dc-radius); background: var(--dc-surface); color: var(--dc-text); font: 400 14px/20px var(--dc-font); }
+.dc-status { margin: 0; color: var(--dc-muted); font: 400 var(--dc-status-size)/16px var(--dc-font); }
+.dc-status[data-error] { color: var(--dc-bad); }
+
+/* The editor grows with its text; the diagram below is rebuilt from it */
+.dc-src { box-sizing: border-box; inline-size: 100%; field-sizing: content; min-block-size: 9lh; max-block-size: 20lh; padding: var(--dc-pad); border: 1px solid var(--dc-line); border-radius: var(--dc-radius); background: var(--dc-surface); color: var(--dc-text); font: 400 var(--dc-code-size)/20px ui-monospace, monospace; tab-size: 2; resize: vertical; }
+.dc-field select:focus-visible, .dc-src:focus-visible { outline: 2px solid var(--dc-accent); outline-offset: 1px; }
+
+/* Mermaid draws an <svg> with its own max-width; let it fill the column and stay centered */
+.dc-out { display: grid; justify-items: center; }
+.dc-out svg { max-inline-size: 100%; block-size: auto; }
+
+/* ---- Demo surface (not part of the component) ---- */
+:root { --dc-font: system-ui, sans-serif; }
+body { margin: 0; background: var(--dc-bg); color: var(--dc-text); font: 400 15px/20px var(--dc-font); }
+.app { max-width: 720px; margin: 0 auto; padding: 20px 24px 28px; }
+</style>
+
+<script type="text/plain" data-demo="js">
+// ---- Examples. accTitle and accDescr give the SVG an accessible name and description. ----
+const EXAMPLES = {
+  flowchart: `flowchart TD
+  accTitle: Fulfil an order
+  accDescr: An order is checked for stock, then shipped or back-ordered.
+  A([Order placed]) --> B[Check stock]
+  B --> C{In stock?}
+  C -->|Yes| D[Ship order]
+  C -->|No| E[Back-order]
+  E --> B`,
+  sequence: `sequenceDiagram
+  accTitle: Sign in with a one-time code
+  accDescr: The browser asks the server for a code, the server mails it, and the browser sends it back to sign in.
+  participant B as Browser
+  participant S as Server
+  participant M as Mail
+  B->>S: Request code
+  S->>M: Send code
+  M-->>B: Email with code
+  B->>S: Submit code
+  S-->>B: Signed in`,
+  state: `stateDiagram-v2
+  accTitle: Ticket workflow
+  accDescr: A ticket moves from open to in progress to review to done, and can be reopened.
+  [*] --> Open
+  Open --> InProgress: Start
+  InProgress --> Review: Submit
+  Review --> Done: Approve
+  Review --> InProgress: Changes requested
+  Done --> Open: Reopen
+  Done --> [*]`,
+  timeline: `timeline
+  title Launch plan
+  accTitle: Launch plan
+  accDescr: Five milestones from kickoff in January to public launch in May.
+  Jan : Kickoff
+  Feb : Design freeze
+  Mar : Private beta
+  Apr : Security review
+  May : Public launch`,
+  git: `gitGraph
+  accTitle: Feature branch merged
+  accDescr: A feature branch is cut from main, gets a commit, and is merged back before a release.
+  commit id: "Start"
+  branch feature
+  commit id: "Add form"
+  checkout main
+  commit id: "Fix typo"
+  merge feature
+  commit id: "Release" tag: "v1.0"`,
+};
+
+const pick = document.getElementById('dc-pick');
+const src = document.getElementById('dc-src');
+const out = document.getElementById('dc-out');
+const status = document.getElementById('dc-status');
+
+// ---- Theme: take the page's own colors so the diagram matches in light and dark. ----
+// Custom properties hold light-dark() as text, so resolve each by painting it on a probe element.
+const probe = document.createElement('i');
+document.body.append(probe);
+const color = (name) => { probe.style.color = `var(${name})`; return getComputedStyle(probe).color; };
+const dark = matchMedia('(prefers-color-scheme: dark)').matches || getComputedStyle(document.documentElement).colorScheme === 'dark';
+// Timeline sections (cScale*) and git branches (git*) take their own variables; left alone, base derives
+// dark fills with dark text. Sections are one plain tint with the page's text; branches cycle four colors,
+// and the label on a branch is the page background, so it reads on each.
+function extraVars() {
+  const v = {};
+  const branches = ['--dc-accent', '--dc-ok', '--dc-warn', '--dc-bad'];
+  for (let i = 0; i < 12; i++) { v[`cScale${i}`] = color('--dc-accent-bg'); v[`cScaleLabel${i}`] = color('--dc-text'); }
+  for (let i = 0; i < 8; i++) {
+    v[`git${i}`] = color(branches[i % branches.length]);
+    v[`gitBranchLabel${i}`] = color('--dc-bg');
+    v[`gitInv${i}`] = color('--dc-text');
+  }
+  v.commitLabelColor = color('--dc-text');
+  v.commitLabelBackground = color('--dc-bg');
+  v.tagLabelColor = color('--dc-text');
+  v.tagLabelBackground = color('--dc-accent-bg');
+  v.tagLabelBorder = color('--dc-line');
+  return v;
+}
+mermaid.initialize({
+  startOnLoad: false,        // we call render ourselves, on every edit
+  securityLevel: 'strict',   // the source is user text: no script or HTML in labels
+  theme: 'base',             // the only theme that takes themeVariables in full
+  themeVariables: {
+    darkMode: dark,
+    fontFamily: getComputedStyle(document.body).fontFamily,
+    background: color('--dc-bg'),
+    primaryColor: color('--dc-surface'),
+    primaryTextColor: color('--dc-text'),
+    primaryBorderColor: color('--dc-line'),
+    secondaryColor: color('--dc-accent-bg'),
+    tertiaryColor: color('--dc-bg'),
+    lineColor: color('--dc-line'),
+    textColor: color('--dc-text'),
+    noteBkgColor: color('--dc-accent-bg'),
+    noteTextColor: color('--dc-text'),
+    noteBorderColor: color('--dc-accent'),
+    edgeLabelBackground: color('--dc-bg'),
+    ...extraVars(),
+  },
+});
+probe.remove();
+
+// ---- Render. Parse first so a typo keeps the last good diagram and says what is wrong. ----
+let n = 0, timer;
+async function draw() {
+  const text = src.value;
+  try {
+    await mermaid.parse(text);
+    const { svg } = await mermaid.render(`dc-svg-${++n}`, text);
+    out.innerHTML = svg;
+    status.removeAttribute('data-error');
+    status.textContent = 'Rendered';
+  } catch (e) {
+    // Mermaid can leave a half-built error node in <body>; remove it.
+    document.querySelectorAll('[id^="ddc-svg-"], [id^="dc-svg-"]').forEach((el) => { if (!out.contains(el)) el.remove(); });
+    status.dataset.error = '';
+    // Mermaid's message is several lines: "Parse error on line 4:", the source with a caret, then what it expected.
+    const lines = String(e.message ?? e).split('\n').filter(Boolean);
+    status.textContent = lines.length > 1 ? `${lines[0]} ${lines.at(-1)}` : lines[0];
+  }
+}
+
+// Debounce typing so a long diagram is not rebuilt on every key.
+src.addEventListener('input', () => { status.textContent = 'Rendering…'; clearTimeout(timer); timer = setTimeout(draw, 300); });
+pick.addEventListener('change', () => { src.value = EXAMPLES[pick.value]; draw(); });
+
+src.value = EXAMPLES.flowchart;
+draw();
+</script>
+
+<script type="text/plain" data-demo="pin">
+{
+  // Rest state: the flowchart example, rendered by the demo script.
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="880" data-hint="Edit the text, or change the example. A typo keeps the last good diagram."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Source</th><td>Plain text, kept next to the code or docs it explains. It diffs, reviews and merges like code. This is what you author.</td></tr>
+        <tr><th>Renderer</th><td>A library that reads the text and lays the diagram out for you: node positions, line routing, label placement. Mermaid and PlantUML do it in the page or in a build; D2 and Graphviz do it as a command that writes SVG or PNG.</td></tr>
+        <tr><th>Output</th><td>SVG. It scales, takes theme colors, and can carry a title and a description.</td></tr>
+        <tr><th>Host</th><td>Where the text lives. GitHub, GitLab and many docs tools render a <code>mermaid</code> code block themselves, with no library on your side.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">The editor is ours. The diagram’s look comes from Mermaid’s <code>base</code> theme, fed these colors, so it matches the page in light and dark. Mermaid 12.4.1 (MIT) is vendored and runs entirely in the page.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>The same flow in four tools</h2>
+      <div class="prose">
+        <p>Order placed, check stock, then ship or back-order. Each is the standard syntax from the tool’s own documentation; only Mermaid runs on this page.</p>
+        <h3>Mermaid</h3>
+<pre><code>flowchart TD
+  A([Order placed]) --&gt; B[Check stock]
+  B --&gt; C{In stock?}
+  C --&gt;|Yes| D[Ship order]
+  C --&gt;|No| E[Back-order]</code></pre>
+        <h3>D2</h3>
+<pre><code>placed: Order placed {shape: oval}
+check: Check stock
+stock: In stock? {shape: diamond}
+ship: Ship order
+back: Back-order
+placed -&gt; check -&gt; stock
+stock -&gt; ship: Yes
+stock -&gt; back: No</code></pre>
+        <h3>PlantUML activity</h3>
+<pre><code>@startuml
+start
+:Check stock;
+if (In stock?) then (yes)
+  :Ship order;
+else (no)
+  :Back-order;
+endif
+stop
+@enduml</code></pre>
+        <h3>Graphviz DOT</h3>
+<pre><code>digraph {
+  placed [label="Order placed", shape=ellipse];
+  check  [label="Check stock", shape=box];
+  stock  [label="In stock?", shape=diamond];
+  ship   [label="Ship order", shape=box];
+  back   [label="Back-order", shape=box];
+  placed -&gt; check -&gt; stock;
+  stock -&gt; ship [label="Yes"];
+  stock -&gt; back [label="No"];
+}</code></pre>
+      </div>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Layout</th><td>Automatic, and the trade-off. You cannot place a node by hand; you steer with direction (<code>TD</code>, <code>LR</code>), subgraphs and order. If a diagram must look exactly one way, draw it by hand (the flowchart page) or in an editor such as draw.io.</td></tr>
+        <tr><th>Direction</th><td>One keyword turns top-down into left-to-right. Wide flows suit <code>LR</code>; tall ones, <code>TD</code>.</td></tr>
+        <tr><th>Errors</th><td>The parser reports a line and what it expected. This editor keeps the last good diagram on screen while you fix it.</td></tr>
+        <tr><th>Security</th><td>When the text is not yours, render with <code>securityLevel: 'strict'</code>, which Mermaid’s documentation recommends for untrusted input.</td></tr>
+        <tr><th>Weight</th><td>Mermaid’s script is about 5.5 MB. Load it only on pages that draw a diagram, or render to SVG at build time and ship the SVG.</td></tr>
+        <tr><th>Kinds</th><td>Mermaid covers flowchart, sequence, state, timeline, git graph, Gantt, class, ER and more under one syntax. Others specialize: PlantUML for UML, Graphviz for graphs, D2 for architecture.</td></tr>
+        <tr><th>Not for</th><td>Diagrams people edit by dragging, or where every node must sit in a set place. Use a node editor (React Flow, bpmn.io) or a drawing tool.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves from the example list to the editor.</td></tr>
+          <tr><th><kbd>↑</kbd> <kbd>↓</kbd></th><td>Change the example while the list has focus.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>Write <code>accTitle</code> and <code>accDescr</code> in every diagram. Mermaid turns them into the SVG’s title and description. It is the short description; add the long one as text beside it for a complex flow.</li>
+          <li>The source text is itself a readable description of the process. Linking to it, or showing it in a <code>&lt;details&gt;</code>, gives a screen reader user something better than the picture.</li>
+          <li>The status line is a <code>role="status"</code> region: “Rendered” and a syntax error are announced.</li>
+          <li>Check contrast in the theme you pass: the colors here meet 3:1 for lines and 4.5:1 for text.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BPMN-Style Process</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/flow-diagrams/bpmn-style">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<!-- BPMN's core vocabulary: events are circles (thin to start, thick to end), tasks are rounded rectangles, and
+     gateways are diamonds (X chooses one path, + runs all of them). The process sits in a pool. This draws the
+     look in SVG; a real BPMN file is XML, and a tool like bpmn.io renders it. -->
+<div class="app">
+  <ul class="bp-legend" aria-label="Symbols used">
+    <li><svg class="bp-sym" viewBox="0 0 40 40" aria-hidden="true"><circle class="bp-start" cx="20" cy="20" r="13"/></svg>Start event</li>
+    <li><svg class="bp-sym" viewBox="0 0 40 40" aria-hidden="true"><circle class="bp-end" cx="20" cy="20" r="13"/></svg>End event</li>
+    <li><svg class="bp-sym" viewBox="0 0 40 40" aria-hidden="true"><rect class="bp-task" x="3" y="9" width="34" height="22" rx="6"/></svg>Task</li>
+    <li><svg class="bp-sym" viewBox="0 0 40 40" aria-hidden="true"><path class="bp-gate" d="M20 4 36 20 20 36 4 20z"/><path class="bp-mark" d="M14 14 26 26M26 14 14 26"/></svg>Exclusive gateway: one path</li>
+    <li><svg class="bp-sym" viewBox="0 0 40 40" aria-hidden="true"><path class="bp-gate" d="M20 4 36 20 20 36 4 20z"/><path class="bp-mark" d="M20 12V28M12 20H28"/></svg>Parallel gateway: all paths</li>
+  </ul>
+
+  <figure class="bp">
+    <svg class="bp-svg" viewBox="0 0 480 620" role="img" aria-labelledby="bp-title bp-desc">
+      <title id="bp-title">Fulfil an order, in BPMN style</title>
+      <desc id="bp-desc">One pool. An order is placed and stock is checked. If the item is in stock, packing and invoicing happen at the same time, then the order ships. If not, it is back-ordered. The full flow is in the text version below.</desc>
+      <defs>
+        <marker id="bp-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="context-stroke"/></marker>
+      </defs>
+
+      <!-- Pool: the whole process, with its name in a strip down the left -->
+      <rect class="bp-pool" x="1" y="1" width="478" height="618"/>
+      <path class="bp-pool-rule" d="M37 1V619"/>
+      <text class="bp-pool-name" transform="translate(19 310) rotate(-90)">Order fulfilment</text>
+
+      <!-- Sequence flows -->
+      <g class="bp-flows">
+        <path d="M215 60V90"/>
+        <path d="M215 134V166"/>
+        <path d="M239 190H425V240"/>
+        <path d="M215 214V246"/>
+        <path d="M191 270H110V330"/>
+        <path d="M239 270H320V330"/>
+        <path d="M110 374V430H191"/>
+        <path d="M320 374V430H239"/>
+        <path d="M215 454V490"/>
+        <path d="M215 534V570"/>
+        <path d="M425 284V314"/>
+      </g>
+
+      <!-- Events: thin circle to start, thick to end. Labels sit beside them. -->
+      <circle class="bp-start" cx="215" cy="44" r="16"/>
+      <text class="bp-text bp-text--start" x="240" y="44">Order placed</text>
+      <circle class="bp-end" cx="215" cy="586" r="16"/>
+      <text class="bp-text bp-text--start" x="240" y="586">Order shipped</text>
+      <circle class="bp-end" cx="425" cy="330" r="16"/>
+      <text class="bp-text" x="425" y="368">Back-ordered</text>
+
+      <!-- Tasks -->
+      <g class="bp-node"><rect class="bp-task" x="145" y="90" width="140" height="44"/><text class="bp-text" x="215" y="112">Check stock</text></g>
+      <g class="bp-node"><rect class="bp-task" x="50" y="330" width="120" height="44"/><text class="bp-text" x="110" y="352">Pack items</text></g>
+      <g class="bp-node"><rect class="bp-task" x="260" y="330" width="120" height="44"/><text class="bp-text" x="320" y="352">Send invoice</text></g>
+      <g class="bp-node"><rect class="bp-task" x="145" y="490" width="140" height="44"/><text class="bp-text" x="215" y="512">Ship order</text></g>
+      <g class="bp-node"><rect class="bp-task" x="380" y="240" width="90" height="44"/><text class="bp-text" x="425" y="262">Back-order</text></g>
+
+      <!-- Gateways. The question goes beside the gateway; the answers go on the flows after it. -->
+      <g class="bp-node" transform="translate(215 190)"><path class="bp-gate" d="M0 -24 24 0 0 24 -24 0z"/><path class="bp-mark" d="M-9 -9 9 9M9 -9 -9 9"/></g>
+      <text class="bp-text bp-text--start" x="245" y="168">In stock?</text>
+      <text class="bp-flow-label" x="227" y="237">Yes</text>
+      <text class="bp-flow-label bp-flow-label--mid" x="332" y="180">No</text>
+      <g class="bp-node" transform="translate(215 270)"><path class="bp-gate" d="M0 -24 24 0 0 24 -24 0z"/><path class="bp-mark" d="M0 -11V11M-11 0H11"/></g>
+      <g class="bp-node" transform="translate(215 430)"><path class="bp-gate" d="M0 -24 24 0 0 24 -24 0z"/><path class="bp-mark" d="M0 -11V11M-11 0H11"/></g>
+    </svg>
+    <figcaption>Fulfilling an order. The two + gateways split the flow into packing and invoicing at once, then join it.</figcaption>
+  </figure>
+
+  <details class="bp-long">
+    <summary>Text version</summary>
+    <ol>
+      <li>Start event: order placed.</li>
+      <li>Task: check stock.</li>
+      <li>Exclusive gateway: is it in stock? Only one path is taken.</li>
+      <li>If yes, a parallel gateway starts two tasks at the same time: pack items and send invoice. A second parallel gateway waits for both to finish.</li>
+      <li>Task: ship the order. End event: order shipped.</li>
+      <li>If no, task: back-order. End event: back-ordered.</li>
+    </ol>
+  </details>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Line */
+  --bp-line-w: 1.5px;                                         /* Task, gateway, pool and flow outline */
+  --bp-end-w: 4px;                                            /* End event outline: BPMN draws the end heavy */
+  --bp-radius: 10px;                                          /* Task corner radius */
+
+  /* @group Type */
+  --bp-size: 14px;                                            /* Task and event text, weight 500 */
+  --bp-label-size: 12px;                                      /* Yes and No on a flow, weight 600 */
+  --bp-pool-size: 13px;                                       /* Pool name, weight 600 */
+
+  /* @group Color */
+  --bp-bg: light-dark(#ffffff, #17181c);                      /* Page and events */
+  --bp-text: light-dark(#1c1d21, #ececef);                    /* Text and end events: 16.8:1 light, 15.1:1 dark */
+  --bp-muted: light-dark(#5d6169, #a0a4ae);                   /* Caption */
+  --bp-line: light-dark(#80858f, #838896);                    /* Flows and outlines: 3.2:1 light, 5.0:1 dark */
+  --bp-task-fill: light-dark(#f4f5f8, #23252b);               /* Task */
+  --bp-gate-fill: light-dark(#e6ecfd, #1f2a4d);               /* Gateway */
+  --bp-accent: light-dark(#2b59e0, #8ea6ff);                  /* Gateway outline and marker: 5.8:1 light, 7.6:1 dark */
+  --bp-focus: light-dark(#2b59e0, #8ea6ff);                   /* Focus ring */
+}
+
+/* ---- Component ---- */
+.bp { margin: 0; }
+.bp-svg { display: block; width: 100%; max-width: 480px; height: auto; margin-inline: auto; overflow: visible; }
+
+/* Pool: a border and a strip for its name */
+.bp-pool { fill: none; stroke: var(--bp-line); stroke-width: var(--bp-line-w); }
+.bp-pool-rule { stroke: var(--bp-line); stroke-width: 1px; }
+.bp-pool-name { fill: var(--bp-text); font: 600 var(--bp-pool-size) var(--bp-font); text-anchor: middle; dominant-baseline: central; }
+
+.bp-flows path { fill: none; stroke: var(--bp-line); stroke-width: var(--bp-line-w); marker-end: url(#bp-arrow); }
+
+/* Symbols: each has its own outline, so none relies on color */
+.bp-start { fill: var(--bp-bg); stroke: var(--bp-line); stroke-width: var(--bp-line-w); }
+.bp-end { fill: var(--bp-bg); stroke: var(--bp-text); stroke-width: var(--bp-end-w); }
+.bp-task { fill: var(--bp-task-fill); stroke: var(--bp-line); stroke-width: var(--bp-line-w); rx: var(--bp-radius); }
+.bp-gate { fill: var(--bp-gate-fill); stroke: var(--bp-accent); stroke-width: var(--bp-line-w); stroke-linejoin: round; }
+.bp-mark { fill: none; stroke: var(--bp-accent); stroke-width: 3px; stroke-linecap: round; }
+
+.bp-text { fill: var(--bp-text); font: 500 var(--bp-size) var(--bp-font); text-anchor: middle; dominant-baseline: central; }
+.bp-text--start { text-anchor: start; }
+.bp-flow-label {
+  fill: var(--bp-text); font: 600 var(--bp-label-size) var(--bp-font);
+  paint-order: stroke; stroke: var(--bp-bg); stroke-width: 4px; stroke-linejoin: round;
+}
+.bp-flow-label--mid { text-anchor: middle; }
+
+/* Legend: the same symbols, small, with their names */
+.bp-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0 0 20px; padding: 0; font: 400 13px/18px var(--bp-font); color: var(--bp-muted); }
+.bp-legend li { display: flex; align-items: center; gap: 6px; }
+.bp-sym { inline-size: 28px; block-size: 28px; }
+.bp-sym .bp-end { stroke-width: 3.5px; }
+
+.bp figcaption { margin-top: 12px; color: var(--bp-muted); font: 400 13px/18px var(--bp-font); }
+.bp-long { margin-top: 16px; font: 400 14px/20px var(--bp-font); }
+.bp-long summary { cursor: pointer; font-weight: 600; width: fit-content; border-radius: 4px; }
+.bp-long summary:focus-visible { outline: 2px solid var(--bp-focus); outline-offset: 2px; }
+.bp-long ol { margin: 10px 0 0; padding-inline-start: 22px; display: grid; gap: 6px; }
+.bp-long li::marker { color: var(--bp-muted); }
+
+@media (forced-colors: active) {
+  .bp-flows path, .bp-pool, .bp-pool-rule, .bp-start, .bp-task, .bp-gate, .bp-mark { stroke: CanvasText; }
+  .bp-end { stroke: CanvasText; }
+}
+
+/* ---- Demo surface (not part of the component) ---- */
+:root { --bp-font: system-ui, sans-serif; }
+body { margin: 0; background: var(--bp-bg); color: var(--bp-text); font: 400 15px/20px var(--bp-font); }
+.app { max-width: 640px; margin: 0 auto; padding: 20px 24px 32px; }
+</style>
+
+<script type="text/plain" data-demo="pin">
+{
+  // The rest state is in the markup: the chart is shown and the text version is closed.
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="840" data-hint="Open the text version under the chart."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Pool</th><td>The boundary of one participant’s process, with its name in a strip. Lanes subdivide a pool by role.</td></tr>
+        <tr><th>Event</th><td>A circle: something that happens. A thin circle starts the process, a thick one ends it. Markers inside (an envelope, a clock) say what triggers it; this page uses the plain “none” events.</td></tr>
+        <tr><th>Task</th><td>A rounded rectangle: work. Named as a verb and what it acts on.</td></tr>
+        <tr><th>Gateway</th><td>A diamond: where the path splits or joins. It is not a task; no work happens in it. An X chooses one path; a + takes all of them.</td></tr>
+        <tr><th>Sequence flow</th><td>A solid arrow from one element to the next. Answers to a gateway’s question are written on the flows after it.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">The shapes and meanings follow BPMN 2.0, whose symbols are defined by the OMG specification and explained in Camunda’s symbol reference. The sizes and colors are ours: events 32px, tasks 44px high, gateways 48px, in a 480 × 620 SVG that scales with its container.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Naming</th><td>Camunda’s convention: put the crucial question just before the gateway or beside it, and the possible answers on the flows that leave it.</td></tr>
+        <tr><th>Parallel</th><td>A parallel gateway lets work happen at the same time; it does not force it to. It saves time when tasks do not depend on each other, and a second one joins them.</td></tr>
+        <tr><th>Direction</th><td>BPMN is usually drawn left to right. This page runs it down so it fits a narrow column; the notation does not change.</td></tr>
+        <tr><th>Scope</th><td>BPMN has many more symbols: message, timer, error and other event types, subprocesses, data objects. Learn the core set first; use more only where a team has agreed on them.</td></tr>
+        <tr><th>Not for</th><td>Showing screens a user sees (use a user flow) or messages between systems (use a sequence diagram).</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves to the text version summary.</td></tr>
+          <tr><th><kbd>Enter</kbd> <kbd>Space</kbd></th><td>Opens or closes the text version.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>Like any flow diagram, this is a complex image: a short description in the SVG, and the long description as an ordered list that names each event, task and gateway.</li>
+          <li>The legend is a list of the symbols with their names, so the notation is explained on the page.</li>
+          <li>Meaning is in shape (circle, rectangle, diamond), line weight and a marker inside the gateway, not in color.</li>
+          <li>If a tool such as bpmn.io draws the diagram, give the same text version beside it; the library renders SVG, not a description.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

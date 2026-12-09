@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Process Steps</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/flow-diagrams/process-steps">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<!-- A fixed list of steps, in order. An <ol> is the structure: its numbers are real, and the markers are drawn
+     from CSS. The same list is shown across and down; the horizontal one turns into the vertical one when its
+     container gets narrow. Back and Next stand in for the work the user does in each step. -->
+<div class="app">
+  <p class="cap">Horizontal</p>
+  <div class="ps-wrap">
+    <ol class="ps ps--h" aria-label="Set up a repository">
+      <li class="ps-step" data-state="complete"><span class="ps-marker"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+        <span class="ps-text"><span class="ps-label">Create</span><span class="ps-note">Done</span></span></li>
+      <li class="ps-step" data-state="complete"><span class="ps-marker"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+        <span class="ps-text"><span class="ps-label">Add people</span><span class="ps-note">Done</span></span></li>
+      <li class="ps-step" data-state="current" aria-current="step"><span class="ps-marker"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+        <span class="ps-text"><span class="ps-label">Set checks</span><span class="ps-note">In progress</span></span></li>
+      <li class="ps-step" data-state="upcoming"><span class="ps-marker"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+        <span class="ps-text"><span class="ps-label">Publish</span><span class="ps-note">Optional</span></span></li>
+    </ol>
+  </div>
+
+  <p class="cap">Vertical, with detail</p>
+  <ol class="ps ps--v" aria-label="Set up a repository">
+    <li class="ps-step" data-state="complete"><span class="ps-marker"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+      <span class="ps-text"><span class="ps-label">Create the repository</span><span class="ps-note">Name, visibility and a first commit</span></span></li>
+    <li class="ps-step" data-state="complete"><span class="ps-marker"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+      <span class="ps-text"><span class="ps-label">Add people</span><span class="ps-note">Three collaborators invited</span></span></li>
+    <li class="ps-step" data-state="current" aria-current="step"><span class="ps-marker"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+      <span class="ps-text"><span class="ps-label">Set up checks</span><span class="ps-note">Tests and a linter on every pull request</span></span></li>
+    <li class="ps-step" data-state="upcoming"><span class="ps-marker"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+      <span class="ps-text"><span class="ps-label">Publish</span><span class="ps-note">Optional: make it public</span></span></li>
+  </ol>
+
+  <div class="ps-actions">
+    <button type="button" class="ps-btn" id="back">Back</button>
+    <button type="button" class="ps-btn ps-btn--primary" id="next">Next step</button>
+    <p class="ps-status" role="status" id="status">Step 3 of 4: Set checks</p>
+  </div>
+
+  <p class="cap">States</p>
+  <ol class="ps ps--h ps--legend" aria-label="The four states">
+    <li class="ps-step" data-state="complete"><span class="ps-marker"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span><span class="ps-text"><span class="ps-label">Complete</span></span></li>
+    <li class="ps-step" data-state="current"><span class="ps-marker"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span><span class="ps-text"><span class="ps-label">Current</span></span></li>
+    <li class="ps-step" data-state="upcoming"><span class="ps-marker"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span><span class="ps-text"><span class="ps-label">Upcoming</span></span></li>
+    <li class="ps-step" data-state="error"><span class="ps-marker"><svg class="icon" aria-hidden="true"><use href="#i-circle-exclamation-point"/></svg></span><span class="ps-text"><span class="ps-label">Needs fixing</span></span></li>
+  </ol>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Marker */
+  --ps-marker: 24px;                                          /* Marker diameter */
+  --ps-line-w: 2px;                                           /* Connector thickness */
+  --ps-gap: 12px;                                             /* Marker to text, and step to step in a column */
+
+  /* @group Type */
+  --ps-label: 600 14px/20px system-ui, sans-serif;            /* Step label */
+  --ps-note: 400 13px/18px system-ui, sans-serif;             /* Step note under the label */
+
+  /* @group Color */
+  --ps-bg: light-dark(#ffffff, #17181c);                      /* Page */
+  --ps-text: light-dark(#1c1d21, #ececef);                    /* Labels: 16.8:1 light, 15.1:1 dark */
+  --ps-muted: light-dark(#5d6169, #a0a4ae);                   /* Notes: 6.2:1 light, 7.1:1 dark */
+  --ps-line: light-dark(#80858f, #838896);                    /* Upcoming ring and connector: 3.2:1 light, 5.0:1 dark */
+  --ps-accent: light-dark(#2b59e0, #8ea6ff);                  /* Complete fill, current ring and connector behind complete steps */
+  --ps-error: light-dark(#c0362c, #ff8a80);                   /* Needs-fixing marker and note: 5.5:1 light, 7.8:1 dark */
+  --ps-focus: light-dark(#2b59e0, #8ea6ff);                   /* Focus ring */
+
+  /* @group Motion */
+  --ps-dur: .2s;                                              /* Marker fill change */
+}
+
+/* ---- Component ---- */
+.ps { list-style: none; margin: 0; padding: 0; counter-reset: ps; }
+.ps-step { position: relative; display: flex; gap: var(--ps-gap); counter-increment: ps; }
+.ps-text { display: grid; gap: 2px; }
+.ps-label { font: var(--ps-label); color: var(--ps-text); }
+.ps-note { font: var(--ps-note); color: var(--ps-muted); }
+
+/* The marker shows the step number; a check replaces it when complete, an alert when it needs fixing */
+.ps-marker {
+  flex: none; display: grid; place-items: center; position: relative; z-index: 1;
+  inline-size: var(--ps-marker); block-size: var(--ps-marker); border-radius: 50%;
+  border: var(--ps-line-w) solid var(--ps-line); background: var(--ps-bg); color: var(--ps-muted);
+  font: 600 12px/1 system-ui, sans-serif;
+  transition: background var(--ps-dur), border-color var(--ps-dur), color var(--ps-dur);
+}
+.ps-marker::before { content: counter(ps); }
+.ps-marker .icon { display: none; inline-size: 14px; block-size: 14px; fill: none; stroke: currentColor; stroke-width: 3; }
+.ps-step[data-state="complete"] .ps-marker { background: var(--ps-accent); border-color: var(--ps-accent); color: var(--ps-bg); }
+.ps-step[data-state="current"] .ps-marker { border-color: var(--ps-accent); color: var(--ps-accent); }
+.ps-step[data-state="error"] .ps-marker { background: var(--ps-bg); border-color: var(--ps-error); color: var(--ps-error); }
+:is([data-state="complete"], [data-state="error"]) .ps-marker::before { content: none; }
+:is([data-state="complete"], [data-state="error"]) .ps-marker .icon { display: block; }
+.ps-step[data-state="error"] .ps-note, .ps-step[data-state="error"] .ps-label { color: var(--ps-error); }
+.ps-step[data-state="current"] .ps-label { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; text-decoration-color: var(--ps-accent); }
+
+/* Vertical: the connector runs from one marker down to the next */
+.ps--v { display: grid; gap: 0; }
+.ps--v .ps-step { padding-block-end: 20px; }
+.ps--v .ps-step:last-child { padding-block-end: 0; }
+.ps--v .ps-step:not(:last-child)::after {
+  content: ""; position: absolute; inset-inline-start: calc(var(--ps-marker) / 2 - var(--ps-line-w) / 2);
+  inset-block: var(--ps-marker) 0; inline-size: var(--ps-line-w); background: var(--ps-line);
+}
+.ps--v .ps-step[data-state="complete"]:not(:last-child)::after { background: var(--ps-accent); }
+
+/* Horizontal: markers on one line, the connector between each pair, labels beneath */
+.ps--h { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.ps--h .ps-step { flex-direction: column; align-items: flex-start; }
+.ps--h .ps-step:not(:last-child)::after {
+  content: ""; position: absolute; block-size: var(--ps-line-w);
+  inset-block-start: calc(var(--ps-marker) / 2 - var(--ps-line-w) / 2);
+  inset-inline: calc(var(--ps-marker) + 6px) 6px; background: var(--ps-line);
+}
+.ps--h .ps-step[data-state="complete"]:not(:last-child)::after { background: var(--ps-accent); }
+
+/* A narrow container turns the horizontal list into the vertical one (the Carbon guidance is vertical when it fits) */
+.ps-wrap { container-type: inline-size; }
+@container (width < 400px) {
+  .ps--h { grid-auto-flow: row; gap: 0; }
+  .ps--h .ps-step { flex-direction: row; align-items: flex-start; padding-block-end: 20px; }
+  .ps--h .ps-step:last-child { padding-block-end: 0; }
+  .ps--h .ps-step:not(:last-child)::after {
+    block-size: auto; inline-size: var(--ps-line-w); inset-block: var(--ps-marker) 0;
+    inset-inline: calc(var(--ps-marker) / 2 - var(--ps-line-w) / 2) auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) { .ps-marker { transition: none; } }
+@media (forced-colors: active) {
+  .ps-marker { border-color: CanvasText; }
+  .ps-step[data-state="complete"] .ps-marker { background: CanvasText; color: Canvas; }
+  .ps-step[data-state="current"] .ps-marker { border-width: 4px; }
+  .ps--v .ps-step::after, .ps--h .ps-step::after { background: CanvasText !important; }
+}
+
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; background: var(--ps-bg); color: var(--ps-text); font: 400 15px/20px system-ui, sans-serif; }
+.app { max-width: 640px; margin: 0 auto; padding: 20px 24px 32px; }
+.cap { margin: 24px 0 14px; font: 600 12px/16px system-ui, sans-serif; color: var(--ps-muted); text-transform: uppercase; letter-spacing: .04em; }
+.cap:first-child { margin-top: 0; }
+.ps--legend { gap: 8px; }
+.ps-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 20px; }
+.ps-status { margin: 0 0 0 8px; font: var(--ps-note); color: var(--ps-muted); }
+.ps-btn {
+  min-block-size: 36px; padding: 0 16px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--ps-line); background: var(--ps-bg); color: var(--ps-text); font: 600 14px system-ui, sans-serif;
+}
+.ps-btn--primary { background: var(--ps-accent); border-color: var(--ps-accent); color: var(--ps-bg); }
+.ps-btn:disabled { opacity: .45; cursor: not-allowed; }
+.ps-btn:focus-visible { outline: 2px solid var(--ps-focus); outline-offset: 2px; }
+</style>
+
+<script type="text/plain" data-demo="js">
+// The only script: move the current step. Each step's state is one attribute, so the CSS does the rest.
+const steps = [...document.querySelectorAll('.ps:not(.ps--legend)')];
+const names = ['Create', 'Add people', 'Set checks', 'Publish'];
+let at = 2;
+function show() {
+  for (const list of steps) {
+    [...list.children].forEach((li, i) => {
+      li.dataset.state = i < at ? 'complete' : i === at ? 'current' : 'upcoming';
+      // aria-current marks the step the user is on, for screen readers
+      if (i === at) li.setAttribute('aria-current', 'step');
+      else li.removeAttribute('aria-current');
+    });
+  }
+  document.getElementById('back').disabled = at === 0;
+  document.getElementById('next').disabled = at === names.length - 1;
+  document.getElementById('status').textContent = `Step ${at + 1} of ${names.length}: ${names[at]}`;
+}
+document.getElementById('back').onclick = () => { at--; show(); };
+document.getElementById('next').onclick = () => { at++; show(); };
+</script>
+
+<script type="text/plain" data-demo="pin">
+{
+  // The rest state is in the markup: step 3 of 4 is current.
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="650" data-hint="Use Back and Next to move the current step. Narrow the window and the horizontal list becomes the vertical one."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>List</th><td>An ordered list with a name (“Set up a repository”). The browser already numbers it; the markers only draw what the list means.</td></tr>
+        <tr><th>Marker</th><td>A 24px circle. It holds the step number; a check when complete; an alert when it needs fixing.</td></tr>
+        <tr><th>Connector</th><td>A 2px line from one marker to the next, in the accent color behind complete steps and gray ahead of the current one.</td></tr>
+        <tr><th>Label</th><td>One or two words that say what the person does in the step. The current one is underlined, so it never depends on color.</td></tr>
+        <tr><th>Note</th><td>Optional detail under the label: what is in the step, or “Optional”.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Our own values. The Carbon Progress Indicator page is built to Carbon’s published tokens; this one is the general pattern.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Use when</th><td>The steps are a fixed, linear list of three or more. Carbon’s guidance is the same: a linear task, three or more steps, and a person who benefits from seeing where they are.</td></tr>
+        <tr><th>Do not use when</th><td>There are fewer than three steps, the order is free, or conditions change which steps come next. Those need a flowchart.</td></tr>
+        <tr><th>Orientation</th><td>Vertical when it fits: it reads easier and has room for notes. Horizontal across the top of a wizard or a checkout. This list switches by its container’s width, not the screen’s.</td></tr>
+        <tr><th>Order</th><td>The current step moves with the work. A complete step may be reopened if the process allows it; an upcoming step is not reachable until its turn.</td></tr>
+        <tr><th>Error</th><td>A step that fails validation shows the alert marker and a note saying what to fix. The person returns to it; it does not block reading the others.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>The list itself is not interactive. Focus goes to the Back and Next buttons.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>The steps are an ordered list with a name. The current step has <code>aria-current="step"</code>, so a screen reader says “current step”.</li>
+          <li>The count and the name of the current step are in a <code>role="status"</code> line, which a screen reader reads when it changes.</li>
+          <li>State is never color alone: a check, the number, an alert icon and an underlined label say it.</li>
+          <li>If steps become links or buttons, each needs a 24px target and a visible focus ring.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

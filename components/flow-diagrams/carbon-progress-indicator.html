@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Carbon Progress Indicator</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/flow-diagrams/carbon-progress-indicator">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<!-- Carbon's progress indicator: a 2px line over each step, a 16px status icon, and a label. Complete steps are
+     buttons that go back; the current step is not clickable. Carbon renders a <ul>; this is an <ol> because the
+     order is the point, and the current step has aria-current. -->
+<div class="app">
+  <p class="cap">Horizontal</p>
+  <ol class="cp cp--h" aria-label="Set up a repository">
+    <li class="cp-step cp-step--complete"><button type="button" class="cp-btn" title="Create">
+      <svg class="cp-icon" aria-hidden="true"><use href="#i-checkmark--outline"/></svg>
+      <span class="cp-text"><span class="cp-label">Create</span></span><span class="cp-sr">Complete</span><span class="cp-line"></span></button></li>
+    <li class="cp-step cp-step--complete"><button type="button" class="cp-btn" title="Add people">
+      <svg class="cp-icon" aria-hidden="true"><use href="#i-checkmark--outline"/></svg>
+      <span class="cp-text"><span class="cp-label">Add people</span></span><span class="cp-sr">Complete</span><span class="cp-line"></span></button></li>
+    <li class="cp-step cp-step--current" aria-current="step"><button type="button" class="cp-btn cp-btn--unclickable" title="Set checks">
+      <svg class="cp-icon" aria-hidden="true"><use href="#i-incomplete"/></svg>
+      <span class="cp-text"><span class="cp-label">Set checks</span></span><span class="cp-sr">Current</span><span class="cp-line"></span></button></li>
+    <li class="cp-step cp-step--incomplete"><button type="button" class="cp-btn cp-btn--unclickable" title="Publish">
+      <svg class="cp-icon" aria-hidden="true"><use href="#i-circle-dash"/></svg>
+      <span class="cp-text"><span class="cp-label">Publish</span><span class="cp-optional">Optional</span></span><span class="cp-sr">Incomplete</span><span class="cp-line"></span></button></li>
+  </ol>
+
+  <p class="cap">Vertical</p>
+  <ol class="cp cp--v" aria-label="Set up a repository">
+    <li class="cp-step cp-step--complete"><button type="button" class="cp-btn" title="Create">
+      <svg class="cp-icon" aria-hidden="true"><use href="#i-checkmark--outline"/></svg>
+      <span class="cp-text"><span class="cp-label">Create</span></span><span class="cp-sr">Complete</span><span class="cp-line"></span></button></li>
+    <li class="cp-step cp-step--complete"><button type="button" class="cp-btn" title="Add people">
+      <svg class="cp-icon" aria-hidden="true"><use href="#i-checkmark--outline"/></svg>
+      <span class="cp-text"><span class="cp-label">Add people</span></span><span class="cp-sr">Complete</span><span class="cp-line"></span></button></li>
+    <li class="cp-step cp-step--current" aria-current="step"><button type="button" class="cp-btn cp-btn--unclickable" title="Set checks">
+      <svg class="cp-icon" aria-hidden="true"><use href="#i-incomplete"/></svg>
+      <span class="cp-text"><span class="cp-label">Set checks</span></span><span class="cp-sr">Current</span><span class="cp-line"></span></button></li>
+    <li class="cp-step cp-step--incomplete"><button type="button" class="cp-btn cp-btn--unclickable" title="Publish">
+      <svg class="cp-icon" aria-hidden="true"><use href="#i-circle-dash"/></svg>
+      <span class="cp-text"><span class="cp-label">Publish</span><span class="cp-optional">Optional</span></span><span class="cp-sr">Incomplete</span><span class="cp-line"></span></button></li>
+  </ol>
+
+  <p class="cap">States</p>
+  <ol class="cp cp--h cp--states" aria-label="The five states">
+    <li class="cp-step cp-step--complete"><button type="button" class="cp-btn cp-btn--unclickable"><svg class="cp-icon" aria-hidden="true"><use href="#i-checkmark--outline"/></svg>
+      <span class="cp-text"><span class="cp-label">Complete</span></span><span class="cp-line"></span></button></li>
+    <li class="cp-step cp-step--current"><button type="button" class="cp-btn cp-btn--unclickable"><svg class="cp-icon" aria-hidden="true"><use href="#i-incomplete"/></svg>
+      <span class="cp-text"><span class="cp-label">Current</span></span><span class="cp-line"></span></button></li>
+    <li class="cp-step cp-step--incomplete"><button type="button" class="cp-btn cp-btn--unclickable"><svg class="cp-icon" aria-hidden="true"><use href="#i-circle-dash"/></svg>
+      <span class="cp-text"><span class="cp-label">Incomplete</span></span><span class="cp-line"></span></button></li>
+    <li class="cp-step cp-step--invalid"><button type="button" class="cp-btn cp-btn--unclickable"><svg class="cp-icon cp-icon--error" aria-hidden="true"><use href="#i-warning"/></svg>
+      <span class="cp-text"><span class="cp-label">Invalid</span></span><span class="cp-line"></span></button></li>
+    <li class="cp-step cp-step--disabled"><button type="button" class="cp-btn cp-btn--unclickable" disabled><svg class="cp-icon" aria-hidden="true"><use href="#i-circle-dash"/></svg>
+      <span class="cp-text"><span class="cp-label">Disabled</span></span><span class="cp-line"></span></button></li>
+  </ol>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Step */
+  --cp-step-w: 128px;                                         /* Step width, horizontal (shrinks to 112px) */
+  --cp-line-h: 2px;                                           /* Line over each step, horizontal; 1px wide down the side when vertical */
+  --cp-icon: 16px;                                            /* Status icon (spacing-05) */
+  --cp-icon-top: 10px;                                        /* Icon from the line, horizontal; 1px when vertical */
+  --cp-icon-gap: 8px;                                         /* Icon to label (spacing-03) */
+  --cp-label-top: 8px;                                        /* Label from the line, horizontal (spacing-03) */
+  --cp-v-min: 58px;                                           /* Step height, vertical (3.625rem) */
+
+  /* @group Type */
+  --cp-label-type: 400 14px/1.45 var(--cp-font);              /* Label, body-compact-01 at 14px with tracking .16px */
+  --cp-optional-type: 400 12px/16px var(--cp-font);           /* Optional line, label-01 with tracking .32px */
+
+  /* @group Color */
+  --cp-bg: light-dark(#ffffff, #161616);                      /* Page: White theme, Gray 100 */
+  --cp-text: light-dark(#161616, #f4f4f4);                    /* Label and incomplete icon, text-primary and icon-primary */
+  --cp-secondary: light-dark(#525252, #c6c6c6);               /* Optional line, text-secondary: 7.8:1 light, 10.6:1 dark */
+  --cp-interactive: light-dark(#0f62fe, #4589ff);             /* Complete and current icon and line, interactive: 5.0:1 light, 5.4:1 dark */
+  --cp-subtle: light-dark(#e0e0e0, #393939);                  /* Line over a step not reached, border-subtle */
+  --cp-error: light-dark(#da1e28, #fa4d56);                   /* Invalid icon, support-error */
+  --cp-disabled: light-dark(#16161640, #f4f4f440);            /* Disabled icon and label, 25% of the text color */
+  --cp-link-hover: light-dark(#0043ce, #78a9ff);              /* Label on hover, link-primary-hover */
+  --cp-focus: light-dark(#0f62fe, #ffffff);                   /* Focus outline and label, focus */
+
+  /* @group Motion */
+  --cp-dur: 70ms;                                             /* Label color and underline, duration-fast-02 */
+  --cp-ease: cubic-bezier(.2, 0, .38, .9);                    /* Standard productive easing */
+}
+
+/* ---- Component ---- */
+.cp { display: flex; list-style: none; margin: 0; padding: 0; }
+.cp-step { position: relative; display: inline-flex; overflow: visible; inline-size: var(--cp-step-w); min-inline-size: 7rem; }
+.cp-btn { display: flex; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.cp-btn:focus { outline: none; }
+.cp-btn--unclickable { cursor: default; }
+
+/* The line over a step (horizontal) or beside it (vertical) */
+.cp-line { position: absolute; inset-block-start: 0; inset-inline-start: 0; inline-size: var(--cp-step-w); block-size: var(--cp-line-h); background: var(--cp-subtle); }
+.cp-step--complete .cp-line, .cp-step--current .cp-line { background: var(--cp-interactive); }
+
+.cp-icon { position: relative; z-index: 1; flex: none; inline-size: var(--cp-icon); block-size: var(--cp-icon); border-radius: 50%; fill: var(--cp-text); margin-block-start: var(--cp-icon-top); margin-inline-end: var(--cp-icon-gap); }
+.cp-step--complete .cp-icon, .cp-step--current .cp-icon { fill: var(--cp-interactive); }
+.cp-icon--error { fill: var(--cp-error); }
+
+/* A column, so the absolutely placed optional line starts at the top of the text, as in Carbon */
+.cp-text { display: flex; flex-direction: column; }
+.cp-label {
+  display: block; overflow: hidden; margin: var(--cp-label-top) 0 0; max-inline-size: 88px;
+  font: var(--cp-label-type); letter-spacing: .16px; color: var(--cp-text); text-overflow: ellipsis; white-space: nowrap;
+  transition: box-shadow var(--cp-dur) var(--cp-ease), color var(--cp-dur) var(--cp-ease);
+}
+.cp-optional { position: absolute; display: block; inset-inline-start: 0; margin-block-start: 28px; margin-inline-start: 24px; font: var(--cp-optional-type); letter-spacing: .32px; color: var(--cp-secondary); }
+
+/* A clickable step underlines and turns to the hover link color; pressing it goes back to the text color */
+@media (any-hover: hover) {
+  .cp-btn:not(.cp-btn--unclickable):hover .cp-label { box-shadow: 0 1px var(--cp-link-hover); color: var(--cp-link-hover); }
+}
+.cp-btn:not(.cp-btn--unclickable):active .cp-label { box-shadow: 0 1px 0 0 var(--cp-text); color: var(--cp-text); }
+.cp-btn:focus-visible .cp-label { color: var(--cp-focus); outline: 1px solid var(--cp-focus); }
+
+/* Disabled: gray icon and label, no pointer */
+.cp-step--disabled { cursor: not-allowed; }
+.cp-step--disabled .cp-icon { fill: var(--cp-disabled); }
+.cp-step--disabled .cp-label { color: var(--cp-disabled); }
+.cp-step--disabled .cp-btn { cursor: not-allowed; }
+
+/* Vertical: a 1px line down the left edge, steps stacked, labels may wrap */
+.cp--v { flex-direction: column; }
+.cp--v .cp-step { align-content: flex-start; inline-size: auto; min-block-size: var(--cp-v-min); min-inline-size: 0; }
+.cp--v .cp-icon { margin: 1px var(--cp-icon-gap) 0; }
+.cp--v .cp-label { display: inline-block; margin: 0; max-inline-size: 160px; vertical-align: top; white-space: normal; }
+.cp--v .cp-optional { position: static; margin: 0 0 auto; inline-size: 100%; }
+.cp--v .cp-line { inset-block-start: 0; block-size: 100%; inline-size: 1px; }
+
+/* Assistive text: read aloud, not shown */
+.cp-sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) { .cp-label { transition: none; } }
+@media (forced-colors: active) {
+  .cp-line { background: CanvasText; }
+  .cp-icon, .cp-step--complete .cp-icon, .cp-step--current .cp-icon, .cp-icon--error { fill: CanvasText; }
+  .cp-step--disabled .cp-icon, .cp-step--disabled .cp-label { fill: GrayText; color: GrayText; }
+}
+
+/* ---- Demo surface (not part of the component) ---- */
+:root { --cp-font: "IBM Plex Sans", system-ui, sans-serif; }
+body { margin: 0; background: var(--cp-bg); color: var(--cp-text); font: 400 14px/18px var(--cp-font); }
+.app { max-width: 640px; margin: 0 auto; padding: 24px 24px 32px; }
+.cap { margin: 0 0 16px; font: 400 12px/16px var(--cp-font); letter-spacing: .32px; color: var(--cp-secondary); }
+.cp + .cap { margin-block-start: 40px; }
+.cp--h { padding-block-end: 28px; }
+.cp--states { flex-wrap: wrap; row-gap: 12px; }
+</style>
+
+<script type="text/plain" data-demo="js">
+// Steps before the current one are buttons; choosing one makes it current again, as Carbon's onChange does.
+// Each state is a class and an icon, so the CSS draws the rest.
+const ICONS = { complete: '#i-checkmark--outline', current: '#i-incomplete', incomplete: '#i-circle-dash' };
+document.addEventListener('click', e => {
+  const btn = e.target.closest('.cp-btn:not(.cp-btn--unclickable)');
+  if (!btn) return;
+  const at = [...btn.closest('.cp').children].indexOf(btn.closest('.cp-step'));
+  for (const list of document.querySelectorAll('.cp:not(.cp--states)')) {
+    [...list.children].forEach((li, i) => {
+      const state = i < at ? 'complete' : i === at ? 'current' : 'incomplete';
+      li.className = `cp-step cp-step--${state}`;
+      if (i === at) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+      li.querySelector('use').setAttribute('href', ICONS[state]);
+      li.querySelector('.cp-sr').textContent = state[0].toUpperCase() + state.slice(1);
+      li.querySelector('.cp-btn').classList.toggle('cp-btn--unclickable', state !== 'complete');
+    });
+  }
+  document.querySelector('.cp-step--current .cp-btn').focus({ preventScroll: true });
+});
+</script>
+
+<script type="text/plain" data-demo="pin">
+{
+  // The rest state is in the markup: step 3 of 4 is current.
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="520" data-hint="Click a complete step to go back to it. The vertical and horizontal lists move together."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Line</th><td>2px across the top of each step; 1px down the side when vertical. Blue for complete and current, subtle gray for the rest.</td></tr>
+        <tr><th>Icon</th><td>16px: a checkmark circle when complete, a half-filled circle when current, a dashed circle when not reached, a warning when invalid. Each is a different shape.</td></tr>
+        <tr><th>Label</th><td>One or two words, 14px, truncated at 88px (160px and wrapping when vertical). Carbon suggests verb + noun: “Configure IdP”.</td></tr>
+        <tr><th>Optional line</th><td>12px secondary text under the label, for “Optional” or an error note.</td></tr>
+        <tr><th>Step button</th><td>The whole step is a button. A complete step goes back; the current step does not respond.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Values from Carbon’s <code>_progress-indicator.scss</code> and its White and Gray 100 theme tokens. The sizes are the SCSS source: 128px steps, a 2px line, a 16px icon. The line colors resolve <code>$border-subtle</code> at the root layer, where it is <code>border-subtle-00</code>: #e0e0e0 and #393939. The inactive line is a divider, not an essential boundary; the icon and the screen-reader text carry the state. Carbon sets IBM Plex Sans; this demo falls back to the system font when it is not installed.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys wrap-cells"><tbody>
+        <tr><th>Use when</th><td>A linear task of three or more steps, where seeing progress helps (a checkout, onboarding, a visa application), where inputs are checked before moving on, or alongside back and next buttons.</td></tr>
+        <tr><th>Do not use when</th><td>Fewer than three steps, the steps may be done in any order, or the number of steps may change with conditional logic.</td></tr>
+        <tr><th>Direction</th><td>Vertical when possible, for easier reading. Placed on a full page, in a modal or in a side panel.</td></tr>
+        <tr><th>Labels</th><td>One or two words that say what the person does; vague words like “Processing” are out. Numbering the steps makes progress clearer.</td></tr>
+        <tr><th>Clicks</th><td>A step is clickable only when an <code>onChange</code> is provided, and never the current one. Disabled steps are skipped by Tab.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves through the step buttons, skipping disabled ones.</td></tr>
+          <tr><th><kbd>Enter</kbd> <kbd>Space</kbd></th><td>Activates a complete step.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>Each step carries assistive text saying Complete, Current, Incomplete or Invalid, so state is not only an icon.</li>
+          <li>Carbon’s component renders a list of buttons; this page makes it an ordered list named for the process and puts <code>aria-current="step"</code> on the current step.</li>
+          <li>The focus ring is a 1px outline on the label, and the label takes the focus color.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>
