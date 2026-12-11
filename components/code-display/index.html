@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Code Display and Editors</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+</head>
+<!-- Category page. Title, summary and the concept list come from assets/catalog.js. -->
+<body data-page="components/code-display">
+  <main>
+    <div class="page">
+      <header class="page-header" data-auto></header>
+
+      <section data-concepts></section>
+
+      <section class="ruled">
+        <h2>Choosing one</h2>
+        <table class="kv long-keys">
+          <thead><tr><th>When the user is…</th><th>Reach for</th></tr></thead>
+          <tbody>
+            <tr><th>Reading or copying code on a page or in docs</th><td><a href="prism-highlighting.html">Prism Highlighting</a></td></tr>
+            <tr><th>Copying one command or phrase inside a product built to Carbon</th><td><a href="carbon-code-snippet.html">Carbon Code Snippet</a></td></tr>
+            <tr><th>Typing a note or snippet that should be colored as they go</th><td><a href="editable-highlight.html">Highlighted Editor</a></td></tr>
+            <tr><th>Typing where the caret and text must stay untouched by the coloring</th><td><a href="custom-highlight-api.html">Native Highlighting</a></td></tr>
+            <tr><th>Editing real files, with line numbers, bracket matching, folding and undo</th><td><a href="ace-editor.html">Ace Editor</a> or <a href="codemirror-editor.html">CodeMirror Editor</a>; Monaco is the larger option in the table below</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="ruled prose">
+        <h2>Three kinds of tool</h2>
+        <ul>
+          <li><strong>A highlighter</strong> colors text that is already on the page. It is small, and it does not edit.</li>
+          <li><strong>A small editor</strong> puts a highlighter under a real text field. It is short code, and it is the right size for notes, comments and config.</li>
+          <li><strong>A full editor</strong> draws its own text, which is how it can hold large files and add folding, multiple cursors and find. It costs far more to load and to keep keyboard-accessible.</li>
+        </ul>
+        <p>Every code view should answer the same questions: can the text be copied without line numbers, can the keyboard scroll it, and is color ever the only signal. The concepts above each answer them in their own way.</p>
+      </section>
+
+      <section class="ruled" data-core>
+        <h2>Core libraries</h2>
+      </section>
+
+      <section class="ruled">
+        <h2>Ways to build</h2>
+        <p>The tools below are the common ones. Each row repeats only what the project’s own pages say. The sources are on <a href="../../sources.html">sources.html</a>.</p>
+        <table class="kv long-keys wrap-cells">
+          <thead><tr><th>Tool</th><th>Kind</th><th>What its own page says</th></tr></thead>
+          <tbody>
+            <tr><th><a href="https://prismjs.com/">Prism</a></th><td>Highlighter</td><td>“A lightweight, extensible syntax highlighter”; the core is described as 2 KB minified and gzipped, with each language a separate file. MIT. Used on this site’s Prism pages. Version 1 (v1.30.0, March 2025) is frozen: its README says only security-relevant pull requests are accepted while version 2 is built. Version 2.0.0-alpha.1 was published to npm in September 2026 under the <code>alpha</code> tag. It ships ES modules and a one-file global build (<code>dist/prism.js</code>, about 21 KB) whose autoloader fetches each language from a URL, which a <code>file://</code> page cannot do. The <a href="prism-v2-highlighting.html">Prism 2 page</a> bundles it with Lua and Markdown instead: 24 KB, against 16 KB for Prism 1 with the same languages.</td></tr>
+            <tr><th><a href="https://highlightjs.org/">highlight.js</a></th><td>Highlighter</td><td>Detects the language on its own, and lists 193 languages on its home page. BSD-3-Clause.</td></tr>
+            <tr><th><a href="https://shiki.style/">Shiki</a></th><td>Highlighter</td><td>Uses TextMate grammars, so colors match VS Code themes. Runs ahead of time or in the browser, and can color for light and dark from CSS variables. The full bundle is 6.4 MB (1.2 MB gzipped). MIT.</td></tr>
+            <tr><th><a href="https://github.com/wooorm/starry-night">Starry Night</a></th><td>Highlighter</td><td>Grammars from GitHub’s own highlighter, with 600 or more languages. 185 kB for the base. MIT.</td></tr>
+            <tr><th><a href="https://github.com/speed-highlight/core">Speed Highlight JS</a></th><td>Highlighter</td><td>About 1.5 kB gzipped for the core, with 34 languages, Lua at 273 bytes and Markdown at 1.1 kB. CC0-1.0.</td></tr>
+            <tr><th><a href="https://github.com/huozhi/sugar-high">sugar-high</a></th><td>Highlighter</td><td>Needs no DOM, and colors come from CSS variables. Includes Markdown and Lua. MIT.</td></tr>
+            <tr><th><a href="https://github.com/antonmedv/codejar">CodeJar</a></th><td>Small editor</td><td>About 3 kB, and you bring your own highlighter, Prism for example. It has a <code>catchTab</code> option for the Tab key. MIT.</td></tr>
+            <tr><th><a href="https://ace.c9.io/">Ace</a></th><td>Full editor</td><td>“An embeddable code editor”, loadable from a script tag with no build. BSD-3-Clause. Used on this site’s Ace page.</td></tr>
+            <tr><th><a href="https://codemirror.net/docs/guide/">CodeMirror 6</a></th><td>Full editor</td><td>Modular. Its guide says it is not currently practical to run without a bundler. Tab is not handled by default; its Tab example gives Escape then Tab as the way out. Used on this site’s CodeMirror page, from one prebuilt file.</td></tr>
+            <tr><th><a href="https://github.com/microsoft/monaco-editor">Monaco</a></th><td>Full editor</td><td>The editor from VS Code. MIT. Its FAQ says mobile browsers are not supported, and a worker cannot be created from a <code>file://</code> page. Traps Tab by default; Ctrl+M toggles that.</td></tr>
+            <tr><th><a href="https://codemirror.net/5/">CodeMirror 5</a></th><td>Full editor</td><td>Loads from script tags. Its site says version 6 is the current version.</td></tr>
+          </tbody>
+        </table>
+        <p>Server-side highlighters such as Rouge and Pygments color code before it reaches the page, so the browser downloads no highlighter at all. That suits docs that do not change in the browser.</p>
+      </section>
+
+      <section class="ruled prose">
+        <h2>The modern stack</h2>
+        <p>Most of what a code view needs is already in the browser, and the pages here lean on it.</p>
+        <ul>
+          <li><strong>CSS Custom Highlight API</strong> paints ranges of text without wrapping them in elements, so an editable field keeps its caret. Chrome 105, Safari 17.2 and Firefox 140 support it. It can change color, background and underline, not weight or style.</li>
+          <li><strong><code>light-dark()</code></strong> holds one set of syntax colors for both themes.</li>
+          <li><strong><code>field-sizing: content</code></strong> lets a textarea grow to its text, which is what makes a textarea over a colored copy simple.</li>
+          <li><strong><code>&lt;figure&gt;</code> and CSS counters</strong> give a captioned block and line numbers without script.</li>
+          <li><strong>Native keyboard scrolling</strong> works once a scrolling block takes focus; give it a name.</li>
+        </ul>
+        <p>What still needs script: tokenizing the language, the Copy button, and for editors the Tab key. An editor that takes Tab must give the keyboard a way out and say what it is (WCAG 2.1.2), so the pages here use Esc then Tab and print the hint.</p>
+        <p>Pick by weight and by what the person does. If they only read, a highlighter and a Copy button are enough. If they edit a line or a note, put a highlighter under a textarea. Bring in a full editor when they work in files.</p>
+      </section>
+
+      <section class="ruled prose" data-sources>
+        <h2>Sources</h2>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

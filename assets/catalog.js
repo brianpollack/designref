@@ -120,6 +120,38 @@ window.CATALOG = {
   },
 
   /**
+   * Open-source projects the concepts depend on, shown on category pages as "Maintained" and a git link.
+   * `last` is the date of the newest commit on the project's main branch when `checked` (read from the git
+   * host's API). Status is worked out from `last` against today's date in site.js: Active is under 3 months,
+   * Recent under 12, then 1+ Years, then 2+ Years. It is a guess from activity, not a promise of support.
+   * To refresh: read the newest commit date from each `repo`, then update `last` and `checked`.
+   */
+  PROJECTS: {
+    prism: {
+      // `last` is the v1 line the site vendors (master). Version 2 is developed on the default branch, v2.
+      name: 'Prism', repo: 'https://github.com/PrismJS/prism', last: '2025-05-21', checked: '2026-12-11',
+      note: 'Version 1 (v1.30.0, March 2025) takes security fixes only. Version 2 is in alpha (2.0.0-alpha.1, September 2026) with commits as recent as 2026-12-10.',
+    },
+    ace: {
+      name: 'Ace', repo: 'https://github.com/ajaxorg/ace', last: '2026-10-29', checked: '2026-12-11',
+    },
+    codemirror: {
+      name: 'CodeMirror', repo: 'https://code.haverbeke.berlin/codemirror/dev', last: '2026-12-10', checked: '2026-12-11',
+      note: 'Development moved off GitHub; the GitHub repositories are archived with a forwarding link.',
+    },
+    mermaid: {
+      name: 'Mermaid', repo: 'https://github.com/mermaid-js/mermaid', last: '2026-12-11', checked: '2026-12-11',
+    },
+    prism2: {
+      name: 'Prism 2 (alpha)', repo: 'https://github.com/PrismJS/prism/tree/v2', last: '2026-12-10', checked: '2026-12-11',
+      note: 'The v2 branch is the default branch. 2.0.0-alpha.1 is an alpha, so its API may still change.',
+    },
+    carbon: {
+      name: 'Carbon', repo: 'https://github.com/carbon-design-system/carbon', last: '2026-12-11', checked: '2026-12-11',
+    },
+  },
+
+  /**
    * Third-party scripts a demo runs (concept `libs`). Vendored, so pages work from a file share with no
    * network; "Open standalone" and "Copy as one file" load `cdn` instead. To upgrade, download the new
    * `cdn` file over `script` and bump `version` and `cdn` together.
@@ -130,8 +162,56 @@ window.CATALOG = {
       version: '12.4.1',
       license: 'MIT',
       url: 'https://mermaid.js.org/',
+      project: 'mermaid', bytes: 5757583, gz: 1657432,   // the single minified file
       script: 'assets/vendor/mermaid.min.js',
       cdn: 'https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.min.js',
+    },
+    // `script` and `cdn` may be arrays (loaded in order, pairwise): Prism's core, then each language.
+    prism: {
+      name: 'Prism',
+      version: '1.30.0',
+      license: 'MIT',
+      url: 'https://prismjs.com/',
+      project: 'prism', bytes: 16047, gz: 6006,   // core + Markdown + Markup + Lua, minified
+      script: ['assets/vendor/prism/prism-core.min.js', 'assets/vendor/prism/prism-markup.min.js',
+               'assets/vendor/prism/prism-markdown.min.js', 'assets/vendor/prism/prism-lua.min.js'],
+      cdn: ['https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-core.min.js',
+            'https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-markup.min.js',
+            'https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-markdown.min.js',
+            'https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-lua.min.js'],
+    },
+    // Prism 2 alpha, bundled by scripts/vendor-prism2.sh (Lua and Markdown only). It has no CDN copy of this
+    // bundle, so portable files load it from this site's published pages.
+    prism2: {
+      name: 'Prism 2 (alpha)',
+      version: '2.0.0-alpha.1',
+      license: 'MIT',
+      url: 'https://github.com/PrismJS/prism/tree/v2',
+      project: 'prism2', bytes: 24624, gz: 8896,   // our bundle: core, Markup, Markdown, Lua
+      script: 'assets/vendor/prism2/prism2.min.js',
+      cdn: 'https://brianpollack.github.io/designref/assets/vendor/prism2/prism2.min.js',
+    },
+    // CodeMirror 6 is ES modules only, so this one file is our own bundle (scripts/vendor-codemirror.sh).
+    // It has no public CDN copy; portable files load it from this site's published pages.
+    codemirror: {
+      name: 'CodeMirror 6',
+      version: '6.x (see scripts/vendor-codemirror.sh)',
+      license: 'MIT',
+      url: 'https://codemirror.net/',
+      project: 'codemirror', bytes: 535757, gz: 183329,   // our bundle: editor, Markdown, Lua
+      script: 'assets/vendor/codemirror/codemirror.min.js',
+      cdn: 'https://brianpollack.github.io/designref/assets/vendor/codemirror/codemirror.min.js',
+    },
+    ace: {
+      name: 'Ace',
+      version: '1.45.2',
+      license: 'BSD-3-Clause',
+      url: 'https://ace.c9.io/',
+      project: 'ace', bytes: 562586, gz: 152176,   // editor + Lua + Markdown modes, minified
+      script: ['assets/vendor/ace/ace.js', 'assets/vendor/ace/mode-lua.js', 'assets/vendor/ace/mode-markdown.js'],
+      cdn: ['https://cdn.jsdelivr.net/npm/ace-builds@1.45.2/src-min-noconflict/ace.js',
+            'https://cdn.jsdelivr.net/npm/ace-builds@1.45.2/src-min-noconflict/mode-lua.js',
+            'https://cdn.jsdelivr.net/npm/ace-builds@1.45.2/src-min-noconflict/mode-markdown.js'],
     },
   },
 
@@ -1400,6 +1480,129 @@ window.CATALOG = {
                 ['mweb-focus-ring', 'The 3px focus indicator drawn inside the item.'],
                 ['github-writing-syntax', 'The behavior: @ lists people and # lists issues, typed as plain text.'],
                 ['apg-combobox', 'A textarea as the combobox; the active option is described, not focused.'],
+              ],
+            },
+          ],
+        },
+        {
+          id: 'code-display',
+          title: 'Code Display and Editors',
+          summary: 'Showing source code with color, and editing it. Three tiers: a highlighter that colors text you already have, a small editor built on one, and a full code editor. Demonstrated with Lua and Markdown, including Lua inside a Markdown fence.',
+          specs: { 'carbon': 'carbon-code-snippet' },
+          refs: [
+            [['prism-home', 'prism-download', 'prism-repo', 'prism-v2-roadmap', 'prism-npm'], 'Prism: a small highlighter; each language is a separate file with its size listed. Version 1 takes security fixes only; version 2 is in alpha.'],
+            [['hljs-home', 'hljs-repo', 'hljs-languages'], 'highlight.js: auto-detects the language, and lists its supported languages; a custom build picks them.'],
+            [['shiki-home', 'shiki-install', 'shiki-bundles', 'shiki-dual-themes', 'shiki-regex-engines'], 'Shiki: TextMate grammars; runs ahead of time or in the browser, with bundle sizes, dual themes and two regex engines.'],
+            ['starry-night-repo', 'Starry Night: GitHub-style highlighting from TextMate grammars, with sizes stated.'],
+            ['speed-highlight-repo', 'Speed Highlight JS: a tiny highlighter with Lua and Markdown among its languages.'],
+            ['sugar-high-readme', 'sugar-high: returns HTML without a DOM; colors come from CSS variables.'],
+            ['codejar-repo', 'CodeJar: a tiny editor that leaves highlighting to a library of your choice.'],
+            ['ace-home', 'Ace: an embeddable code editor, loadable from a script tag.'],
+            [['codemirror-guide', 'codemirror-bundle'], 'CodeMirror 6: modular, and needs a bundler or module loader.'],
+            [['monaco-repo', 'monaco-a11y', 'monaco-esm'], 'Monaco: the editor from VS Code; its FAQ says mobile browsers are not supported, with an accessibility guide and an ESM integration note.'],
+            ['codemirror5-home', 'CodeMirror 5: loads from script tags; its site names version 6 as the current one.'],
+            ['mdn-highlight-api', 'The browser can paint colors on text ranges without adding elements.'],
+            ['commonmark-fences', 'How a fenced block names its language.'],
+          ],
+          concepts: [
+            {
+              id: 'prism-highlighting',
+              title: 'Prism Highlighting',
+              summary: 'Read-only code in a documentation page: Lua and Markdown colored by Prism, with a file header, Copy, line numbers in their own column, and a highlighted line. Colors are our own CSS variables, so one stylesheet themes light and dark.',
+              libs: ['prism'],
+              features: ['figure-element', 'light-dark', 'forced-colors'],
+              refs: [
+                ['prism-home', 'What Prism is: small, extensible, with each language added as its own file; Lua and Markdown are both languages it names.'],
+                ['prism-download', 'The listed sizes of the Lua and Markdown languages that this page loads.'],
+                ['prism-repo', 'Prism 1.x is the current release; version 2 is in development.'],
+                ['commonmark-fences', 'The first word after a fence names the language; renderers turn it into a language- class.'],
+                ['mdn-figure', 'A figure with a caption groups the block and its file name.'],
+              ],
+            },
+            {
+              id: 'prism-v2-highlighting',
+              title: 'Prism 2 Highlighting (alpha)',
+              summary: 'The Prism page again on the Prism 2 alpha, bundled with only Lua and Markdown. Same markup, same CSS, same colors; only the script and its call change, so the two pages can be compared side by side. It is an alpha: expect the API to move.',
+              libs: ['prism2'],
+              features: ['figure-element', 'light-dark', 'forced-colors'],
+              refs: [
+                ['prism-v2-roadmap', 'The roadmap for version 2: ES modules, a simpler API, and a bundled build.'],
+                ['prism-npm', 'Version 2.0.0-alpha.1 is published under the alpha tag.'],
+                ['prism-repo', 'Version 1 takes security fixes only while version 2 is built.'],
+                ['commonmark-fences', 'The first word after a fence names the language; renderers turn it into a language- class.'],
+                ['mdn-figure', 'A figure with a caption groups the block and its file name.'],
+              ],
+            },
+            {
+              id: 'custom-highlight-api',
+              title: 'Native Highlighting',
+              summary: 'The same Lua colored without wrapping a single token in an element: Prism finds the tokens, the browser’s Custom Highlight API paints them. The text stays plain, so selection, find and copy work as on unstyled text, and editing it never moves the caret.',
+              libs: ['prism'],
+              features: ['highlight-api', 'light-dark', 'forced-colors'],
+              refs: [
+                ['mdn-highlight-api', 'Ranges are registered by name and styled with ::highlight(); the DOM is not changed.'],
+                ['mdn-highlight-pseudo', 'Only color, background-color, text-decoration, text-shadow and the text-stroke properties apply, so no bold or italic.'],
+                ['prism-home', 'Prism’s tokenizer produces the token list; here its HTML output is not used.'],
+              ],
+            },
+            {
+              id: 'editable-highlight',
+              title: 'Highlighted Editor',
+              summary: 'A small Markdown editor with live color: a textarea over a colored copy of its own text. Fenced Lua inside the Markdown is colored too. Tab indents, Enter keeps the indent, and Esc lets Tab leave.',
+              libs: ['prism'],
+              features: ['field-sizing', 'light-dark', 'reduced-motion', 'forced-colors'],
+              refs: [
+                ['codejar-repo', 'The tiny-editor approach: bring your own highlighter, and an option to stop catching Tab.'],
+                ['prism-home', 'The highlighter that colors the text on every input.'],
+                ['codemirror-tab', 'Do not trap Tab by default; when you do, Escape then Tab is the documented way out.'],
+                ['wcag-no-keyboard-trap', 'If focus can move into a component, it must be able to move out by keyboard.'],
+                ['mdn-field-sizing', 'The textarea grows with its text, so the colored copy beneath it can match.'],
+              ],
+            },
+            {
+              id: 'ace-editor',
+              title: 'Ace Editor',
+              summary: 'A full code editor from a script tag: Ace with Lua and Markdown modes, a gutter, bracket matching, folding and undo, themed from the same CSS variables as the other pages. The mode switch shows that the language, not the editor, decides the colors.',
+              libs: ['ace'],
+              features: ['light-dark', 'forced-colors'],
+              refs: [
+                ['ace-home', 'Ace is an embeddable editor; setMode and setTheme choose the language and the look.'],
+                ['ace-howto', 'How modes and themes are named and loaded.'],
+                ['ace-builds-readme', 'The src-min-noconflict folder is the minified build to use from a script tag.'],
+                ['ace-tab-trap-issue', 'Ace once trapped the Tab key; the option that frees it came later.'],
+                ['wcag-no-keyboard-trap', 'Why Esc then Tab must leave the editor.'],
+              ],
+            },
+            {
+              id: 'codemirror-editor',
+              title: 'CodeMirror Editor',
+              summary: 'A modular full editor with Lua and Markdown, built once into a single script file. Token colors are plain CSS classes, so the theme is our own variables; Esc then Tab leaves the editor with no extra code.',
+              libs: ['codemirror'],
+              features: ['light-dark', 'forced-colors'],
+              refs: [
+                ['codemirror-guide', 'CodeMirror is a set of modules; the editor is assembled from extensions.'],
+                ['codemirror-bundle', 'The library is meant to be bundled; this page ships one prebuilt file.'],
+                ['codemirror-tab', 'Esc then Tab is the built-in way out; indentWithTab is opt-in.'],
+                ['codemirror-lang-markdown', 'codeLanguages lets a fenced block use another language.'],
+                ['codemirror-legacy-modes', 'The Lua mode is a ported stream mode.'],
+                ['lezer-highlight', 'classHighlighter turns syntax tags into CSS class names.'],
+                ['wcag-no-keyboard-trap', 'Why a way out of the editor must exist and be documented.'],
+              ],
+            },
+            {
+              id: 'carbon-code-snippet',
+              title: 'Carbon Code Snippet',
+              summary: 'Carbon’s code snippet in its three forms: inline, single line and multi line with expand. Sizes, spacing, layer colors and the copy control follow Carbon’s own tokens; the syntax colors are ours, because Carbon’s snippet is not colored.',
+              system: 'carbon', icons: 'carbon-icons', libs: ['prism'], projects: ['carbon'],   // Carbon's own CSS is not counted in the package size
+              features: ['light-dark', 'forced-colors'],
+              refs: [
+                ['carbon-code-snippet', 'The three snippet types, when to use each, and the copy and expand controls.'],
+                ['carbon-code-snippet-style', 'Typography and color of the snippet.'],
+                ['carbon-code-snippet-a11y', 'Keyboard and screen reader behavior of the snippet.'],
+                ['carbon-code-snippet-scss', 'Heights, padding, layer colors, code type style and focus.'],
+                ['carbon-code-snippet-mixins', 'The shared snippet surface rules.'],
+                [['carbon-white-theme', 'carbon-g100-theme'], 'Layer, text and focus values in the White and Gray 100 themes.'],
+                ['prism-home', 'Colors the snippet’s text; Carbon does not.'],
               ],
             },
           ],

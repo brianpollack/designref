@@ -163,8 +163,9 @@
       text: 'Every control is at least 24 × 24 CSS px.',
       source: 'wcag-target-size',
       check(ctx) {
-        // Inline links inside running text are exempt in the criterion, so they are skipped.
-        const all = ctx.els().filter(el => !(el.localName === 'a' && el.closest('p,li') && getComputedStyle(el).display === 'inline'));
+        // WCAG 2.5.8's "inline" exception covers any target inside a sentence (a link, or a button such as
+        // an inline code snippet), so inline-displayed ones inside a paragraph or list item are skipped.
+        const all = ctx.els().filter(el => !(/^(a|button)$/.test(el.localName) && el.closest('p,li') && /^inline/.test(getComputedStyle(el).display)));
         const bad = all.filter(el => { const r = el.getBoundingClientRect(); return r.width < 23.5 || r.height < 23.5; }).map(ctx.label);
         return verdict(bad, all.length, 'controls under 24px');
       },

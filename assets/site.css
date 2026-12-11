@@ -271,7 +271,10 @@ body.resizing iframe { pointer-events: none; }  /* Frames would swallow pointer 
 .concept-row h3 a::after { content: ""; position: absolute; inset: 0; }   /* Whole row is the link */
 .concept-row:hover h3 a { color: var(--accent); }
 .concept-row p { color: var(--muted); font-size: 14.5px; margin-top: 6px; max-width: 60ch; }
-.concept-row .meta { margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+/* Facts line: JS lines, then (when the concept runs libraries) package size, maintenance and git links. */
+.concept-row .meta { margin-top: 10px; font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.concept-row .meta a { position: relative; z-index: 1; color: inherit; text-decoration-color: var(--line); }  /* above the row-wide link */
+.concept-row .meta a:hover { color: var(--accent); }
 
 .concept-thumb {
   position: relative; aspect-ratio: 16 / 10; overflow: hidden;

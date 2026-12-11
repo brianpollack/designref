@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CodeMirror Editor</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/code-display/codemirror-editor">
+
+<!-- ======================================================================
+     DEMO SOURCE. CodeMirror builds the editor from extensions; the colors are our CSS,
+     attached to the plain "tok-" class names its classHighlighter writes on each token.
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<section class="cmx" aria-label="Notes editor">
+  <header class="cmx-bar">
+    <span class="cmx-file" id="cmx-file">init.lua</span>
+    <fieldset class="cmx-lang">
+      <legend class="sr-only">Language</legend>
+      <label><input type="radio" name="lang" value="lua" checked><span>Lua</span></label>
+      <label><input type="radio" name="lang" value="markdown"><span>Markdown</span></label>
+    </fieldset>
+  </header>
+
+  <div id="cmx-editor" class="cmx-editor"></div>
+
+  <footer class="cmx-status">
+    <span id="cmx-pos">Ln 1, Col 1</span>
+    <span>Tab indents. Esc, then Tab, leaves the editor.</span>
+  </footer>
+</section>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Editor */
+  --cmx-bg: light-dark(#f6f7f9, #15181e);          /* Editor surface */
+  --cmx-fg: light-dark(#24292f, #d7dae0);          /* Plain text. 13.7:1 light, 12.7:1 dark */
+  --cmx-radius: 8px;                               /* Corner radius of the editor */
+  --cmx-font: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace; /* Monospace stack; 13px, line height 20px */
+  --cmx-focus: light-dark(#0b5fc0, #7cb7ff);       /* Focus ring on the whole editor */
+  --cmx-muted: light-dark(#5a6472, #8b95a5);       /* File name, status bar. 5.6:1 light, 5.9:1 dark */
+
+  /* @group Gutter and lines */
+  --cmx-gutter-fg: light-dark(#6b7482, #7d8798);   /* Line numbers */
+  --cmx-gutter-active: light-dark(#24292f, #d7dae0); /* Number on the line with the caret */
+  --cmx-active-line: light-dark(#eceff6, #1c212b); /* Tint behind the caret's line */
+  --cmx-selection: light-dark(rgb(11 95 192 / .22), rgb(124 183 255 / .3)); /* Selected text background */
+  --cmx-bracket: light-dark(rgb(11 95 192 / .5), rgb(124 183 255 / .6));    /* Outline on the matching bracket */
+
+  /* @group Tokens */
+  --cmx-comment: light-dark(#5a6472, #8b95a5);     /* comment. 5.6:1 light, 5.9:1 dark */
+  --cmx-keyword: light-dark(#7a3fd4, #c9a7ff);     /* keyword, atom, markdown fence language. 5.6:1 light, 8.9:1 dark */
+  --cmx-string: light-dark(#0a6b35, #8fd19e);      /* string. 6.2:1 light, 10:1 dark */
+  --cmx-number: light-dark(#a04a00, #f0b072);      /* number. 5.6:1 light, 9.5:1 dark */
+  --cmx-function: light-dark(#0b5fc0, #7cb7ff);    /* function and variable names, markdown headings. 5.7:1 light, 8.5:1 dark */
+  --cmx-punct: light-dark(#57606a, #9aa4b2);       /* operators, punctuation, markdown marks (list dash, backticks, >). 6:1 light, 7:1 dark */
+  --cmx-link: light-dark(#0a6b8a, #6fd0e8);        /* markdown link and url. 5.6:1 light, 10:1 dark */
+}
+
+/* ---- Component ---- */
+.cmx { max-width: 600px; margin: 0 auto; background: var(--cmx-bg); border-radius: var(--cmx-radius); }
+.cmx:focus-within { outline: 2px solid var(--cmx-focus); outline-offset: 2px; }
+.cmx-bar, .cmx-status { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 6px 16px; font: 12px system-ui, sans-serif; color: var(--cmx-muted); }
+.cmx-file { font-family: var(--cmx-font); }
+
+.cmx-lang { display: flex; gap: 4px; margin: 0; padding: 0; border: 0; }
+.cmx-lang label { cursor: pointer; }
+.cmx-lang input { position: absolute; opacity: 0; pointer-events: none; }
+.cmx-lang span { display: block; padding: 3px 8px; border-radius: 6px; }
+.cmx-lang label:hover span { background: light-dark(#e8ecf2, #232a36); }
+.cmx-lang input:checked + span { color: var(--cmx-fg); text-decoration: underline; text-underline-offset: 4px; }
+.cmx-lang input:focus-visible + span { outline: 2px solid var(--cmx-focus); }
+
+/* CodeMirror styles itself with generated classes; the extra .cmx in each selector wins over them. */
+.cmx .cm-editor { max-height: 300px; background: var(--cmx-bg); color: var(--cmx-fg); font: 400 13px / 20px var(--cmx-font); }
+.cmx .cm-editor.cm-focused { outline: none; }                  /* the whole editor gets the ring, above */
+.cmx .cm-scroller { font: inherit; line-height: inherit; }
+.cmx .cm-content { padding: 12px 0; caret-color: var(--cmx-fg); }
+.cmx .cm-gutters { background: var(--cmx-bg); color: var(--cmx-gutter-fg); border: 0; }
+.cmx .cm-activeLine { background: var(--cmx-active-line); }
+.cmx .cm-activeLineGutter { background: var(--cmx-active-line); color: var(--cmx-gutter-active); }
+.cmx .cm-cursor { border-left: 2px solid var(--cmx-fg); }
+.cmx .cm-selectionBackground, .cmx .cm-editor.cm-focused .cm-selectionBackground { background: var(--cmx-selection); }
+.cmx .cm-matchingBracket, .cmx .cm-editor.cm-focused .cm-matchingBracket { background: none; outline: 1px solid var(--cmx-bracket); color: inherit; }
+.cmx .cm-foldGutter span { color: var(--cmx-gutter-fg); }
+
+/* Token classes written by classHighlighter. */
+.cmx .tok-comment { color: var(--cmx-comment); font-style: italic; }
+.cmx .tok-keyword, .cmx .tok-atom, .cmx .tok-bool, .cmx .tok-labelName { color: var(--cmx-keyword); }
+.cmx .tok-string, .cmx .tok-string2 { color: var(--cmx-string); }
+.cmx .tok-number { color: var(--cmx-number); }
+.cmx .tok-variableName, .cmx .tok-heading, .cmx .tok-typeName, .cmx .tok-propertyName { color: var(--cmx-function); }
+.cmx .tok-heading { font-weight: 600; }
+.cmx .tok-operator, .cmx .tok-punctuation, .cmx .tok-meta { color: var(--cmx-punct); }
+.cmx .tok-link, .cmx .tok-url { color: var(--cmx-link); }
+.cmx .tok-strong { font-weight: 600; }
+.cmx .tok-emphasis { font-style: italic; }
+
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; padding: 24px 20px; background: light-dark(#ffffff, #101216); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+
+<script type="text/plain" data-demo="js">
+// The editor is a stack of extensions. The language lives in a compartment so the switch can swap it live.
+const { EditorState, Compartment, EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter,
+  drawSelection, defaultKeymap, history, historyKeymap, indentWithTab, syntaxHighlighting, classHighlighter,
+  bracketMatching, indentOnInput, closeBrackets, closeBracketsKeymap } = CM;
+
+const DOCS = {
+  lua: { name: 'init.lua', language: () => CM.lua(), text: `-- Say hello to whoever is signed in.
+local function hello(name)
+  if name == nil then
+    name = "world"
+  end
+  return ("Hello, %s!"):format(name)
+end
+
+for i = 1, 3 do
+  print(i, hello("Ada"), 0x10, true)
+end
+` },
+  markdown: { name: 'notes.md', language: () => CM.markdown(), text: `# Release notes
+
+The **greeter** plugin now says *hello* in any language. Details in the [docs](https://example.com/docs).
+
+## Try it
+
+- Copy \`greet/\` into \`plugins/\`
+- Then load it:
+
+\`\`\`lua
+local greet = require("greet")
+greet.setup({ name = "Ada", retries = 3 })
+\`\`\`
+
+> Needs version 2.1 or later.
+` },
+};
+
+const language = new Compartment();
+const pos = document.getElementById('cmx-pos');
+
+const view = new EditorView({
+  parent: document.getElementById('cmx-editor'),
+  state: EditorState.create({
+    doc: DOCS.lua.text,
+    extensions: [
+      lineNumbers(), highlightActiveLine(), highlightActiveLineGutter(), drawSelection(),
+      history(), indentOnInput(), bracketMatching(), closeBrackets(),
+      EditorState.tabSize.of(2),
+      // Tab indents. Esc, then Tab, still leaves: CodeMirror never handles the Tab pressed right after Esc.
+      keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, indentWithTab]),
+      syntaxHighlighting(classHighlighter),            // writes tok-keyword, tok-string… on each token
+      language.of(DOCS.lua.language()),
+      EditorView.contentAttributes.of({ 'aria-label': 'Notes' }),
+      EditorView.updateListener.of((u) => {
+        if (!u.selectionSet && !u.docChanged) return;
+        const head = u.state.selection.main.head, line = u.state.doc.lineAt(head);
+        pos.textContent = `Ln ${line.number}, Col ${head - line.from + 1}`;
+      }),
+    ],
+  }),
+});
+
+for (const radio of document.querySelectorAll('input[name=lang]')) {
+  radio.addEventListener('change', () => {
+    const doc = DOCS[radio.value];
+    // One transaction swaps the text and the language, so Undo cannot land between them.
+    view.dispatch({
+      changes: { from: 0, to: view.state.doc.length, insert: doc.text },
+      effects: language.reconfigure(doc.language()),
+      selection: { anchor: 0 },
+    });
+    document.getElementById('cmx-file').textContent = doc.name;
+  });
+}
+</script>
+
+<script type="text/plain" data-demo="pin">
+{
+  // Put the caret inside the string on line 4 so the active line and status bar show.
+  const at = view.state.doc.line(4).from + 11;
+  view.dispatch({ selection: { anchor: at } });
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="500" data-hint="Edit, select, undo. Esc then Tab leaves the editor. Switch to Markdown: the fenced Lua is colored as Lua."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv"><tbody>
+        <tr><th>Editor</th><td>An <code>EditorView</code> holding an <code>EditorState</code>. The state is plain data: the text, the selection and the extensions in force.</td></tr>
+        <tr><th>Extensions</th><td>Every feature is one: line numbers, history, bracket matching, auto-closing, the keymap, the language. The editor has only what is listed.</td></tr>
+        <tr><th>Language</th><td>A parser plus its rules. Markdown comes from <code>@codemirror/lang-markdown</code>; Lua is a ported stream mode from <code>@codemirror/legacy-modes</code>.</td></tr>
+        <tr><th>Highlighter</th><td><code>classHighlighter</code> writes stable class names (<code>tok-keyword</code>, <code>tok-string</code>) on each token, so all color lives in our stylesheet.</td></tr>
+        <tr><th>Gutter</th><td>Line numbers, with the caret’s line brightened.</td></tr>
+        <tr><th>Status bar</th><td>Line and column, and the line that tells keyboard users how to leave.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv"><tbody>
+        <tr><th>Loading</th><td>CodeMirror is published as ES modules and expects a bundler. This site ships one prebuilt file, made once by <code>scripts/vendor-codemirror.sh</code>, so the page needs no build step at run time.</td></tr>
+        <tr><th>Language swap</th><td>A <code>Compartment</code> holds the language. One transaction replaces the text and reconfigures the compartment, so Undo cannot stop between the two.</td></tr>
+        <tr><th>Fences</th><td>The Markdown parser is given <code>codeLanguages</code>, a list that maps a fence’s name to a language. A <code>lua</code> fence is then parsed and colored by the Lua mode.</td></tr>
+        <tr><th>Editing</th><td>History with undo and redo, bracket matching, indent by Tab, and indent on Enter. The editor also loads auto-closing of brackets; it is not checked here.</td></tr>
+        <tr><th>Weight</th><td>The bundle is about 523 KB, 184 KB gzipped. Markdown’s package also pulls in HTML, CSS and JavaScript parsers for inline code, which is most of that. Prism with Lua and Markdown is about 16 KB, and Ace’s editor file is 480 KB.</td></tr>
+        <tr><th>Not colored</th><td>With <code>classHighlighter</code>, the text of an inline code span and of a block quote gets no class, so it stays plain. Only their marks are colored. A custom <code>HighlightStyle</code> can color them; this demo does not build one.</td></tr>
+        <tr><th>Syntax checking</th><td>Not included. Linting and autocomplete are further extensions.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Indents, because <code>indentWithTab</code> is in the keymap. CodeMirror does not do this by default.</td></tr>
+          <tr><th><kbd>Esc</kbd> then <kbd>Tab</kbd></th><td>Leaves the editor. This is built in: the Tab pressed right after Esc is never handled.</td></tr>
+          <tr><th><kbd>Ctrl</kbd> <kbd>M</kbd></th><td>Toggles a mode where Tab always moves focus, per CodeMirror’s Tab example.</td></tr>
+          <tr><th><kbd>⌘</kbd> <kbd>Z</kbd> / <kbd>⇧⌘Z</kbd></th><td>Undo and redo.</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li>A page that takes Tab must give the keyboard a way out and say so (WCAG 2.1.2). The status bar does.</li>
+        <li>The editable area is given an <code>aria-label</code> through <code>contentAttributes</code>.</li>
+        <li>Colors meet 4.5:1 on the editor surface in both themes, and the text reads without them.</li>
+        <li>Screen reader behavior was not tested here. Test it before shipping an editor to people who rely on one.</li>
+      </ul>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

@@ -65,7 +65,8 @@ svg.icon { width: 16px; height: 16px; flex: none; }`;
   const libTags = (portable) => (Site.here.concept?.libs ?? [])
     .map(k => window.CATALOG.LIBS?.[k])
     .filter(Boolean)
-    .map(l => `<script src="${portable ? l.cdn : Site.url(l.script)}"></script>`);
+    // A lib's `script` / `cdn` may each be one URL or an ordered array (core first, then languages).
+    .flatMap(l => [].concat(portable ? l.cdn : l.script).map(u => `<script src="${portable ? u : Site.url(u)}"></script>`));
   /** The concept's icon library (catalog `icons`, default Lucide) and its registry entry. */
   const iconSet = () => Site.here.concept?.icons ?? 'lucide';
   const iconLib = () => window.ICON_LIBRARIES.libraries[iconSet()];

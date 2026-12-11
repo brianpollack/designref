@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prism Highlighting</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/code-display/prism-highlighting">
+
+<!-- ======================================================================
+     DEMO SOURCE. Prism does the tokenizing; everything visible (colors, line
+     numbers, the highlighted line, the copy button) is our CSS and a little JS.
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<article class="doc">
+  <h1>Commands</h1>
+  <p>Register a command from your plugin’s entry file.</p>
+
+  <figure class="code" data-hl="7-8">
+    <figcaption>
+      <span class="code-name">init.lua</span>
+      <button class="code-copy" type="button" aria-label="Copy init.lua">
+        <svg class="icon"><use href="#i-copy"/></svg><span>Copy</span>
+      </button>
+    </figcaption>
+    <div class="code-body">
+      <span class="code-hl" aria-hidden="true"></span>
+      <pre class="code-gutter" aria-hidden="true"></pre>
+      <pre class="code-pre" tabindex="0" aria-label="init.lua, Lua source"><code class="language-lua">-- Say hello to whoever is signed in.
+local greet = require("greet")
+
+local M = {}
+
+function M.setup(opts)
+  opts = opts or { name = "world", retries = 3 }
+  local text = ("Hello, %s!\n"):format(opts.name)
+  commands.register("hello", function(ctx)
+    if ctx.loud then text = text:upper() end
+    ctx.print(text)
+  end)
+  return M
+end
+
+--[[ Not wired up yet.
+greet.watch(M)
+]]
+return M</code></pre>
+    </div>
+  </figure>
+
+  <p>Document it next to the code, with a fenced example.</p>
+
+  <figure class="code" data-hl="">
+    <figcaption>
+      <span class="code-name">README.md</span>
+      <button class="code-copy" type="button" aria-label="Copy README.md">
+        <svg class="icon"><use href="#i-copy"/></svg><span>Copy</span>
+      </button>
+    </figcaption>
+    <div class="code-body">
+      <span class="code-hl" aria-hidden="true"></span>
+      <pre class="code-gutter" aria-hidden="true"></pre>
+      <pre class="code-pre" tabindex="0" aria-label="README.md, Markdown source"><code class="language-markdown"># Greeter
+
+A **small** plugin that says *hello*. See the [docs](https://example.com/docs).
+
+## Install
+
+1. Copy `greet/` into your `plugins/` folder.
+2. Load it from your config:
+
+```lua
+require("greet").setup({ name = "Ada" })
+```
+
+> Needs version 2.1 or later.</code></pre>
+    </div>
+  </figure>
+
+  <!-- Icons the script swaps in later must also appear in markup so they reach the sprite. -->
+  <svg class="sr-only" aria-hidden="true"><use href="#i-check"/></svg>
+  <output class="sr-only" id="code-status"></output>
+</article>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Block */
+  --pc-bg: light-dark(#f6f7f9, #15181e);          /* Code surface */
+  --pc-fg: light-dark(#24292f, #d7dae0);          /* Plain text. 13.7:1 light, 12.7:1 dark */
+  --pc-radius: 8px;                               /* Corner radius of the block */
+  --pc-pad: 16px;                                 /* Padding above, below and beside the code */
+  --pc-font: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace; /* Monospace stack; tab-size 2 */
+  --pc-size: 13px;                                /* Code size. Line height 20px, weight 400 */
+  --pc-lh: 20px;                                  /* Line height; the highlighted line and the gutter use it too */
+
+  /* @group Header */
+  --pc-head-fg: light-dark(#5a6472, #8b95a5);     /* File name and Copy label. 5.6:1 light, 5.9:1 dark */
+  --pc-head-hover: light-dark(#e8ecf2, #232a36);  /* Copy button hover surface */
+
+  /* @group Gutter and highlight */
+  --pc-gutter-fg: light-dark(#6b7482, #7d8798);   /* Line numbers. Not read aloud, so decoration only */
+  --pc-hl-bg: light-dark(#eceff6, #1f2531);       /* Highlighted line tint */
+  --pc-hl-bar: light-dark(#7a3fd4, #c9a7ff);      /* 2px bar at the start of a highlighted line */
+  --pc-focus: light-dark(#0b5fc0, #7cb7ff);       /* Focus ring on the scrolling code region */
+
+  /* @group Tokens */
+  --pc-comment: light-dark(#5a6472, #8b95a5);     /* comment. 5.6:1 light, 5.9:1 dark */
+  --pc-keyword: light-dark(#7a3fd4, #c9a7ff);     /* keyword, boolean. 5.2:1 light on the tint, 8.9:1 dark */
+  --pc-string: light-dark(#0a6b35, #8fd19e);      /* string. 6.2:1 light, 10:1 dark */
+  --pc-number: light-dark(#a04a00, #f0b072);      /* number. 5.6:1 light, 9.5:1 dark */
+  --pc-function: light-dark(#0b5fc0, #7cb7ff);    /* function, markdown headings. 5.7:1 light, 8.5:1 dark */
+  --pc-punct: light-dark(#57606a, #9aa4b2);       /* punctuation, operator. 6:1 light, 7:1 dark */
+  --pc-link: light-dark(#0a6b8a, #6fd0e8);        /* markdown url. 5.6:1 light, 10:1 dark */
+  --pc-code: light-dark(#9a3412, #f4a58a);        /* markdown inline code. 6.8:1 light, 9:1 dark */
+}
+
+/* ---- Component ---- */
+.code {
+  margin: 0;
+  background: var(--pc-bg);
+  color: var(--pc-fg);
+  border-radius: var(--pc-radius);
+  font: 400 var(--pc-size) / var(--pc-lh) var(--pc-font);
+  tab-size: 2;
+}
+.code-name { color: var(--pc-head-fg); }
+.code figcaption {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 4px 8px 0 var(--pc-pad);
+  font-size: 12px; line-height: 24px;
+}
+.code-copy {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 28px; padding: 0 8px;
+  border: 0; border-radius: 6px; background: none;
+  color: var(--pc-head-fg); font: inherit; cursor: pointer;
+}
+.code-copy:hover { background: var(--pc-head-hover); }
+.code-copy:focus-visible { outline: 2px solid var(--pc-focus); outline-offset: 1px; }
+.code-copy .icon { width: 14px; height: 14px; }
+
+.code-body {
+  position: relative;
+  display: grid; grid-template-columns: auto minmax(0, 1fr);
+  padding-block: var(--pc-pad);
+}
+.code-gutter, .code-pre { margin: 0; font: inherit; }
+.code-gutter {
+  position: relative;                              /* paints above the highlight band, so its numbers stay visible */
+  padding-inline: var(--pc-pad) 12px;
+  color: var(--pc-gutter-fg); text-align: end; user-select: none;
+}
+.code-pre { position: relative; overflow-x: auto; padding-inline: 0 var(--pc-pad); }
+.code-pre:focus-visible { outline: 2px solid var(--pc-focus); outline-offset: -2px; }
+.code-pre code { font: inherit; white-space: pre; }  /* long lines scroll; they never wrap */
+
+/* The highlighted line: a band behind both columns, placed in line-height steps. */
+.code-hl {
+  position: absolute; inset-inline: 0;
+  top: calc(var(--pc-pad) + (var(--from) - 1) * var(--pc-lh));
+  height: calc((var(--to) - var(--from) + 1) * var(--pc-lh));
+  background: var(--pc-hl-bg);
+  box-shadow: inset 2px 0 0 var(--pc-hl-bar);
+}
+.code-hl:not([style]) { display: none; }
+
+/* Prism's token classes, colored by role. Unstyled tokens keep the plain text color. */
+.token.comment, .token.prolog { color: var(--pc-comment); font-style: italic; }
+.token.keyword, .token.boolean { color: var(--pc-keyword); }
+.token.string { color: var(--pc-string); }
+.token.number { color: var(--pc-number); }
+.token.function { color: var(--pc-function); }
+.token.punctuation, .token.operator { color: var(--pc-punct); }
+.token.title { color: var(--pc-function); font-weight: 600; }
+.token.bold { font-weight: 600; }
+.token.italic { font-style: italic; }
+.token.url { color: var(--pc-link); }
+.token.code, .token.code-snippet { color: var(--pc-code); }
+.token.blockquote { color: var(--pc-comment); }
+.token.list { color: var(--pc-keyword); }
+.token.code-block .token.punctuation { color: var(--pc-punct); }
+/* Forced colors replace every color; keep the code readable with the system text color. */
+@media (forced-colors: active) { .token { color: CanvasText; } .code-hl { outline: 1px solid Highlight; } }
+
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; background: light-dark(#ffffff, #101216); color: light-dark(#1c1d21, #e4e5e9); font: 15px/1.5 system-ui, sans-serif; }
+.doc { max-width: 620px; margin: 0 auto; padding: 24px 20px 32px; }
+.doc h1 { font-size: 20px; margin: 0 0 4px; }
+.doc p { margin: 0 0 14px; color: light-dark(#4b4f58, #a6a9b3); }
+.doc figure + p { margin-top: 20px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+</style>
+
+<script type="text/plain" data-demo="js">
+// Prism tokenizes; we add what it doesn't: line numbers, the highlighted band and Copy.
+const status = document.getElementById('code-status');
+
+for (const fig of document.querySelectorAll('.code')) {
+  const code = fig.querySelector('code');
+  const text = code.textContent;
+
+  // 1. Color the source. Prism replaces the text with <span class="token …"> markup.
+  Prism.highlightElement(code);
+
+  // 2. Line numbers live in their own column, so Copy and selection never include them.
+  const lines = text.split('\n').length;
+  fig.querySelector('.code-gutter').textContent = Array.from({ length: lines }, (_, i) => i + 1).join('\n');
+
+  // 3. data-hl="7-8" (or "7") sets the band from line 7 to line 8.
+  const [from, to = from] = fig.dataset.hl.split('-');
+  if (from) fig.querySelector('.code-hl').style.cssText = `--from:${from};--to:${to}`;
+
+  // 4. Copy the raw text, not the colored markup. Fall back to a hidden textarea where
+  //    the Clipboard API is blocked (file:// or an iframe without clipboard-write).
+  const button = fig.querySelector('.code-copy');
+  const label = button.querySelector('span');
+  button.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(text); }
+    catch {
+      const ta = Object.assign(document.createElement('textarea'), { value: text });
+      document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove();
+    }
+    label.textContent = 'Copied';
+    status.textContent = `Copied ${fig.querySelector('.code-name').textContent}`;
+    setTimeout(() => { label.textContent = 'Copy'; status.textContent = ''; }, 1600);
+  });
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="660" data-hint="Tab to a code block and scroll it with the arrow keys. Copy takes the raw text."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv"><tbody>
+        <tr><th>Header</th><td>The file name and a Copy button. The name is the block’s accessible name too.</td></tr>
+        <tr><th>Gutter</th><td>Line numbers in a column of their own, hidden from assistive technology and from selection.</td></tr>
+        <tr><th>Code</th><td><code>&lt;pre&gt;&lt;code class="language-lua"&gt;</code>. The language comes from the class; Prism reads the text and wraps tokens in spans.</td></tr>
+        <tr><th>Line highlight</th><td>A band behind both columns, placed by line number. It is decoration: the text is the same with or without it.</td></tr>
+        <tr><th>Tokens</th><td>Prism names the role (<code>keyword</code>, <code>string</code>, <code>title</code>); the page’s CSS decides the color.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv"><tbody>
+        <tr><th>Highlighting</th><td>Runs once, in the browser, when the page loads. It does not run again unless the text changes.</td></tr>
+        <tr><th>Languages</th><td>Each language is a separate small file. Markdown needs the markup grammar loaded first; load only what the page shows.</td></tr>
+        <tr><th>Embedded code</th><td>A fenced block in Markdown that names a loaded language (<code>```lua</code>) is colored by that language’s own grammar. An unknown name stays plain text.</td></tr>
+        <tr><th>Long lines</th><td>The code scrolls sideways. Wrapping would break the line numbers’ alignment and code’s own line breaks.</td></tr>
+        <tr><th>Copy</th><td>Writes the raw source. It never includes line numbers or the markup Prism added.</td></tr>
+        <tr><th>Dark and light</th><td>Colors are CSS variables set with <code>light-dark()</code>, so one stylesheet themes both. Prism’s own theme files are not used.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves to the code region (it scrolls, so it takes focus) and then to Copy.</td></tr>
+          <tr><th><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></th><td>Scroll the focused code region.</td></tr>
+          <tr><th><kbd>Enter</kbd> <kbd>Space</kbd></th><td>Copy. A polite status says “Copied init.lua”.</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li>Every token color meets 4.5:1 on the code surface in both themes, so color is never the only carrier of meaning: the code reads the same in one color.</li>
+        <li>The code region has an accessible name and a visible focus ring.</li>
+        <li>With forced colors on, tokens fall back to the system text color.</li>
+      </ul>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

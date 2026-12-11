@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Native Highlighting</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/code-display/custom-highlight-api">
+
+<!-- ======================================================================
+     DEMO SOURCE. The code is one plain text node. Prism's tokenizer says where
+     each token starts and ends; CSS.highlights paints those ranges.
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<article class="nh">
+  <header class="nh-bar">
+    <span class="nh-name">init.lua</span>
+    <label class="nh-switch">
+      <input type="checkbox" id="nh-on" checked>
+      <span>Color</span>
+    </label>
+  </header>
+
+  <!-- plaintext-only: typing never inserts markup, so the text stays one node. -->
+  <pre class="nh-code" id="nh-code" contenteditable="plaintext-only" spellcheck="false" aria-label="init.lua, Lua source, editable">-- Count down, then launch.
+local function countdown(n)
+  while n > 0 do
+    print(("T-minus %d"):format(n))
+    n = n - 1
+  end
+  return true
+end
+
+local ok = countdown(3) and not nil
+--[[ Disabled for now.
+launch("moon", { retries = 0x10 })
+]]
+print(ok)</pre>
+
+  <output class="nh-stat" id="nh-stat" aria-live="polite"></output>
+</article>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Block */
+  --nh-bg: light-dark(#f6f7f9, #15181e);          /* Code surface */
+  --nh-fg: light-dark(#24292f, #d7dae0);          /* Plain text. 13.7:1 light, 12.7:1 dark */
+  --nh-radius: 8px;                               /* Corner radius */
+  --nh-pad: 16px;                                 /* Padding around the code */
+  --nh-font: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace; /* Monospace stack; 13px, line height 20px, tab-size 2 */
+  --nh-focus: light-dark(#0b5fc0, #7cb7ff);       /* Focus ring */
+
+  /* @group Highlights (::highlight(tok-*)) */
+  --nh-comment: light-dark(#5a6472, #8b95a5);     /* tok-comment. 5.6:1 light, 5.9:1 dark. No italic: highlights cannot change font style */
+  --nh-keyword: light-dark(#7a3fd4, #c9a7ff);     /* tok-keyword, tok-boolean. 5.6:1 light, 8.9:1 dark */
+  --nh-string: light-dark(#0a6b35, #8fd19e);      /* tok-string. 6.2:1 light, 10:1 dark */
+  --nh-number: light-dark(#a04a00, #f0b072);      /* tok-number. 5.6:1 light, 9.5:1 dark */
+  --nh-function: light-dark(#0b5fc0, #7cb7ff);    /* tok-function. 5.7:1 light, 8.5:1 dark */
+  --nh-punct: light-dark(#57606a, #9aa4b2);       /* tok-punctuation, tok-operator. 6:1 light, 7:1 dark */
+}
+
+/* ---- Component ---- */
+.nh { max-width: 560px; margin: 0 auto; }
+.nh-bar { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 8px; font-size: 13px; }
+.nh-name { color: light-dark(#5a6472, #8b95a5); }
+.nh-switch { display: inline-flex; align-items: center; gap: 8px; min-height: 28px; cursor: pointer; }
+.nh-switch input { accent-color: var(--nh-focus); width: 16px; height: 16px; margin: 0; }
+.nh-switch input:focus-visible { outline: 2px solid var(--nh-focus); outline-offset: 2px; }
+
+.nh-code {
+  margin: 0; padding: var(--nh-pad);
+  background: var(--nh-bg); color: var(--nh-fg);
+  border-radius: var(--nh-radius);
+  font: 400 13px / 20px var(--nh-font); tab-size: 2; white-space: pre; overflow-x: auto;
+}
+.nh-code:focus-visible { outline: 2px solid var(--nh-focus); outline-offset: 2px; }
+
+/* One rule per token type. Only color, background, text-decoration and text-shadow apply. */
+::highlight(tok-comment) { color: var(--nh-comment); }
+::highlight(tok-keyword), ::highlight(tok-boolean) { color: var(--nh-keyword); }
+::highlight(tok-string) { color: var(--nh-string); }
+::highlight(tok-number) { color: var(--nh-number); }
+::highlight(tok-function) { color: var(--nh-function); }
+::highlight(tok-punctuation), ::highlight(tok-operator) { color: var(--nh-punct); }
+
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; padding: 24px 20px; background: light-dark(#ffffff, #101216); color: light-dark(#1c1d21, #e4e5e9); font: 14px/1.5 system-ui, sans-serif; }
+.nh-stat { display: block; margin: 10px 4px 0; color: light-dark(#5a6472, #8b95a5); font-size: 12px; }
+</style>
+
+<script type="text/plain" data-demo="js">
+// Prism tokenizes; the browser paints. The text is never wrapped in elements.
+const code = document.getElementById('nh-code');
+const toggle = document.getElementById('nh-on');
+const stat = document.getElementById('nh-stat');
+
+/**
+ * The editable text as a list of pieces, each with the offset where it starts. Chrome puts a
+ * <br> in the text when Enter is pressed at the end, so a <br> counts as one "\n" character.
+ */
+function pieces(el) {
+  const list = [], walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+  let start = 0;
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    if (n.nodeType === Node.ELEMENT_NODE && n.tagName !== 'BR') continue;
+    const len = n.nodeType === Node.TEXT_NODE ? n.length : 1;
+    list.push({ n, start, len, br: n.nodeType === Node.ELEMENT_NODE });
+    start += len;
+  }
+  return list;
+}
+const textOf = (list) => list.map(p => p.br ? '\n' : p.n.data).join('');
+
+/** A Range covering characters [from, to) of that text, even across several pieces. */
+function rangeAt(list, from, to) {
+  const find = (i) => list.findLast(p => p.start <= i && !p.br) ?? list[0];
+  const a = find(from), b = find(Math.max(to - 1, from));
+  const r = new Range();
+  r.setStart(a.n, Math.min(from - a.start, a.len));
+  r.setEnd(b.n, Math.min(to - b.start, b.len));
+  return r;
+}
+
+/** Walk Prism's token list; only leaf tokens get a range (a token holding tokens is skipped). */
+function collect(tokens, out, pos = { i: 0 }) {
+  for (const t of tokens) {
+    if (typeof t === 'string') { pos.i += t.length; continue; }
+    if (Array.isArray(t.content)) { collect(t.content, out, pos); continue; }
+    (out[t.type] ??= []).push([pos.i, pos.i + t.length]);
+    pos.i += t.length;
+  }
+  return out;
+}
+
+function paint() {
+  CSS.highlights.clear();
+  if (!toggle.checked) { stat.textContent = 'Plain text. Nothing is painted.'; return; }
+  const list = pieces(code), text = textOf(list);
+  const byType = collect(Prism.tokenize(text, Prism.languages.lua), {});
+  let count = 0;
+  for (const [type, spans] of Object.entries(byType)) {
+    CSS.highlights.set(`tok-${type}`, new Highlight(...spans.map(([a, b]) => rangeAt(list, a, b))));
+    count += spans.length;
+  }
+  // The comparison: what Prism's own HTML output would have added to the page.
+  const spans = (Prism.highlight(text, Prism.languages.lua, 'lua').match(/<span/g) ?? []).length;
+  stat.textContent = `${count} painted ranges, 0 <span>s added. Prism’s HTML would add ${spans}.`;
+}
+
+code.addEventListener('input', paint);   // re-paint on every edit; the caret never moves
+toggle.addEventListener('change', paint);
+paint();
+</script>
+
+<script type="text/plain" data-demo="pin">
+// Nothing to simulate: the demo paints on load.
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="470" data-hint="Edit the code: the colors follow and the caret stays put. Turn Color off to see the plain text."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv"><tbody>
+        <tr><th>Text</th><td>One <code>&lt;pre&gt;</code> holding plain text and no color markup, so selection, find in page and copy behave as for unstyled text.</td></tr>
+        <tr><th>Tokenizer</th><td>Prism’s <code>tokenize()</code>, which returns the token types and lengths. Its HTML output is not used.</td></tr>
+        <tr><th>Highlights</th><td>One named highlight per token type (<code>tok-keyword</code>), each a set of ranges registered with <code>CSS.highlights</code>.</td></tr>
+        <tr><th>Rules</th><td>One <code>::highlight(tok-keyword)</code> rule per name, reading the same CSS variables as every other demo.</td></tr>
+        <tr><th>Readout</th><td>A polite status line: how many ranges were painted and how many elements Prism’s markup would have added.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv"><tbody>
+        <tr><th>Painting</th><td>All ranges are rebuilt from the text on load and on every edit. For a page of code that is cheap; a file of thousands of lines needs a visible-range pass.</td></tr>
+        <tr><th>Editing</th><td><code>contenteditable="plaintext-only"</code> keeps typing from inserting styled markup, so the caret is untouched. Chrome puts a <code>&lt;br&gt;</code> in when Enter is pressed at the end; the page counts it as one newline.</td></tr>
+        <tr><th>Limits</th><td>Highlights take color, background, underline and shadow only: no bold, no italic. Markdown’s bold headings need real elements, so use Prism’s markup there.</td></tr>
+        <tr><th>Nested tokens</th><td>Only leaf tokens are painted here. A token that contains tokens (a Markdown link) would need its own, lower-priority highlight.</td></tr>
+        <tr><th>Support</th><td>Chrome 105, Safari 17.2 and Firefox 140 or later support the Highlight interface, so the site assumes it. Where it is missing the text simply stays plain.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves focus to the code, then out of it. Tab is not captured, so there is no keyboard trap.</td></tr>
+          <tr><th><kbd>Space</kbd> on Color</th><td>Turns the highlighting off and on.</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li>Nothing is added to the accessibility tree: the code reads as the same text with or without color.</li>
+        <li>Colors meet 4.5:1 on the code surface in both themes. Forced colors replace highlight colors with the system’s, which keeps the text readable.</li>
+      </ul>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

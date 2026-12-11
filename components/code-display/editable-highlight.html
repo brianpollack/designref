@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Highlighted Editor</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/code-display/editable-highlight">
+
+<!-- ======================================================================
+     DEMO SOURCE. A real <textarea> on top, a colored copy of its text underneath.
+     Both share one grid cell and one set of font metrics, so they line up.
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<section class="ed" aria-label="Notes editor">
+  <header class="ed-bar">
+    <span class="ed-file" id="ed-file">notes.md</span>
+    <fieldset class="ed-lang">
+      <legend class="sr-only">Language</legend>
+      <label><input type="radio" name="lang" value="markdown" checked><span>Markdown</span></label>
+      <label><input type="radio" name="lang" value="lua"><span>Lua</span></label>
+    </fieldset>
+  </header>
+
+  <div class="ed-scroll">
+    <div class="ed-stack">
+      <pre class="ed-layer ed-paint" id="ed-paint" aria-hidden="true"></pre>
+      <textarea class="ed-layer ed-input" id="ed-input" wrap="off" spellcheck="false"
+        autocapitalize="off" autocomplete="off" aria-label="Notes" aria-describedby="ed-hint"></textarea>
+    </div>
+  </div>
+
+  <footer class="ed-status">
+    <span id="ed-pos">Ln 1, Col 1</span>
+    <span id="ed-hint">Tab indents. Esc, then Tab, leaves the editor.</span>
+  </footer>
+</section>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Editor */
+  --ed-bg: light-dark(#f6f7f9, #15181e);          /* Editor surface */
+  --ed-fg: light-dark(#24292f, #d7dae0);          /* Plain text. 13.7:1 light, 12.7:1 dark */
+  --ed-radius: 8px;                               /* Corner radius */
+  --ed-pad: 16px;                                 /* Padding around the text */
+  --ed-font: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace; /* Monospace stack; 13px, line height 20px, tab-size 2 */
+  --ed-selection: light-dark(rgb(11 95 192 / .22), rgb(124 183 255 / .3)); /* Selected text background */
+  --ed-focus: light-dark(#0b5fc0, #7cb7ff);       /* Focus ring on the whole editor */
+  --ed-muted: light-dark(#5a6472, #8b95a5);       /* File name, status bar. 5.6:1 light, 5.9:1 dark */
+
+  /* @group Tokens */
+  --ed-comment: light-dark(#5a6472, #8b95a5);     /* comment. 5.6:1 light, 5.9:1 dark */
+  --ed-keyword: light-dark(#7a3fd4, #c9a7ff);     /* keyword, boolean, markdown list. 5.6:1 light, 8.9:1 dark */
+  --ed-string: light-dark(#0a6b35, #8fd19e);      /* string. 6.2:1 light, 10:1 dark */
+  --ed-number: light-dark(#a04a00, #f0b072);      /* number. 5.6:1 light, 9.5:1 dark */
+  --ed-function: light-dark(#0b5fc0, #7cb7ff);    /* function, markdown headings. 5.7:1 light, 8.5:1 dark */
+  --ed-punct: light-dark(#57606a, #9aa4b2);       /* punctuation, operator. 6:1 light, 7:1 dark */
+  --ed-link: light-dark(#0a6b8a, #6fd0e8);        /* markdown url. 5.6:1 light, 10:1 dark */
+  --ed-code: light-dark(#9a3412, #f4a58a);        /* markdown inline code. 6.8:1 light, 9:1 dark */
+}
+
+/* ---- Component ---- */
+.ed {
+  max-width: 600px; margin: 0 auto;
+  background: var(--ed-bg); color: var(--ed-fg); border-radius: var(--ed-radius);
+  font: 400 13px / 20px var(--ed-font);
+}
+.ed:focus-within { outline: 2px solid var(--ed-focus); outline-offset: 2px; }
+.ed-bar, .ed-status { display: flex; align-items: center; justify-content: space-between; padding: 6px 16px; font-size: 12px; color: var(--ed-muted); }
+.ed-status { gap: 16px; }
+
+/* Language switch: two radios drawn as text; the checked one is underlined. */
+.ed-lang { display: flex; gap: 4px; margin: 0; padding: 0; border: 0; }
+.ed-lang label { cursor: pointer; }
+.ed-lang input { position: absolute; opacity: 0; pointer-events: none; }
+.ed-lang span { display: block; padding: 3px 8px; border-radius: 6px; }
+.ed-lang label:hover span { background: light-dark(#e8ecf2, #232a36); }
+.ed-lang input:checked + span { color: var(--ed-fg); text-decoration: underline; text-underline-offset: 4px; }
+.ed-lang input:focus-visible + span { outline: 2px solid var(--ed-focus); }
+
+.ed-scroll { max-height: 300px; overflow: auto; }
+.ed-stack { display: grid; min-inline-size: 100%; inline-size: max-content; }
+
+/* Both layers share every metric, or the colors drift off the text. */
+.ed-layer {
+  grid-area: 1 / 1; box-sizing: border-box; margin: 0; padding: var(--ed-pad); border: 0;
+  font: inherit; letter-spacing: normal; tab-size: 2; white-space: pre; overflow: visible;
+}
+.ed-input {
+  background: none; color: transparent; caret-color: var(--ed-fg);
+  resize: none; outline: none; overflow: hidden;
+  field-sizing: content; min-block-size: 100%;
+}
+.ed-input::selection { background: var(--ed-selection); color: transparent; }
+
+.token.comment { color: var(--ed-comment); font-style: italic; }
+.token.keyword, .token.boolean, .token.list { color: var(--ed-keyword); }
+.token.string { color: var(--ed-string); }
+.token.number { color: var(--ed-number); }
+.token.function, .token.title { color: var(--ed-function); }
+.token.title { font-weight: 600; }
+.token.punctuation, .token.operator { color: var(--ed-punct); }
+.token.url { color: var(--ed-link); }
+.token.code, .token.code-snippet { color: var(--ed-code); }
+.token.blockquote { color: var(--ed-comment); }
+.token.bold { font-weight: 600; }
+.token.italic { font-style: italic; }
+/* Forced colors repaint both layers in system colors; show only the real text. */
+@media (forced-colors: active) { .ed-paint { visibility: hidden; } .ed-input { color: CanvasText; } }
+
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; padding: 24px 20px; background: light-dark(#ffffff, #101216); font: 14px/1.5 system-ui, sans-serif; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+
+<script type="text/plain" data-demo="js">
+// A textarea that edits, a pre that colors. Everything else is small editor manners.
+const input = document.getElementById('ed-input');
+const paint = document.getElementById('ed-paint');
+const pos = document.getElementById('ed-pos');
+const file = document.getElementById('ed-file');
+
+const DOCS = {
+  markdown: { name: 'notes.md', text: `# Release notes
+
+The **greeter** plugin now says *hello* in any language. Details in the [docs](https://example.com/docs).
+
+## Try it
+
+- Copy \`greet/\` into \`plugins/\`
+- Then load it:
+
+\`\`\`lua
+local greet = require("greet")
+greet.setup({ name = "Ada", retries = 3 })
+\`\`\`
+
+> Needs version 2.1 or later.
+` },
+  lua: { name: 'init.lua', text: `-- Say hello to whoever is signed in.
+local function hello(name)
+  if name == nil then
+    name = "world"
+  end
+  return ("Hello, %s!"):format(name)
+end
+
+for i = 1, 3 do
+  print(i, hello("Ada"))
+end
+` },
+};
+let lang = 'markdown';
+
+/** Color the text. A trailing newline needs a character after it, or the last empty line is not drawn. */
+function render() {
+  const text = input.value;
+  paint.innerHTML = Prism.highlight(text, Prism.languages[lang], lang) + (text.endsWith('\n') ? ' ' : '');
+  const before = text.slice(0, input.selectionStart).split('\n');
+  pos.textContent = `Ln ${before.length}, Col ${before.at(-1).length + 1}`;
+}
+
+/** Insert at the caret through the browser's own edit command, so Undo and Redo keep working. */
+const insert = (s) => document.execCommand('insertText', false, s);
+
+/** Start offset of the line holding `i`. */
+const lineStart = (i) => input.value.lastIndexOf('\n', i - 1) + 1;
+
+let tabReleased = false;   // true after Esc: the next Tab moves focus instead of indenting
+
+input.addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
+  if (e.key === 'Escape') { tabReleased = true; return; }
+  if (e.key === 'Tab') {
+    if (tabReleased) { tabReleased = false; return; }   // let focus leave (no keyboard trap)
+    e.preventDefault();
+    if (!e.shiftKey) return insert('  ');
+    // Outdent: remove up to two spaces at the start of the caret's line.
+    const s = lineStart(input.selectionStart), n = /^ {1,2}/.exec(input.value.slice(s))?.[0].length ?? 0;
+    const caret = input.selectionStart;
+    input.setSelectionRange(s, s + n); if (n) document.execCommand('delete');
+    input.setSelectionRange(caret - n, caret - n);
+    return;
+  }
+  tabReleased = false;
+  if (e.key === 'Enter' && !e.shiftKey) {
+    // Keep the current line's indent, and add one level after a line that opens a block.
+    const line = input.value.slice(lineStart(input.selectionStart), input.selectionStart);
+    const indent = /^\s*/.exec(line)[0] + (/(\bthen|\bdo|\belse|\brepeat|\)|\{)\s*$/.test(line) && lang === 'lua' ? '  ' : '');
+    e.preventDefault(); insert('\n' + indent);
+  }
+});
+
+input.addEventListener('input', render);
+for (const ev of ['keyup', 'click', 'select']) input.addEventListener(ev, render);
+input.addEventListener('blur', () => { tabReleased = false; });
+
+/** Switching language swaps the sample text and the grammar; the editor itself does not change. */
+for (const radio of document.querySelectorAll('input[name=lang]')) {
+  radio.addEventListener('change', () => {
+    lang = radio.value;
+    input.value = DOCS[lang].text; file.textContent = DOCS[lang].name;
+    render();
+  });
+}
+input.value = DOCS.markdown.text;
+render();
+</script>
+
+<script type="text/plain" data-demo="pin">
+{
+  // Put the caret inside the Lua fence so the status bar shows a position.
+  const i = input.value.indexOf('retries');
+  input.setSelectionRange(i, i); render();
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="500" data-hint="Type in either language. Tab indents, Enter keeps the indent, Esc then Tab moves focus out."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv"><tbody>
+        <tr><th>Input</th><td>A real <code>&lt;textarea&gt;</code> with transparent text and a visible caret. It owns typing, selection, undo and IME composition.</td></tr>
+        <tr><th>Paint layer</th><td>A <code>&lt;pre&gt;</code> with Prism’s colored copy of the same text, in the same grid cell. It is hidden from assistive technology.</td></tr>
+        <tr><th>Shared metrics</th><td>One rule gives both layers the same font, padding, tab size and wrapping. If any value differs the colors drift off the letters.</td></tr>
+        <tr><th>Size</th><td><code>field-sizing: content</code> lets the textarea grow to its text, so the container scrolls both layers together and nothing needs scroll syncing.</td></tr>
+        <tr><th>Status bar</th><td>Line and column, and the one-line hint for leaving the editor.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv"><tbody>
+        <tr><th>Coloring</th><td>Re-run on every input. For notes and snippets that is imperceptible; a large file needs a smarter editor (see Ace).</td></tr>
+        <tr><th>Tab</th><td>Inserts two spaces. Shift+Tab removes up to two from the line.</td></tr>
+        <tr><th>Esc</th><td>The next Tab moves focus away instead of indenting. Any other key cancels that.</td></tr>
+        <tr><th>Enter</th><td>Starts the new line at the same indent. In Lua it adds one level after a line ending in <code>then</code>, <code>do</code>, <code>else</code>, <code>repeat</code>, a parenthesis or a brace.</td></tr>
+        <tr><th>Undo</th><td>Edits go through <code>execCommand('insertText')</code>, which keeps the browser’s undo stack. That command is deprecated, but it is the only one that does this.</td></tr>
+        <tr><th>Language</th><td>A radio pair swaps the sample and the grammar. Lua inside a Markdown fence is colored by the Lua grammar.</td></tr>
+        <tr><th>Not included</th><td>Bracket matching, multi-line indent, find and replace, folding, and line numbers. Those are the reasons to reach for a full editor.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Indents by two spaces.</td></tr>
+          <tr><th><kbd>Esc</kbd> then <kbd>Tab</kbd></th><td>Moves focus to the next control. The status bar says so, in text, before anyone needs it.</td></tr>
+          <tr><th><kbd>Shift</kbd> <kbd>Tab</kbd></th><td>Outdents the line.</td></tr>
+          <tr><th><kbd>Enter</kbd></th><td>New line with the same indent.</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li>An editor that takes Tab must give the keyboard a way out (WCAG 2.1.2), and must say what it is.</li>
+        <li>Assistive technology reads the textarea; the colored layer is <code>aria-hidden</code>, so nothing is read twice.</li>
+        <li>Forced colors hide the colored layer and show the textarea’s own text in system colors.</li>
+      </ul>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

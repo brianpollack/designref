@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Carbon Code Snippet</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/code-display/carbon-code-snippet">
+
+<!-- ======================================================================
+     DEMO SOURCE. Carbon's three snippet types. Carbon draws the box, the type
+     and the controls; it does not color the code, so the token colors are ours.
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<div class="app">
+
+  <p class="cap">Inline</p>
+  <p class="prose">Load it with
+    <button type="button" class="cs cs-inline" data-copy><code>require("greet")</code><span class="sr-only">, copy</span></button>
+    and call
+    <button type="button" class="cs cs-inline" data-copy><code>greet.setup()</code><span class="sr-only">, copy</span></button>
+    once at startup.</p>
+
+  <p class="cap">Single line</p>
+  <div class="cs cs-single">
+    <div class="cs-scroll" role="textbox" tabindex="0" aria-readonly="true" aria-label="Install command">
+      <pre><code class="language-lua">local greet = require("greet")</code></pre>
+    </div>
+    <button type="button" class="cs-copy" data-copy aria-label="Copy to clipboard"><svg class="icon"><use href="#i-copy"/></svg></button>
+  </div>
+
+  <p class="cap">Multi line</p>
+  <div class="cs cs-multi">
+    <div class="cs-scroll" role="textbox" tabindex="0" aria-readonly="true" aria-multiline="true" aria-label="Setup example">
+      <pre><code class="language-lua">-- Say hello to whoever is signed in.
+local function hello(name)
+  return ("Hello, %s!"):format(name or "world")
+end
+
+print(hello("Ada"))</code></pre>
+    </div>
+    <button type="button" class="cs-copy" data-copy aria-label="Copy to clipboard"><svg class="icon"><use href="#i-copy"/></svg></button>
+  </div>
+
+  <p class="cap">Multi line, expandable</p>
+  <div class="cs cs-multi cs-collapsed" id="long">
+    <div class="cs-scroll" role="textbox" tabindex="0" aria-readonly="true" aria-multiline="true" aria-label="Plugin source">
+      <pre><code class="language-lua">-- greet/init.lua
+local M = {}
+
+local defaults = {
+  name = "world",
+  retries = 3,
+  loud = false,
+}
+
+--- Merge the caller's options over the defaults.
+function M.setup(opts)
+  M.opts = vim.tbl_extend("force", defaults, opts or {})
+  return M
+end
+
+--- Build the greeting for one person.
+function M.hello(name)
+  local who = name or M.opts.name
+  local text = ("Hello, %s!"):format(who)
+  if M.opts.loud then
+    text = text:upper()
+  end
+  return text
+end
+
+--- Say hello to each name in turn.
+function M.all(names)
+  for i, name in ipairs(names) do
+    print(i, M.hello(name))
+  end
+end
+
+return M</code></pre>
+    </div>
+    <button type="button" class="cs-copy" data-copy aria-label="Copy to clipboard"><svg class="icon"><use href="#i-copy"/></svg></button>
+    <button type="button" class="cs-expand" aria-expanded="false" aria-controls="long">
+      <span class="cs-expand-text">Show more</span><svg class="icon"><use href="#i-chevron--down"/></svg>
+    </button>
+  </div>
+
+  <p class="cap">Inline states</p>
+  <p class="states">
+    <button type="button" class="cs cs-inline"><code>rest</code></button>
+    <button type="button" class="cs cs-inline is-hover"><code>hover</code></button>
+    <button type="button" class="cs cs-inline is-active"><code>active</code></button>
+    <button type="button" class="cs cs-inline is-focus"><code>focus</code></button>
+  </p>
+
+  <!-- Referenced once here so the sprite holds it; the script swaps the copy icon for it. -->
+  <svg class="sr-only" aria-hidden="true"><use href="#i-checkmark"/></svg>
+  <output class="sr-only" id="cs-status"></output>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Color: surface (Carbon White, Gray 100) */
+  --cs-surface: light-dark(#ffffff, #161616);               /* Page (background: white in White, gray 100 in Gray 100) */
+  --cs-layer: light-dark(#f4f4f4, #262626);                 /* Snippet and copy button fill (layer-01: gray 10 in White, gray 90 in Gray 100) */
+  --cs-layer-hover: light-dark(#e8e8e8, #333333);           /* Hover fill (layer-hover-01: gray 10 hover, gray 90 hover) */
+  --cs-layer-active: light-dark(#c6c6c6, #525252);          /* Pressed fill (layer-active-01: gray 30 in White, gray 70 in Gray 100) */
+  --cs-text: light-dark(#161616, #f4f4f4);                  /* Code and icon (text-primary, icon-primary: gray 100 in White, gray 10 in Gray 100) */
+  --cs-focus: light-dark(#0f62fe, #ffffff);                 /* Focus outline (focus: blue 60 in White, white in Gray 100) */
+  --cs-tip-bg: light-dark(#393939, #f4f4f4);                /* "Copied!" tooltip (background-inverse: gray 80 in White, gray 10 in Gray 100) */
+  --cs-tip-text: light-dark(#ffffff, #161616);              /* Tooltip text (text-inverse: white in White, gray 100 in Gray 100) */
+
+  /* @group Size and type */
+  --cs-font: "IBM Plex Mono", system-ui, -apple-system, BlinkMacSystemFont, ".SFNSText-Regular", monospace; /* Mono stack (font-family mono); 12px, line height 16px, letter spacing .32px (code-01) */
+  --cs-row: 16px;                                           /* Row height, one line of code (code-01 line height 1.33333 × 12px) */
+  --cs-single-h: 40px;                                      /* Single line height (spacing-08) */
+  --cs-pad: 16px;                                           /* Inline padding, and multi line padding all round (spacing-05) */
+  --cs-pad-end: 24px;                                       /* Space after the last character of a multi line, bottom and end (spacing-06) */
+  --cs-fade: 32px;                                          /* Width of the end fade on overflowing code (spacing-07) */
+  --cs-btn: 32px;                                           /* Copy button, square */
+  --cs-expand-h: 32px;                                      /* Show more button height */
+  --cs-collapsed-rows: 15;                                  /* Rows shown before Show more (maxCollapsedNumberOfRows default) */
+  --cs-max-w: 768px;                                        /* Widest the snippet grows (max-inline-size) */
+  --cs-radius-inline: 4px;                                  /* Inline snippet corner radius; single and multi are square */
+
+  /* @group Syntax colors (ours: Carbon does not color code) */
+  --cs-comment: light-dark(#5a6472, #8b95a5);               /* comment. 5.6:1 on layer in White */
+  --cs-keyword: light-dark(#7a3fd4, #c9a7ff);               /* keyword, boolean */
+  --cs-string: light-dark(#0a6b35, #8fd19e);                /* string */
+  --cs-number: light-dark(#a04a00, #f0b072);                /* number */
+  --cs-function: light-dark(#0b5fc0, #7cb7ff);              /* function name */
+  --cs-punct: light-dark(#57606a, #9aa4b2);                 /* punctuation, operator */
+}
+
+/* ---- Component ---- */
+.cs {
+  position: relative;
+  background: var(--cs-layer);
+  color: var(--cs-text);
+  font: 400 12px / var(--cs-row) var(--cs-font);
+  letter-spacing: .32px;
+}
+.cs code { font: inherit; letter-spacing: inherit; }
+.cs pre { margin: 0; font: inherit; letter-spacing: inherit; }
+.cs .icon { width: 16px; height: 16px; fill: currentColor; flex: none; }
+
+/* Inline: a button, so the whole phrase copies on click. */
+.cs-inline {
+  display: inline; padding: 0; border: 1px solid transparent; border-radius: var(--cs-radius-inline);
+  font: inherit; letter-spacing: .32px; cursor: pointer; color: var(--cs-text);
+}
+.cs-inline code { padding: 0 8px; }
+.cs-inline:hover, .cs-inline.is-hover { background: var(--cs-layer-hover); }
+.cs-inline:active, .cs-inline.is-active { background: var(--cs-layer-active); }
+.cs-inline:focus-visible, .cs-inline.is-focus { border-color: var(--cs-focus); outline: none; }
+
+/* Single and multi: a scrolling code area plus a copy button. */
+.cs-single, .cs-multi { inline-size: 100%; max-inline-size: var(--cs-max-w); min-inline-size: 0; }
+.cs-scroll { overflow: auto; }
+.cs-scroll:focus-visible { outline: 2px solid var(--cs-focus); outline-offset: -2px; }
+.cs pre { white-space: pre; }
+
+.cs-single { display: flex; align-items: center; block-size: var(--cs-single-h); }
+.cs-single .cs-scroll { flex: 1; align-self: stretch; display: flex; align-items: center; padding-inline: var(--cs-pad) var(--cs-single-h); overflow-y: hidden; mask-image: linear-gradient(to right, #000 calc(100% - var(--cs-fade)), transparent); }
+.cs-single .cs-scroll:focus-within { mask-image: none; }
+.cs-single .cs-copy { position: absolute; inset-block: 0; inset-inline-end: 0; block-size: 100%; }
+
+.cs-multi .cs-scroll { padding: var(--cs-pad); }
+.cs-multi pre { padding-block-end: var(--cs-pad-end); padding-inline-end: var(--cs-pad-end); }
+.cs-multi .cs-copy { position: absolute; inset-block-start: 8px; inset-inline-end: 8px; }
+.cs-multi .cs-scroll { mask-image: linear-gradient(to right, #000 calc(100% - var(--cs-fade)), transparent); }
+.cs-multi .cs-scroll:focus-within { mask-image: none; }
+
+/* Collapsed: show N rows, then Show more sits on the bottom edge. */
+.cs-collapsed .cs-scroll { max-block-size: calc(var(--cs-collapsed-rows) * var(--cs-row) + 2 * var(--cs-pad)); overflow-y: hidden; }
+
+/* Copy button: 32px square, layer fill, icon only. */
+.cs-copy {
+  display: grid; place-items: center; inline-size: var(--cs-btn); block-size: var(--cs-btn);
+  padding: 0; border: 0; background: var(--cs-layer); color: var(--cs-text); cursor: pointer;
+}
+.cs-copy:hover { background: var(--cs-layer-hover); }
+.cs-copy:active { background: var(--cs-layer-active); }
+.cs-copy:focus-visible { outline: 2px solid var(--cs-focus); outline-offset: -2px; }
+.cs-copy[data-copied]::after {
+  content: "Copied!"; position: absolute; inset-block-start: calc(100% + 4px); inset-inline-end: 0; z-index: 2;
+  padding: 8px 16px; background: var(--cs-tip-bg); color: var(--cs-tip-text);
+  font: 400 14px / 18px system-ui, sans-serif; letter-spacing: 0; white-space: nowrap;
+}
+.cs-inline[data-copied]::after {
+  content: "Copied!"; position: absolute; inset-block-start: calc(100% + 4px); inset-inline-start: 50%; translate: -50% 0; z-index: 2;
+  padding: 8px 16px; background: var(--cs-tip-bg); color: var(--cs-tip-text);
+  font: 400 14px / 18px system-ui, sans-serif; letter-spacing: 0; white-space: nowrap;
+}
+.cs-inline { position: relative; }
+
+/* Show more: bottom-end corner, layer fill, 14px sans. */
+.cs-expand {
+  position: absolute; inset-block-end: 0; inset-inline-end: 0; z-index: 1;
+  display: inline-flex; align-items: center; gap: 8px; block-size: var(--cs-expand-h); padding: 8px 16px; border: 0;
+  background: var(--cs-layer); color: var(--cs-text); font: 400 14px / 18px system-ui, sans-serif; letter-spacing: 0; cursor: pointer;
+}
+.cs-expand:hover { background: var(--cs-layer-hover); }
+.cs-expand:active { background: var(--cs-layer-active); }
+.cs-expand:focus-visible { outline: 2px solid var(--cs-focus); outline-offset: -2px; }
+.cs-expand .icon { transition: rotate .24s cubic-bezier(.2, 0, .38, .9); }
+.cs-expand[aria-expanded="true"] .icon { rotate: 180deg; }
+@media (prefers-reduced-motion: reduce) { .cs-expand .icon { transition: none; } }
+
+/* Token colors (Prism class names). */
+.token.comment { color: var(--cs-comment); font-style: italic; }
+.token.keyword, .token.boolean { color: var(--cs-keyword); }
+.token.string { color: var(--cs-string); }
+.token.number { color: var(--cs-number); }
+.token.function { color: var(--cs-function); }
+.token.punctuation, .token.operator { color: var(--cs-punct); }
+
+/* Forced colors: system colors, and the fade is dropped so the end of a line is never hidden. */
+@media (forced-colors: active) {
+  .cs { border: 1px solid CanvasText; }
+  .cs-scroll { mask-image: none !important; }
+}
+
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; padding: 20px; background: var(--cs-surface); color: var(--cs-text); font: 14px / 20px system-ui, sans-serif; }
+.app { display: grid; gap: 8px; max-inline-size: 640px; margin: 0 auto; }
+.cap { margin: 12px 0 0; font-size: 12px; line-height: 16px; letter-spacing: .32px; color: light-dark(#525252, #c6c6c6); }
+.cap:first-child { margin-top: 0; }
+.prose { margin: 0; }
+.states { margin: 0; }
+.states .cs-inline { margin-inline-end: 16px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+
+<script type="text/plain" data-demo="js">
+// Prism colors the code; the rest is Carbon's two controls: Copy and Show more.
+const status = document.getElementById('cs-status');
+
+// Prism adds tabindex=0 to the <pre> every time it highlights (its own pass at load included). The scrolling
+// wrapper is already the one tab stop, so a "complete" hook drops the second one.
+Prism.hooks.add('complete', ({ element }) => element.parentElement.removeAttribute('tabindex'));
+for (const code of document.querySelectorAll('.cs code[class*=language-]')) Prism.highlightElement(code);
+
+/** Copy the raw text. Fall back to a hidden textarea where the Clipboard API is blocked (file://, iframes). */
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); }
+  catch {
+    const ta = Object.assign(document.createElement('textarea'), { value: text });
+    document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove();
+  }
+}
+
+// Every [data-copy] copies its snippet's code, shows "Copied!" for two seconds and says so in the live region.
+for (const el of document.querySelectorAll('[data-copy]')) {
+  el.addEventListener('click', async () => {
+    const snippet = el.closest('.cs');
+    await copy(snippet.querySelector('code').textContent);
+    el.dataset.copied = '';
+    status.textContent = 'Copied to clipboard';
+    setTimeout(() => { delete el.dataset.copied; status.textContent = ''; }, 2000);
+  });
+}
+
+// Show more / Show less: aria-expanded drives both the label and the height (the .cs-collapsed class).
+const expand = document.querySelector('.cs-expand');
+expand.addEventListener('click', () => {
+  const open = expand.getAttribute('aria-expanded') !== 'true';
+  expand.setAttribute('aria-expanded', open);
+  expand.closest('.cs').classList.toggle('cs-collapsed', !open);
+  expand.querySelector('.cs-expand-text').textContent = open ? 'Show less' : 'Show more';
+});
+</script>
+
+<script type="text/plain" data-demo="pin">
+{
+  // Rest state: nothing copied, collapsed. Nothing to simulate.
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="880" data-hint="Click a snippet’s copy control, expand the long one, and scroll the single line sideways."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv"><tbody>
+        <tr><th>Inline</th><td>A button holding a <code>&lt;code&gt;</code>, sitting in a sentence. The whole phrase is the click target and copies on click.</td></tr>
+        <tr><th>Single line</th><td>One 40px row, no wrapping. The code scrolls sideways and fades out at the end, where the copy button sits.</td></tr>
+        <tr><th>Multi line</th><td>Padded block with the copy button at the top end. It scrolls both ways and fades at the right and bottom edges.</td></tr>
+        <tr><th>Show more</th><td>On a multi line snippet that runs past fifteen rows, a button on the bottom end swaps between collapsed and expanded.</td></tr>
+        <tr><th>Copied tooltip</th><td>An inverse-colored label that appears for two seconds. A live region says the same in words.</td></tr>
+        <tr><th>Syntax colors</th><td>Carbon’s snippet is one color. The colors here are ours, from the same palette as the other pages, so only the box and controls follow Carbon.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv"><tbody>
+        <tr><th>Copy</th><td>Copies the code text, without the colored markup. The tooltip clears after two seconds.</td></tr>
+        <tr><th>Fade</th><td>A mask fades the last 32px of an overflowing line. Focusing the code area removes it, so keyboard users see every character.</td></tr>
+        <tr><th>Collapsed height</th><td>Fifteen rows of 16px. Carbon measures the real content and shows Show more only when it overflows; this demo always shows it because its code is longer.</td></tr>
+        <tr><th>Wrapping</th><td>Off by default. Carbon has a wrap option for prose-like snippets.</td></tr>
+        <tr><th>States</th><td>Hover and pressed raise the layer one step. Focus draws a 2px outline inside the box (inline snippets use a 1px border).</td></tr>
+        <tr><th>Not built here</th><td>Disabled and skeleton states, the light variant, and right-to-left masks. Carbon’s source has all of them.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Focuses the code area, then the copy button, then Show more.</td></tr>
+          <tr><th><kbd>↑ ↓ ← →</kbd></th><td>Scroll the focused code area.</td></tr>
+          <tr><th><kbd>Enter</kbd> / <kbd>Space</kbd></th><td>Copies, or expands and collapses.</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li>A scrolling area must be reachable without a mouse, so the code area takes focus. Carbon marks it as a read-only textbox with a label.</li>
+        <li>The copy button is named “Copy to clipboard”; Show more reports <code>aria-expanded</code>.</li>
+        <li>The copy result is announced through a status region, not only shown in the tooltip.</li>
+        <li>Inline snippets add a hidden “, copy” so a screen reader says what the button does after the code.</li>
+      </ul>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

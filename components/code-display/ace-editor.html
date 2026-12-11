@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ace Editor</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/code-display/ace-editor">
+
+<!-- ======================================================================
+     DEMO SOURCE. Ace draws the editor; the colors are our CSS, attached to an
+     empty Ace theme that only supplies a class name.
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<section class="ae" aria-label="Notes editor">
+  <header class="ae-bar">
+    <span class="ae-file" id="ae-file">init.lua</span>
+    <fieldset class="ae-lang">
+      <legend class="sr-only">Language</legend>
+      <label><input type="radio" name="lang" value="lua" checked><span>Lua</span></label>
+      <label><input type="radio" name="lang" value="markdown"><span>Markdown</span></label>
+    </fieldset>
+  </header>
+
+  <div id="ae-editor" class="ae-editor"></div>
+
+  <footer class="ae-status">
+    <span id="ae-pos">Ln 1, Col 1</span>
+    <span>Tab indents. Esc, then Tab, leaves the editor.</span>
+  </footer>
+</section>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Editor */
+  --ae-bg: light-dark(#f6f7f9, #15181e);          /* Editor surface */
+  --ae-fg: light-dark(#24292f, #d7dae0);          /* Plain text. 13.7:1 light, 12.7:1 dark */
+  --ae-radius: 8px;                               /* Corner radius of the editor */
+  --ae-font: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace; /* Monospace stack; 13px, line height 20px */
+  --ae-focus: light-dark(#0b5fc0, #7cb7ff);       /* Focus ring on the whole editor */
+  --ae-muted: light-dark(#5a6472, #8b95a5);       /* File name, status bar. 5.6:1 light, 5.9:1 dark */
+
+  /* @group Gutter and lines */
+  --ae-gutter-fg: light-dark(#6b7482, #7d8798);   /* Line numbers */
+  --ae-gutter-active: light-dark(#24292f, #d7dae0); /* Number on the line with the caret */
+  --ae-active-line: light-dark(#eceff6, #1c212b); /* Tint behind the caret's line */
+  --ae-selection: light-dark(rgb(11 95 192 / .22), rgb(124 183 255 / .3)); /* Selected text background */
+  --ae-bracket: light-dark(rgb(11 95 192 / .5), rgb(124 183 255 / .6));    /* Outline on the matching bracket */
+  --ae-guide: light-dark(#dde1e8, #272d38);       /* Indent guide lines */
+
+  /* @group Tokens */
+  --ae-comment: light-dark(#5a6472, #8b95a5);     /* comment. 5.6:1 light, 5.9:1 dark */
+  --ae-keyword: light-dark(#7a3fd4, #c9a7ff);     /* keyword, language constants, markdown list. 5.6:1 light, 8.9:1 dark */
+  --ae-string: light-dark(#0a6b35, #8fd19e);      /* string. 6.2:1 light, 10:1 dark */
+  --ae-number: light-dark(#a04a00, #f0b072);      /* numeric constants. 5.6:1 light, 9.5:1 dark */
+  --ae-function: light-dark(#0b5fc0, #7cb7ff);    /* built-in functions, markdown headings. 5.7:1 light, 8.5:1 dark */
+  --ae-punct: light-dark(#57606a, #9aa4b2);       /* operators, brackets. 6:1 light, 7:1 dark */
+  --ae-link: light-dark(#0a6b8a, #6fd0e8);        /* markdown link text. 5.6:1 light, 10:1 dark */
+  --ae-code: light-dark(#9a3412, #f4a58a);        /* markdown code. 6.8:1 light, 9:1 dark */
+}
+
+/* ---- Component ---- */
+.ae { max-width: 600px; margin: 0 auto; background: var(--ae-bg); border-radius: var(--ae-radius); }
+.ae:focus-within { outline: 2px solid var(--ae-focus); outline-offset: 2px; }
+.ae-bar, .ae-status { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 6px 16px; font: 12px system-ui, sans-serif; color: var(--ae-muted); }
+.ae-file { font-family: var(--ae-font); }
+
+.ae-lang { display: flex; gap: 4px; margin: 0; padding: 0; border: 0; }
+.ae-lang label { cursor: pointer; }
+.ae-lang input { position: absolute; opacity: 0; pointer-events: none; }
+.ae-lang span { display: block; padding: 3px 8px; border-radius: 6px; }
+.ae-lang label:hover span { background: light-dark(#e8ecf2, #232a36); }
+.ae-lang input:checked + span { color: var(--ae-fg); text-decoration: underline; text-underline-offset: 4px; }
+.ae-lang input:focus-visible + span { outline: 2px solid var(--ae-focus); }
+
+.ae-editor { height: 300px; font: 400 13px / 20px var(--ae-font); }
+
+/* The theme: Ace puts the class `ace-design` on its root; every color comes from the tokens above. */
+.ace-design { background: var(--ae-bg); color: var(--ae-fg); }
+.ace-design .ace_gutter { background: var(--ae-bg); color: var(--ae-gutter-fg); }
+.ace-design .ace_gutter-active-line { background: var(--ae-active-line); color: var(--ae-gutter-active); }
+.ace-design .ace_marker-layer .ace_active-line { background: var(--ae-active-line); }
+.ace-design .ace_marker-layer .ace_selection { background: var(--ae-selection); }
+.ace-design .ace_marker-layer .ace_bracket { margin: -1px 0 0 -1px; border: 1px solid var(--ae-bracket); }
+.ace-design .ace_marker-layer .ace_selected-word { border: 1px solid var(--ae-bracket); }
+.ace-design .ace_indent-guide { box-shadow: inset -1px 0 0 var(--ae-guide); }
+.ace-design .ace_cursor { color: var(--ae-fg); }
+.ace-design .ace_print-margin { display: none; }
+
+.ace-design .ace_comment { color: var(--ae-comment); font-style: italic; }
+.ace-design .ace_keyword, .ace-design .ace_constant.ace_language, .ace-design .ace_storage { color: var(--ae-keyword); }
+.ace-design .ace_string { color: var(--ae-string); }
+.ace-design .ace_constant.ace_numeric { color: var(--ae-number); }
+.ace-design .ace_support.ace_function, .ace-design .ace_heading { color: var(--ae-function); font-weight: 600; }
+.ace-design .ace_keyword.ace_operator, .ace-design .ace_paren, .ace-design .ace_punctuation { color: var(--ae-punct); }
+.ace-design .ace_list { color: var(--ae-keyword); }
+.ace-design .ace_markup.ace_underline { color: var(--ae-link); }
+.ace-design .ace_string.ace_strong { color: inherit; font-weight: 600; }
+.ace-design .ace_string.ace_emphasis { color: inherit; font-style: italic; }
+.ace-design .ace_string.ace_blockquote { color: var(--ae-comment); }
+/* In Markdown, Ace uses "support function" for code spans and fences, not for built-in functions. */
+.ae-editor[data-mode="markdown"] .ace_support.ace_function { color: var(--ae-code); font-weight: 400; }
+
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; padding: 24px 20px; background: light-dark(#ffffff, #101216); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+
+<script type="text/plain" data-demo="js">
+// Ace does the editing. We give it a theme name, a mode per language, and free its Tab key.
+const DOCS = {
+  lua: { name: 'init.lua', mode: 'ace/mode/lua', text: `-- Say hello to whoever is signed in.
+local function hello(name)
+  if name == nil then
+    name = "world"
+  end
+  return ("Hello, %s!"):format(name)
+end
+
+for i = 1, 3 do
+  print(i, hello("Ada"), 0x10, true)
+end
+` },
+  markdown: { name: 'notes.md', mode: 'ace/mode/markdown', text: `# Release notes
+
+The **greeter** plugin now says *hello* in any language. Details in the [docs](https://example.com/docs).
+
+## Try it
+
+- Copy \`greet/\` into \`plugins/\`
+- Then load it:
+
+\`\`\`lua
+local greet = require("greet")
+greet.setup({ name = "Ada", retries = 3 })
+\`\`\`
+
+> Needs version 2.1 or later.
+` },
+};
+
+// A theme is a module with a class name. Its CSS lives in this page's stylesheet, so it can use our variables.
+ace.define('ace/theme/design', ['require', 'exports', 'module'], (require, exports) => {
+  exports.isDark = false;           // only used by Ace to pick some defaults; the colors are ours
+  exports.cssClass = 'ace-design';
+  exports.cssText = '';
+});
+
+const editor = ace.edit('ae-editor', {
+  theme: 'ace/theme/design',
+  mode: DOCS.lua.mode,
+  value: DOCS.lua.text,
+  fontSize: 13,
+  tabSize: 2,
+  useSoftTabs: true,                 // Tab inserts spaces
+  useWorker: false,                  // no syntax-check worker: it cannot load from file:// and these modes need none
+  showPrintMargin: false,
+  highlightActiveLine: true,
+  displayIndentGuides: true,
+  enableKeyboardAccessibility: true, // Esc moves focus to the editor's frame, so Tab can leave
+});
+editor.setOption('scrollPastEnd', 0);
+editor.renderer.setScrollMargin(12, 12);   // breathing room above the first and below the last line
+
+const pos = document.getElementById('ae-pos');
+const updatePos = () => { const c = editor.getCursorPosition(); pos.textContent = `Ln ${c.row + 1}, Col ${c.column + 1}`; };
+editor.selection.on('changeCursor', updatePos);
+updatePos();
+
+for (const radio of document.querySelectorAll('input[name=lang]')) {
+  radio.addEventListener('change', () => {
+    const doc = DOCS[radio.value];
+    editor.session.setMode(doc.mode);
+    editor.container.dataset.mode = radio.value;   // lets the CSS tell Markdown code spans from Lua built-ins
+    editor.setValue(doc.text, -1);                 // -1: caret to the start, nothing selected
+    document.getElementById('ae-file').textContent = doc.name;
+  });
+}
+</script>
+
+<script type="text/plain" data-demo="pin">
+{
+  // Put the caret inside the string on line 4 so the active line and status bar show.
+  editor.gotoLine(4, 12, false);
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="500" data-hint="Edit, select, undo. Esc then Tab leaves the editor. Switch to Markdown to see the mode change."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv"><tbody>
+        <tr><th>Editor</th><td>Ace’s own element, created with <code>ace.edit()</code>. It draws its own text layer, so the page holds no <code>&lt;textarea&gt;</code> of the code.</td></tr>
+        <tr><th>Mode</th><td>The language: its tokenizer and its editing rules (comment keys, indent after a block, auto-pairing). One file per language.</td></tr>
+        <tr><th>Theme</th><td>A module that gives the editor a class name. Ours carries no CSS of its own: the colors are in the page stylesheet.</td></tr>
+        <tr><th>Gutter</th><td>Line numbers, with the caret’s line brightened.</td></tr>
+        <tr><th>Markers</th><td>Active line, selection, matching bracket and indent guides, each a tinted layer.</td></tr>
+        <tr><th>Status bar</th><td>Line and column, and the line that tells keyboard users how to leave.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv"><tbody>
+        <tr><th>Loading</th><td>One script for the editor and one per mode, from a plain script tag (<code>src-min-noconflict</code>). Ace needs no build step, which is why it works from a file share.</td></tr>
+        <tr><th>Language</th><td><code>session.setMode('ace/mode/markdown')</code> swaps the tokenizer; the text and the editor stay. Here the Lua inside the Markdown fence shows as plain code color, not Lua colors; the Prism pages color it, because Prism’s Markdown grammar embeds any language that is loaded.</td></tr>
+        <tr><th>Editing</th><td>Soft tabs of two spaces, auto-indent after a block, bracket matching, folding and undo and redo. Some editing rules belong to the mode: the Lua mode does not auto-close brackets.</td></tr>
+        <tr><th>Large files</th><td>Ace’s page says it handles huge documents, with four million lines about the limit. A textarea with a colored copy is not built for that.</td></tr>
+        <tr><th>Syntax checking</th><td>Turned off here. Ace runs checks in a web worker, and a worker cannot start from a <code>file://</code> page.</td></tr>
+        <tr><th>Weight</th><td>The editor file is about 480 KB before compression, against about 16 KB for Prism with Lua and Markdown. Ace’s Markdown mode adds about 75 KB.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Indents.</td></tr>
+          <tr><th><kbd>Esc</kbd> then <kbd>Tab</kbd></th><td>Leaves the editor. This needs <code>enableKeyboardAccessibility</code>, which is in the Ace source but not on its documentation pages, so check it on upgrade.</td></tr>
+          <tr><th><kbd>⌘</kbd> <kbd>Z</kbd> / <kbd>⇧⌘Z</kbd></th><td>Undo and redo.</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li>Without that option Ace traps Tab, which fails WCAG 2.1.2. An issue about exactly that was closed as fixed in 2023.</li>
+        <li>Colors meet 4.5:1 on the editor surface in both themes, and color is never the only signal: the text is readable without it.</li>
+        <li>Screen reader behavior was not tested here. Test it before shipping an editor to people who rely on one.</li>
+      </ul>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

@@ -341,6 +341,37 @@
     </section>`;
   }
 
+  /** "41 KB" from bytes (never below 1). */
+  const kb = bytes => `${Math.max(1, Math.round(bytes / 1024))} KB`;
+
+  /**
+   * Maintenance label from a project's newest commit date, against today: Active (under 3 months),
+   * Recent (under 12), 1+ Years, 2+ Years. A guess from git activity, not a support promise.
+   */
+  function maintenance(last) {
+    const months = (Date.now() - new Date(last)) / (30.44 * 864e5);
+    return months < 3 ? 'Active' : months < 12 ? 'Recent' : months < 24 ? '1+ Years' : '2+ Years';
+  }
+
+  /**
+   * Package facts for a concept that runs libraries: size added (minified, with gzip in the tooltip),
+   * how well maintained the project looks, and a link to each project's git page. Empty when it has none.
+   * Libraries come from the concept's `libs` (catalog LIBS); `projects` adds ones that are not scripts.
+   */
+  function packageFacts(k) {
+    const libs = (k.libs ?? []).map(id => C.LIBS[id]).filter(Boolean);
+    const projects = [...new Set([...libs.map(l => l.project), ...(k.projects ?? [])])].map(id => C.PROJECTS[id]);
+    if (!libs.length && !projects.length) return '';
+    const bytes = libs.reduce((n, l) => n + l.bytes, 0), gz = libs.reduce((n, l) => n + l.gz, 0);
+    const states = projects.map(p => maintenance(p.last));
+    const tip = projects.map(p => `${p.name}: last commit ${p.last}, checked ${p.checked}.${p.note ? ' ' + p.note : ''}`).join(' ');
+    // One word when every project agrees, otherwise "Prism Active, Carbon Recent".
+    const status = new Set(states).size === 1 ? states[0] : projects.map((p, i) => `${p.name} ${states[i]}`).join(', ');
+    return (bytes ? `<span title="Minified, as vendored. ${kb(gz)} gzipped.">Package ${kb(bytes)}</span>` : '')
+      + `<span title="${esc(tip)}">Maintained: ${esc(status)}</span>`
+      + projects.map(p => `<a href="${p.repo}">${esc(p.name)} git ↗</a>`).join('');
+  }
+
   /** Category: one row per concept with a live, scaled-down thumbnail. */
   function renderConceptRows(root) {
     const { section, category } = here;
@@ -352,7 +383,7 @@
         <div>
           <h3><a href="${conceptUrl(section, category, k)}">${esc(k.title)}</a></h3>
           <p>${esc(k.summary)}</p>
-          <div class="meta"><span data-js-lines></span></div>
+          <div class="meta"><span data-js-lines></span>${packageFacts(k)}</div>
         </div>
       </li>`).join('')}</ul>`;
 
