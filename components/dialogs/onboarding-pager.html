@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Onboarding Pager</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/dialogs/onboarding-pager">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<div class="surface">
+  <header class="bar">
+    <span class="title">Notes</span>
+    <button class="btn" type="button" data-open>What’s new</button>
+  </header>
+  <p class="note">Pages slide by swipe, scroll, arrow keys or the dots. Nothing is asked of the user.</p>
+
+  <dialog class="op" id="tour" closedby="any" aria-labelledby="op-title">
+    <h2 id="op-title" class="sr-only">What’s new</h2>
+
+    <!-- The pages are a scroll container. CSS makes each page snap into place and draws one dot per
+         page (::scroll-marker). Neither needs script. -->
+    <ul class="op-track" tabindex="0" aria-label="What’s new, 3 pages">
+      <li class="op-page" role="group" aria-roledescription="page" aria-label="1 of 3">
+        <span class="op-art"><svg class="icon"><use href="#i-sparkles"/></svg></span>
+        <h3 class="op-head">Search everything</h3>
+        <p class="op-text">Press <kbd>/</kbd> anywhere to search every note, tag and attachment at once.</p>
+      </li>
+      <li class="op-page" role="group" aria-roledescription="page" aria-label="2 of 3">
+        <span class="op-art"><svg class="icon"><use href="#i-layout-grid"/></svg></span>
+        <h3 class="op-head">Boards for projects</h3>
+        <p class="op-text">Drag notes into columns to see where each one stands.</p>
+      </li>
+      <li class="op-page" role="group" aria-roledescription="page" aria-label="3 of 3">
+        <span class="op-art"><svg class="icon"><use href="#i-bell"/></svg></span>
+        <h3 class="op-head">Reminders that find you</h3>
+        <p class="op-text">Set a time on any note. We tell you once, and never twice.</p>
+      </li>
+    </ul>
+
+    <footer class="op-foot">
+      <button class="btn" type="button" data-skip>Skip</button>
+      <span class="spacer"></span>
+      <button class="btn" type="button" data-back hidden>Back</button>
+      <button class="btn primary" type="button" data-next>Next</button>
+    </footer>
+  </dialog>
+
+  <p class="sr-only" role="status" aria-live="polite" data-page-status></p>
+  <p class="status" role="status" aria-live="polite">Not opened yet.</p>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Container */
+  --op-bg: light-dark(#ffffff, #26272b);                      /* Dialog surface */
+  --op-fg: light-dark(#1c1d21, #ececef);                      /* Headings */
+  --op-muted: light-dark(#5d6169, #a0a4ae);                   /* Page text. 6.2:1 light, 6.0:1 dark */
+  --op-width: 420px;                                          /* Preferred width; 16px side margins on a phone */
+  --op-radius: 14px;                                          /* Corner of the dialog */
+  --op-pad: 24px;                                             /* Padding inside */
+  --op-rule: light-dark(#dfe3ea, #3a3d45);                    /* Divider above the footer */
+
+  /* @group Pages */
+  --op-art-bg: light-dark(#eef2ff, #2f3550);                  /* Disc behind each page's icon */
+  --op-art-size: 64px;                                        /* Diameter of that disc */
+
+  /* @group Dots */
+  --op-dot: light-dark(#8a909c, #7a7f8b);                     /* Page dot. 3.2:1 light, 3.7:1 dark */
+  --op-dot-on: light-dark(#2b59e0, #8ea6ff);                  /* Dot of the page in view */
+  --op-dot-size: 8px;                                         /* Visible dot; the target around it is 24px */
+
+  /* @group Controls */
+  --op-accent: light-dark(#2b59e0, #8ea6ff);                  /* Primary fill and focus ring */
+  --op-on-accent: light-dark(#ffffff, #101218);               /* Label on primary */
+  --op-rule-btn: light-dark(#c9ced8, #444853);                /* Secondary button outline */
+  --op-scrim: light-dark(rgb(20 22 28 / .42), rgb(0 0 0 / .6)); /* Behind the dialog */
+
+  /* @group Motion (ours) */
+  --op-dur: 200ms;                                            /* Enter and exit */
+}
+
+/* ---- Component ---- */
+.op {
+  width: min(var(--op-width), calc(100% - 32px));
+  max-width: none;
+  padding: 0;
+  border: 0;
+  border-radius: var(--op-radius);
+  background: var(--op-bg);
+  color: var(--op-fg);
+  box-shadow: 0 24px 60px rgb(0 0 0 / .28);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity var(--op-dur), transform var(--op-dur), overlay var(--op-dur) allow-discrete, display var(--op-dur) allow-discrete;
+}
+.op[open] { opacity: 1; transform: none; }
+@starting-style { .op[open] { opacity: 0; transform: translateY(8px); } }
+.op::backdrop { background: transparent; transition: background var(--op-dur); }
+.op[open]::backdrop { background: var(--op-scrim); }
+@starting-style { .op[open]::backdrop { background: transparent; } }
+
+/* The track: pages side by side, each exactly as wide as the track, snapping to its start.
+   scroll-marker-group: after puts the dots below the pages, in the tab order after them. */
+.op-track {
+  display: flex; margin: 0; padding: 0; list-style: none;
+  overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  scroll-marker-group: after;
+}
+.op-track:focus-visible { outline: 2px solid var(--op-accent); outline-offset: -2px; }
+.op-page {
+  flex: 0 0 100%; scroll-snap-align: start; box-sizing: border-box;
+  display: grid; justify-items: center; align-content: center; gap: 8px; text-align: center;
+  min-height: 250px; padding: 32px var(--op-pad) 8px;
+}
+.op-art {
+  display: grid; place-items: center; width: var(--op-art-size); height: var(--op-art-size);
+  margin-bottom: 8px; border-radius: 50%; background: var(--op-art-bg); color: var(--op-accent);
+}
+.op-art .icon { width: 28px; height: 28px; }
+.op-head { margin: 0; font: 600 18px/24px system-ui, sans-serif; }
+.op-text { margin: 0; max-width: 32ch; font: 14px/20px system-ui, sans-serif; color: var(--op-muted); }
+.op-text kbd { padding: 0 5px; border: 1px solid var(--op-rule-btn); border-radius: 4px; font: 12px/18px ui-monospace, monospace; }
+
+/* Dots: one ::scroll-marker per page, collected in the track's ::scroll-marker-group. Each is a
+   24px target with the 8px dot drawn inside it by a transparent border. The one in view is
+   :target-current. */
+.op-track::scroll-marker-group { display: flex; justify-content: center; gap: 0; padding: 4px 0 8px; }
+.op-page::scroll-marker {
+  content: "";
+  box-sizing: border-box; width: 24px; height: 24px;
+  border: calc((24px - var(--op-dot-size)) / 2) solid transparent; border-radius: 50%;
+  background: var(--op-dot); background-clip: padding-box;
+  cursor: pointer;
+}
+.op-page::scroll-marker:target-current { background-color: var(--op-dot-on); }
+.op-page::scroll-marker:focus-visible { outline: 2px solid var(--op-accent); outline-offset: 0; }
+
+.op-foot { display: flex; align-items: center; gap: 8px; padding: 14px var(--op-pad); border-top: 1px solid var(--op-rule); }
+.spacer { flex: 1; }
+.op-foot [hidden] { display: none; }
+.btn {
+  min-height: 44px; min-width: 88px; padding: 0 16px; border: 1px solid var(--op-rule-btn); border-radius: 999px;
+  background: transparent; color: var(--op-fg); font: 500 14px/20px system-ui, sans-serif; cursor: pointer;
+}
+.btn:hover { background: color-mix(in oklab, var(--op-bg), light-dark(#000, #fff) 6%); }
+.btn.primary { background: var(--op-accent); border-color: transparent; color: var(--op-on-accent); }
+.btn.primary:hover { background: color-mix(in oklab, var(--op-accent), light-dark(#000, #fff) 10%); }
+.btn:focus-visible { outline: 2px solid var(--op-accent); outline-offset: 2px; }
+
+/* Smooth paging only for people who have not asked for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .op-track { scroll-behavior: smooth; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .op, .op::backdrop { transition: none; }
+}
+@media (forced-colors: active) {
+  .op { border: 1px solid CanvasText; }
+  .btn { border-color: ButtonText; }
+  .op-page::scroll-marker { background: GrayText; background-clip: padding-box; }
+  .op-page::scroll-marker:target-current { background: Highlight; background-clip: padding-box; }
+}
+
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; background: light-dark(#f3f4f6, #141518); color: light-dark(#1c1d21, #ececef); font: 14px/20px system-ui, sans-serif; }
+.surface { min-height: 380px; padding: 16px; display: grid; gap: 12px; align-content: start; }
+.bar { display: flex; align-items: center; justify-content: space-between; }
+.title { font: 600 16px/22px system-ui, sans-serif; }
+.note, .status { margin: 0; font-size: 13px; color: light-dark(#5d6169, #a0a4ae); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+
+<script type="text/plain" data-demo="js">
+// CSS does the paging and the dots. Script only does what CSS cannot: the footer buttons that page
+// the track, the label of the last button, and a spoken "page 2 of 3".
+const dlg = document.getElementById('tour');
+const track = dlg.querySelector('.op-track');
+const pages = [...track.children];
+const next = dlg.querySelector('[data-next]');
+const back = dlg.querySelector('[data-back]');
+const spoken = document.querySelector('[data-page-status]');
+const status = document.querySelector('.status');
+
+// The page in view, from how far the track has scrolled. Each page is exactly as wide as the track.
+const index = () => Math.round(track.scrollLeft / track.clientWidth);
+
+function sync() {
+  const i = index();
+  back.hidden = i === 0;
+  next.textContent = i === pages.length - 1 ? 'Get started' : 'Next';
+  spoken.textContent = `Page ${i + 1} of ${pages.length}.`;
+}
+// `scrollend` fires once, after the snap settles, so the label does not flicker during a swipe.
+track.addEventListener('scrollend', sync);
+
+// No `behavior` option: the CSS scroll-behavior decides, so reduced motion is respected.
+const go = (i) => track.scrollTo({ left: i * track.clientWidth });
+next.addEventListener('click', () => index() === pages.length - 1 ? dlg.close('done') : go(index() + 1));
+back.addEventListener('click', () => go(index() - 1));
+dlg.querySelector('[data-skip]').addEventListener('click', () => dlg.close('skip'));
+
+document.querySelector('[data-open]').addEventListener('click', () => {
+  dlg.showModal();
+  track.scrollLeft = 0;     // always start on page one
+  sync();
+});
+dlg.addEventListener('close', () => {
+  status.textContent = dlg.returnValue === 'done' ? 'Tour finished.'
+    : dlg.returnValue === 'skip' ? 'Tour skipped.' : 'Tour closed.';
+});
+</script>
+
+<script type="text/plain" data-demo="pin">
+// Rest state: the tour open and moved to its second page.
+{
+  document.querySelector('[data-open]').click();
+  document.querySelector('[data-next]').click();
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="460" data-hint="Swipe, scroll sideways, press ← or →, click a dot, or use Next and Back. The last page’s button says Get started."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Track</th><td>A list of pages in a horizontal scroll container. Each page is as wide as the track and snaps to its start. The track is labeled with the page count and can take focus.</td></tr>
+        <tr><th>Page</th><td>An icon on a soft disc, a heading and one or two lines. A page that needs a form or a decision is a step in a wizard, not a page here.</td></tr>
+        <tr><th>Dots</th><td>One per page, made by CSS (<code>::scroll-marker</code>), with the current one marked. Each has a 24px target around an 8px dot.</td></tr>
+        <tr><th>Footer</th><td>Skip on the far left; Back and Next together on the right. On the last page, Next becomes “Get started”, which closes the tour.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">The footer follows the Modal Wizard on this site. The pager is ours. It uses CSS carousel features that current Chrome has; see Support under Behavior.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>When to use</th><td>Telling someone about things, not asking them for things: a first-run welcome or a “what’s new”. For a task with input, use a wizard.</td></tr>
+        <tr><th>Paging</th><td>Swipe, trackpad, wheel, arrow keys on the focused track, the dots, and the footer buttons all move it. They all end on a snapped page, so there is never a half-page resting state.</td></tr>
+        <tr><th>Skip</th><td>Always there, and always on the same side. A tour that cannot be dismissed on page one is a trap. Escape and the backdrop close it too.</td></tr>
+        <tr><th>Keep it short</th><td>Three pages here. Each page carries one idea.</td></tr>
+        <tr><th>No state to lose</th><td>Nothing is typed, so closing early loses nothing. The page can remember that the tour was seen, and a menu item should let people see it again.</td></tr>
+        <tr><th>Motion</th><td>Paging is animated only for people who have not asked for reduced motion.</td></tr>
+        <tr><th>Support</th><td>The dots use <code>scroll-marker-group</code>, <code>::scroll-marker</code> and <code>:target-current</code>, which MDN lists as limited availability, so the dots are for current Chrome. Scroll snapping and <code>scrollend</code> are older, and the paging works without the dots.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Reaches the track, then the dots, then the footer buttons.</td></tr>
+          <tr><th><kbd>←</kbd> <kbd>→</kbd></th><td>With the track focused, scrolls to the previous or next page.</td></tr>
+          <tr><th><kbd>Esc</kbd></th><td>Closes the tour.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>The track has a name that includes the page count. Each page is a group named “1 of 3”, “2 of 3” and so on.</li>
+          <li>The footer buttons are real buttons, so the pages can be changed without relying on swipe or on the dots.</li>
+          <li>A polite live region says “Page 2 of 3” once a page has settled.</li>
+          <li>The pages are all in the document, so a screen reader can read them in order without paging at all.</li>
+          <li>Dots made by CSS have no text of their own. How a screen reader names them was not tested here, which is why the buttons exist.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

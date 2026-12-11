@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Validated Wizard</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/dialogs/validated-wizard">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<div class="surface">
+  <header class="bar">
+    <span class="title">Team</span>
+    <button class="btn" type="button" data-open>Invite someone</button>
+  </header>
+  <p class="note">Next checks the step. Anything wrong is listed at the top and marked on its field.</p>
+
+  <dialog class="vw" id="wizard" closedby="none" aria-labelledby="vw-title">
+    <form class="vw-form" novalidate>
+      <header class="vw-head">
+        <ol class="steps" aria-label="Progress">
+          <li aria-current="step">Person</li>
+          <li>Access</li>
+          <li>Review</li>
+        </ol>
+        <h2 id="vw-title" class="vw-title">Invite someone</h2>
+      </header>
+
+      <section class="vw-body">
+        <!-- The error summary: hidden until Next finds a problem. It lists each one and moves focus to
+             the field when chosen. A button, not a link: a #fragment would navigate this frame. -->
+        <div class="errors" data-errors tabindex="-1" hidden>
+          <h3 class="errors-title">Fix these to continue</h3>
+          <ul></ul>
+        </div>
+
+        <!-- Step 1: person. Both fields are required and checked by the browser's own rules. -->
+        <div data-step>
+          <h3 class="step-title" tabindex="-1">Who is it for?</h3>
+          <div class="field">
+            <label for="vw-name">Full name</label>
+            <input id="vw-name" name="name" autocomplete="off" required minlength="2">
+            <p class="error" id="vw-name-err" hidden></p>
+          </div>
+          <div class="field">
+            <label for="vw-email">Work email</label>
+            <input id="vw-email" name="email" type="email" autocomplete="off" required>
+            <p class="error" id="vw-email-err" hidden></p>
+          </div>
+        </div>
+
+        <!-- Step 2: access. -->
+        <div data-step hidden>
+          <h3 class="step-title" tabindex="-1">What can they do?</h3>
+          <div class="field">
+            <label for="vw-role">Role</label>
+            <select id="vw-role" name="role" required>
+              <option value="">Choose a role</option>
+              <option>Viewer</option>
+              <option>Editor</option>
+              <option>Admin</option>
+            </select>
+            <p class="error" id="vw-role-err" hidden></p>
+          </div>
+          <div class="field">
+            <label for="vw-seats">Seats to reserve</label>
+            <input id="vw-seats" name="seats" type="number" inputmode="numeric" min="1" max="50" required>
+            <p class="hint" id="vw-seats-hint">From 1 to 50.</p>
+            <p class="error" id="vw-seats-err" hidden></p>
+          </div>
+        </div>
+
+        <!-- Step 3: review. -->
+        <div data-step hidden>
+          <h3 class="step-title" tabindex="-1">Review and send</h3>
+          <dl class="summary">
+            <dt>Name</dt><dd data-review="name"></dd>
+            <dt>Email</dt><dd data-review="email"></dd>
+            <dt>Role</dt><dd data-review="role"></dd>
+            <dt>Seats</dt><dd data-review="seats"></dd>
+          </dl>
+        </div>
+      </section>
+
+      <footer class="vw-foot">
+        <button class="btn" type="button" data-cancel>Cancel</button>
+        <span class="spacer"></span>
+        <button class="btn" type="button" data-back>Back</button>
+        <button class="btn primary" type="button" data-next>Next</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <p class="status" role="status" aria-live="polite">Nothing sent yet.</p>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Container */
+  --vw-bg: light-dark(#ffffff, #26272b);                      /* Dialog surface */
+  --vw-fg: light-dark(#1c1d21, #ececef);                      /* Titles, labels and values */
+  --vw-muted: light-dark(#5d6169, #a0a4ae);                   /* Hints, review labels, steps not yet reached */
+  --vw-width: 480px;                                          /* Preferred width; 16px side margins on a phone */
+  --vw-radius: 14px;                                          /* Corner of the dialog */
+  --vw-pad: 24px;                                             /* Padding inside */
+  --vw-rule: light-dark(#dfe3ea, #3a3d45);                    /* Divider above the footer */
+
+  /* @group Progress */
+  --vw-step-done: light-dark(#2b59e0, #8ea6ff);               /* Reached steps */
+  --vw-step-todo: light-dark(#5d6169, #a0a4ae);               /* Steps not yet reached. 6.2:1 light, 6.0:1 dark: the names are text */
+
+  /* @group Errors */
+  --vw-error: light-dark(#b3261e, #ff8a80);                   /* Message text, field border and summary rule. 6.5:1 on the surface in both themes */
+  --vw-error-bg: light-dark(#fdeceb, #3a2220);                /* Error summary fill. The error color on it is 5.7:1 light, 6.4:1 dark */
+
+  /* @group Controls */
+  --vw-accent: light-dark(#2b59e0, #8ea6ff);                  /* Primary fill and focus ring */
+  --vw-on-accent: light-dark(#ffffff, #101218);               /* Label on primary */
+  --vw-field-rule: light-dark(#8a909c, #7a7f8b);              /* Field outline. 3.2:1 light, 3.7:1 dark against the surface */
+  --vw-rule-btn: light-dark(#c9ced8, #444853);                /* Secondary button outline */
+  --vw-scrim: light-dark(rgb(20 22 28 / .42), rgb(0 0 0 / .6)); /* Behind the dialog */
+
+  /* @group Motion (ours) */
+  --vw-dur: 200ms;                                            /* Enter and exit */
+}
+
+/* ---- Component ---- */
+.vw {
+  width: min(var(--vw-width), calc(100% - 32px));
+  max-width: none;
+  padding: 0;
+  border: 0;
+  border-radius: var(--vw-radius);
+  background: var(--vw-bg);
+  color: var(--vw-fg);
+  box-shadow: 0 24px 60px rgb(0 0 0 / .28);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity var(--vw-dur), transform var(--vw-dur), overlay var(--vw-dur) allow-discrete, display var(--vw-dur) allow-discrete;
+}
+.vw[open] { opacity: 1; transform: none; }
+@starting-style { .vw[open] { opacity: 0; transform: translateY(8px); } }
+.vw::backdrop { background: transparent; transition: background var(--vw-dur); }
+.vw[open]::backdrop { background: var(--vw-scrim); }
+@starting-style { .vw[open]::backdrop { background: transparent; } }
+
+.vw-form { display: grid; grid-template-rows: auto 1fr auto; margin: 0; }
+.vw-head { display: grid; gap: 12px; padding: var(--vw-pad) var(--vw-pad) 0; }
+.vw-title { margin: 0; font: 600 18px/24px system-ui, sans-serif; }
+
+.steps { display: flex; gap: 16px; margin: 0; padding: 0; list-style: none; font: 500 13px/18px system-ui, sans-serif; color: var(--vw-step-todo); }
+.steps li { display: flex; align-items: center; gap: 6px; }
+.steps li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.steps li:has(~ li[aria-current])::before, .steps li[aria-current]::before { background: var(--vw-step-done); }
+.steps li:has(~ li[aria-current]) { color: var(--vw-step-done); }
+.steps li[aria-current] { color: var(--vw-fg); font-weight: 600; }
+
+/* The body is the only part that scrolls, so the footer stays in place at any height. */
+.vw-body { display: grid; gap: 16px; align-content: start; padding: 20px var(--vw-pad); min-height: 260px; overflow: auto; }
+.vw-body [hidden] { display: none; }
+[data-step] { display: grid; gap: 16px; }
+.step-title { margin: 0; font: 600 16px/22px system-ui, sans-serif; }
+.step-title:focus, .errors:focus { outline: none; }
+.step-title:focus-visible, .errors:focus-visible { outline: 2px solid var(--vw-accent); outline-offset: 4px; border-radius: 4px; }
+
+/* Error summary: a tinted block with a leading rule, so it reads as a message without a heavy box. */
+.errors { padding: 12px 14px; border-inline-start: 4px solid var(--vw-error); background: var(--vw-error-bg); border-radius: 0 8px 8px 0; }
+.errors:not([hidden]) { display: block; }
+.errors-title { margin: 0 0 6px; font: 600 14px/20px system-ui, sans-serif; color: var(--vw-error); }
+.errors ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.errors button {
+  padding: 2px 0; border: 0; background: none; color: var(--vw-fg); font: 14px/20px system-ui, sans-serif;
+  text-decoration: underline; text-underline-offset: 3px; text-align: start; cursor: pointer;
+}
+.errors button:focus-visible { outline: 2px solid var(--vw-accent); outline-offset: 2px; border-radius: 2px; }
+
+/* A field: label, control, hint, then its own message. */
+.field { display: grid; gap: 6px; }
+.field label { font: 500 13px/18px system-ui, sans-serif; }
+.field input, .field select {
+  height: 40px; padding: 0 12px; border: 1px solid var(--vw-field-rule); border-radius: 8px;
+  background: var(--vw-bg); color: var(--vw-fg); font: 14px/20px system-ui, sans-serif;
+}
+.field input:focus-visible, .field select:focus-visible { outline: 2px solid var(--vw-accent); outline-offset: 1px; }
+.field [aria-invalid="true"] { border-color: var(--vw-error); border-width: 2px; padding: 0 11px; }
+.hint, .error { margin: 0; font: 13px/18px system-ui, sans-serif; }
+.hint { color: var(--vw-muted); }
+.error { color: var(--vw-error); }
+.error:not([hidden])::before { content: "Error: "; font-weight: 600; }   /* the word, so color is never the only signal */
+
+.summary { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 0; font: 14px/20px system-ui, sans-serif; }
+.summary dt { color: var(--vw-muted); }
+.summary dd { margin: 0; overflow-wrap: anywhere; }
+
+.vw-foot { display: flex; align-items: center; gap: 8px; padding: 14px var(--vw-pad); border-top: 1px solid var(--vw-rule); }
+.spacer { flex: 1; }
+.btn {
+  min-height: 44px; min-width: 88px; padding: 0 16px; border: 1px solid var(--vw-rule-btn); border-radius: 999px;
+  background: transparent; color: var(--vw-fg); font: 500 14px/20px system-ui, sans-serif; cursor: pointer;
+}
+.btn:hover { background: color-mix(in oklab, var(--vw-bg), light-dark(#000, #fff) 6%); }
+.btn.primary { background: var(--vw-accent); border-color: transparent; color: var(--vw-on-accent); }
+.btn.primary:hover { background: color-mix(in oklab, var(--vw-accent), light-dark(#000, #fff) 10%); }
+.btn:focus-visible { outline: 2px solid var(--vw-accent); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .vw, .vw::backdrop { transition: none; }
+}
+@media (forced-colors: active) {
+  .vw { border: 1px solid CanvasText; }
+  .btn, .field input, .field select { border-color: ButtonText; }
+  .field [aria-invalid="true"] { border-color: Mark; }
+  .errors { border: 1px solid CanvasText; border-inline-start-width: 4px; }
+  .steps li[aria-current] { text-decoration: underline; }
+}
+
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; background: light-dark(#f3f4f6, #141518); color: light-dark(#1c1d21, #ececef); font: 14px/20px system-ui, sans-serif; }
+.surface { min-height: 380px; padding: 16px; display: grid; gap: 12px; align-content: start; }
+.bar { display: flex; align-items: center; justify-content: space-between; }
+.title { font: 600 16px/22px system-ui, sans-serif; }
+.note, .status { margin: 0; font-size: 13px; color: light-dark(#5d6169, #a0a4ae); }
+</style>
+
+<script type="text/plain" data-demo="js">
+// Script is needed for what HTML can't do: change step, write the messages, and keep focus useful.
+// The checking itself is the browser's: each control already says what is wrong through
+// `validity`, from its required, type, minlength, min and max attributes.
+const dlg = document.getElementById('wizard');
+const form = dlg.querySelector('form');
+const steps = [...dlg.querySelectorAll('[data-step]')];
+const names = [...dlg.querySelectorAll('.steps li')];
+const next = dlg.querySelector('[data-next]');
+const back = dlg.querySelector('[data-back]');
+const summary = dlg.querySelector('[data-errors]');
+const status = document.querySelector('.status');
+let current = 0;
+
+// The words for each way a control can be wrong. They say what to do, not only what failed.
+function message(el) {
+  const label = dlg.querySelector(`label[for="${el.id}"]`).textContent.toLowerCase();
+  const v = el.validity;
+  if (v.valueMissing) return el.tagName === 'SELECT' ? `Choose a ${label}.` : `Enter ${label === 'seats to reserve' ? 'how many seats to reserve' : 'a ' + label}.`;
+  if (v.typeMismatch) return 'Enter an email like name@company.com.';
+  if (v.tooShort) return `Use at least ${el.minLength} characters.`;
+  if (v.rangeUnderflow || v.rangeOverflow) return `Seats must be from ${el.min} to ${el.max}.`;
+  return 'Check this value.';
+}
+
+// Mark one control as valid or not: aria-invalid, its message, and a link from the control to the
+// message with aria-describedby so a screen reader reads both together.
+function mark(el) {
+  const err = document.getElementById(el.id + '-err');
+  const hint = document.getElementById(el.id + '-hint');
+  const valid = el.checkValidity();
+  err.hidden = valid;
+  if (valid) {
+    el.removeAttribute('aria-invalid');
+    hint ? el.setAttribute('aria-describedby', hint.id) : el.removeAttribute('aria-describedby');
+    return true;
+  }
+  err.textContent = message(el);
+  el.setAttribute('aria-invalid', 'true');
+  el.setAttribute('aria-describedby', [hint?.id, err.id].filter(Boolean).join(' '));
+  return false;
+}
+
+// Check the current step. If anything is wrong, list it in the summary and move focus there.
+function validateStep() {
+  const bad = [...steps[current].querySelectorAll('input, select')].filter(el => !mark(el));
+  summary.hidden = bad.length === 0;
+  if (!bad.length) return true;
+  summary.querySelector('.errors-title').textContent = bad.length === 1 ? 'Fix this to continue' : `Fix these ${bad.length} to continue`;
+  summary.querySelector('ul').replaceChildren(...bad.map(el => {
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = message(el);               // textContent: messages are text, never markup
+    b.addEventListener('click', () => el.focus());
+    li.append(b);
+    return li;
+  }));
+  summary.focus({ preventScroll: true });
+  return false;
+}
+
+function show(n) {
+  current = n;
+  summary.hidden = true;
+  steps.forEach((s, i) => s.hidden = i !== n);
+  names.forEach((li, i) => i === n ? li.setAttribute('aria-current', 'step') : li.removeAttribute('aria-current'));
+  back.hidden = n === 0;
+  next.textContent = n === steps.length - 1 ? 'Send invite' : 'Next';
+  if (n === steps.length - 1) {
+    for (const key of ['name', 'email', 'role', 'seats']) {
+      dlg.querySelector(`[data-review="${key}"]`).textContent = form.elements[key].value.trim();
+    }
+  }
+  steps[n].querySelector('.step-title').focus({ preventScroll: true });
+}
+
+// A field that was marked wrong is re-checked as the user fixes it, so its message goes away at once.
+// A field that was never marked is left alone until Next, so nobody is scolded mid-typing.
+dlg.addEventListener('input', (e) => {
+  if (e.target.getAttribute?.('aria-invalid') === 'true') {
+    mark(e.target);
+    if (!steps[current].querySelector('[aria-invalid="true"]')) summary.hidden = true;
+  }
+});
+
+next.addEventListener('click', () => {
+  if (!validateStep()) return;
+  if (current === steps.length - 1) return dlg.close('sent');
+  show(current + 1);
+});
+back.addEventListener('click', () => show(current - 1));
+dlg.querySelector('[data-cancel]').addEventListener('click', () => dlg.close('cancel'));
+dlg.addEventListener('cancel', () => dlg.returnValue = 'cancel');
+
+document.querySelector('[data-open]').addEventListener('click', () => {
+  form.reset();
+  dlg.querySelectorAll('[aria-invalid]').forEach(el => mark(el));
+  show(0);
+  dlg.showModal();
+});
+dlg.addEventListener('close', () => {
+  status.textContent = dlg.returnValue === 'sent'
+    ? `Invite sent to ${form.elements.email.value.trim()}.`
+    : 'Closed before sending.';
+});
+</script>
+
+<script type="text/plain" data-demo="pin">
+// Rest state: the wizard open on step one with Next pressed on empty fields, so the errors show.
+{
+  document.querySelector('[data-open]').click();
+  document.querySelector('[data-next]').click();
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="560" data-hint="Press Next on an empty step to see the errors. Fix a field and its message clears. Enter a valid email and a seat count from 1 to 50 to reach the review."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Progress</th><td>The step names with a dot each; the current one carries <code>aria-current="step"</code>.</td></tr>
+        <tr><th>Error summary</th><td>Appears at the top of the body only after Next finds a problem. A heading with the count, then one line per problem. Each line is a button that moves focus to its field.</td></tr>
+        <tr><th>Field</th><td>Label above, control, an optional hint, then its own message. A wrong field has a 2px border in the error color and a message that starts with the word “Error”.</td></tr>
+        <tr><th>Footer</th><td>Cancel on the far left; Back and Next together on the right. The last step’s button says what happens: “Send invite”.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Layout and footer follow the Modal Wizard on this site. The error treatment is ours, built from the pattern in the GOV.UK Design System: a summary at the top and a message on each field.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>When to use</th><td>A wizard whose steps ask for real input that can be wrong. Where only a name is needed, the Modal Wizard’s simpler disabled Next is enough.</td></tr>
+        <tr><th>Next</th><td>Never disabled. Pressing it checks the current step. If it passes, the wizard moves on; if not, it stays and says what to fix. A disabled button gives no reason, and the user cannot tell what is missing.</td></tr>
+        <tr><th>Checking</th><td>The browser does it. Each control’s <code>validity</code> already reports a missing value, a wrong type, a short value or a number out of range, from the same attributes that would validate a plain form. The script only chooses the words.</td></tr>
+        <tr><th>When errors clear</th><td>A field that was marked wrong is checked again on every keystroke and its message goes at once. A field that was never marked is left alone until Next, so nobody is told they are wrong while they are still typing.</td></tr>
+        <tr><th>Focus</th><td>On a failed Next, focus moves to the summary. Choosing a line moves focus to its field. On a step change, focus moves to the new step’s heading.</td></tr>
+        <tr><th>Back</th><td>Keeps the answers and does not check anything; going back is never blocked.</td></tr>
+        <tr><th>Closing</th><td>Escape and the backdrop do nothing, because a half-typed invite is easy to lose by accident. Cancel is the one way out.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves through the step’s fields, then the footer. When the summary is showing, its lines come first.</td></tr>
+          <tr><th><kbd>Enter</kbd></th><td>On a summary line, moves to its field. On a button, activates it.</td></tr>
+          <tr><th><kbd>Esc</kbd></th><td>Does nothing in this wizard; use Cancel.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>Every wrong field has <code>aria-invalid="true"</code> and <code>aria-describedby</code> pointing at its hint and its message, so the message is read with the field.</li>
+          <li>The message says what to do, such as “Enter an email like name@company.com”, not only that something failed.</li>
+          <li>Color is never the only signal: the summary has a heading, each message begins with “Error”, and the field border is thicker as well as red.</li>
+          <li>The message text and field outline meet 4.5:1 and 3:1 against the dialog surface in both themes.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Branching Wizard</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/dialogs/branching-wizard">
+
+<!-- ======================================================================
+     DEMO SOURCE. concept.js builds the previews, code tabs and spec table
+     from these blocks. Tokens on :root with a trailing comment become spec rows.
+     Contract and rules: CLAUDE.md → "Concept page contract".
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<div class="surface">
+  <header class="bar">
+    <span class="title">Projects</span>
+    <button class="btn" type="button" data-open>New project</button>
+  </header>
+  <p class="note">A personal project takes three steps. A team project adds one for members.</p>
+
+  <dialog class="bw" id="wizard" closedby="any" aria-labelledby="bw-title">
+    <form class="bw-form" novalidate>
+      <header class="bw-head">
+        <!-- Rebuilt from the path whenever the choice on step one changes, so it never lists a step
+             the user will not see. -->
+        <ol class="steps" aria-label="Progress"></ol>
+        <h2 id="bw-title" class="bw-title">New project</h2>
+      </header>
+
+      <section class="bw-body">
+        <!-- Every step is in the markup once. `data-step` names it; the path decides which are shown. -->
+        <div data-step="kind">
+          <h3 class="step-title" tabindex="-1">What kind of project?</h3>
+          <fieldset class="choices">
+            <legend class="sr-only">Project kind</legend>
+            <label class="choice">
+              <input type="radio" name="kind" value="personal" checked>
+              <span><strong>Personal</strong><small>Only you can open it.</small></span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="kind" value="team">
+              <span><strong>Team</strong><small>Share it. Adds a step to choose members.</small></span>
+            </label>
+          </fieldset>
+        </div>
+
+        <div data-step="details" hidden>
+          <h3 class="step-title" tabindex="-1">Name the project</h3>
+          <label class="field">
+            <span>Project name</span>
+            <input name="name" placeholder="Spring launch" autocomplete="off" required>
+          </label>
+        </div>
+
+        <!-- Only on the team path. -->
+        <div data-step="members" hidden>
+          <h3 class="step-title" tabindex="-1">Choose members</h3>
+          <fieldset class="group">
+            <legend>Who can open it</legend>
+            <label><input type="checkbox" name="m" value="ana" checked> Ana Ruiz</label>
+            <label><input type="checkbox" name="m" value="sam"> Sam Okafor</label>
+            <label><input type="checkbox" name="m" value="lee"> Lee Park</label>
+          </fieldset>
+        </div>
+
+        <div data-step="review" hidden>
+          <h3 class="step-title" tabindex="-1">Review and create</h3>
+          <dl class="summary">
+            <dt>Kind</dt><dd data-review="kind"></dd>
+            <dt>Name</dt><dd data-review="name"></dd>
+            <dt data-review-row="members">Members</dt><dd data-review="members"></dd>
+          </dl>
+        </div>
+      </section>
+
+      <footer class="bw-foot">
+        <button class="btn" type="button" data-cancel>Cancel</button>
+        <span class="spacer"></span>
+        <button class="btn" type="button" data-back>Back</button>
+        <button class="btn primary" type="button" data-next>Next</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Announces a change in the number of steps; the dialog stays open, so this is the only cue. -->
+  <p class="sr-only" role="status" aria-live="polite" data-path-status></p>
+  <p class="status" role="status" aria-live="polite">Nothing created yet.</p>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Container */
+  --bw-bg: light-dark(#ffffff, #26272b);                      /* Dialog surface */
+  --bw-fg: light-dark(#1c1d21, #ececef);                      /* Titles, labels and values */
+  --bw-muted: light-dark(#5d6169, #a0a4ae);                   /* Help lines, review labels, steps not yet reached. 6.2:1 light, 6.0:1 dark */
+  --bw-width: 480px;                                          /* Preferred width; 16px side margins on a phone */
+  --bw-radius: 14px;                                          /* Corner of the dialog */
+  --bw-pad: 24px;                                             /* Padding inside */
+  --bw-rule: light-dark(#dfe3ea, #3a3d45);                    /* Divider above the footer */
+
+  /* @group Progress */
+  --bw-step-done: light-dark(#2b59e0, #8ea6ff);               /* Reached steps */
+
+  /* @group Choice cards */
+  --bw-card-rule: light-dark(#8a909c, #7a7f8b);               /* Outline of a choice. 3.2:1 light, 3.7:1 dark */
+  --bw-card-on: light-dark(#eef2ff, #2f3550);                 /* Fill of the selected choice */
+  --bw-card-radius: 10px;                                     /* Corner of a choice */
+
+  /* @group Controls */
+  --bw-accent: light-dark(#2b59e0, #8ea6ff);                  /* Primary fill, selected outline and focus ring */
+  --bw-on-accent: light-dark(#ffffff, #101218);               /* Label on primary */
+  --bw-rule-btn: light-dark(#c9ced8, #444853);                /* Secondary button outline */
+  --bw-scrim: light-dark(rgb(20 22 28 / .42), rgb(0 0 0 / .6)); /* Behind the dialog */
+
+  /* @group Motion (ours) */
+  --bw-dur: 200ms;                                            /* Enter and exit */
+}
+
+/* ---- Component ---- */
+.bw {
+  width: min(var(--bw-width), calc(100% - 32px));
+  max-width: none;
+  padding: 0;
+  border: 0;
+  border-radius: var(--bw-radius);
+  background: var(--bw-bg);
+  color: var(--bw-fg);
+  box-shadow: 0 24px 60px rgb(0 0 0 / .28);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity var(--bw-dur), transform var(--bw-dur), overlay var(--bw-dur) allow-discrete, display var(--bw-dur) allow-discrete;
+}
+.bw[open] { opacity: 1; transform: none; }
+@starting-style { .bw[open] { opacity: 0; transform: translateY(8px); } }
+.bw::backdrop { background: transparent; transition: background var(--bw-dur); }
+.bw[open]::backdrop { background: var(--bw-scrim); }
+@starting-style { .bw[open]::backdrop { background: transparent; } }
+
+.bw-form { display: grid; grid-template-rows: auto 1fr auto; margin: 0; }
+.bw-head { display: grid; gap: 12px; padding: var(--bw-pad) var(--bw-pad) 0; }
+.bw-title { margin: 0; font: 600 18px/24px system-ui, sans-serif; }
+
+/* Progress: one item per step on the chosen path. */
+.steps { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; list-style: none; font: 500 13px/18px system-ui, sans-serif; color: var(--bw-muted); }
+.steps li { display: flex; align-items: center; gap: 6px; }
+.steps li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.steps li:has(~ li[aria-current])::before, .steps li[aria-current]::before { background: var(--bw-step-done); }
+.steps li:has(~ li[aria-current]) { color: var(--bw-step-done); }
+.steps li[aria-current] { color: var(--bw-fg); font-weight: 600; }
+
+.bw-body { padding: 20px var(--bw-pad); min-height: 232px; overflow: auto; }
+.bw-body [hidden] { display: none; }
+.step-title { margin: 0 0 14px; font: 600 16px/22px system-ui, sans-serif; }
+.step-title:focus { outline: none; }
+.step-title:focus-visible { outline: 2px solid var(--bw-accent); outline-offset: 4px; border-radius: 4px; }
+
+/* Choice cards: a native radio inside a label. The whole card is the target; the selected one is
+   filled and outlined, so it is not told by color alone (the radio dot shows it too). */
+.choices { margin: 0; padding: 0; border: 0; display: grid; gap: 10px; }
+.choice {
+  display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; min-height: 44px;
+  border: 1px solid var(--bw-card-rule); border-radius: var(--bw-card-radius); cursor: pointer;
+}
+.choice:has(:checked) { background: var(--bw-card-on); border-color: var(--bw-accent); outline: 1px solid var(--bw-accent); }
+.choice:has(:focus-visible) { outline: 2px solid var(--bw-accent); outline-offset: 2px; }
+.choice input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--bw-accent); }
+.choice span { display: grid; gap: 2px; font: 14px/20px system-ui, sans-serif; }
+.choice small { color: var(--bw-muted); font-size: 13px; line-height: 18px; }
+
+.field { display: grid; gap: 6px; font: 500 13px/18px system-ui, sans-serif; }
+.field input {
+  height: 40px; padding: 0 12px; border: 1px solid var(--bw-card-rule); border-radius: 8px;
+  background: var(--bw-bg); color: var(--bw-fg); font: 14px/20px system-ui, sans-serif;
+}
+.field input:focus-visible { outline: 2px solid var(--bw-accent); outline-offset: 1px; }
+.group { margin: 0; padding: 0; border: 0; display: grid; gap: 10px; }
+.group legend { padding: 0; margin-bottom: 8px; font: 600 13px/18px system-ui, sans-serif; color: var(--bw-muted); }
+.group label { display: flex; align-items: center; gap: 10px; min-height: 40px; font: 14px/20px system-ui, sans-serif; }
+.group input { width: 20px; height: 20px; accent-color: var(--bw-accent); }
+.summary { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 0; font: 14px/20px system-ui, sans-serif; }
+.summary dt { color: var(--bw-muted); }
+.summary dd { margin: 0; }
+.summary [hidden] { display: none; }
+
+.bw-foot { display: flex; align-items: center; gap: 8px; padding: 14px var(--bw-pad); border-top: 1px solid var(--bw-rule); }
+.spacer { flex: 1; }
+.btn {
+  min-height: 44px; min-width: 88px; padding: 0 16px; border: 1px solid var(--bw-rule-btn); border-radius: 999px;
+  background: transparent; color: var(--bw-fg); font: 500 14px/20px system-ui, sans-serif; cursor: pointer;
+}
+.btn:hover { background: color-mix(in oklab, var(--bw-bg), light-dark(#000, #fff) 6%); }
+.btn.primary { background: var(--bw-accent); border-color: transparent; color: var(--bw-on-accent); }
+.btn.primary:hover { background: color-mix(in oklab, var(--bw-accent), light-dark(#000, #fff) 10%); }
+.btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+.btn:focus-visible { outline: 2px solid var(--bw-accent); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bw, .bw::backdrop { transition: none; }
+}
+@media (forced-colors: active) {
+  .bw { border: 1px solid CanvasText; }
+  .btn, .field input, .choice { border-color: ButtonText; }
+  .choice:has(:checked) { border-color: Highlight; outline-color: Highlight; }
+  .steps li[aria-current] { text-decoration: underline; }
+}
+
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; background: light-dark(#f3f4f6, #141518); color: light-dark(#1c1d21, #ececef); font: 14px/20px system-ui, sans-serif; }
+.surface { min-height: 380px; padding: 16px; display: grid; gap: 12px; align-content: start; }
+.bar { display: flex; align-items: center; justify-content: space-between; }
+.title { font: 600 16px/22px system-ui, sans-serif; }
+.note, .status { margin: 0; font-size: 13px; color: light-dark(#5d6169, #a0a4ae); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+
+<script type="text/plain" data-demo="js">
+// The path is data: the steps each kind of project goes through, in order. Everything else
+// (the progress row, the count, where Back goes, what the review shows) follows from it.
+const TITLES = { kind: 'Kind', details: 'Details', members: 'Members', review: 'Review' };
+const PATHS = {
+  personal: ['kind', 'details', 'review'],
+  team: ['kind', 'details', 'members', 'review'],
+};
+
+const dlg = document.getElementById('wizard');
+const form = dlg.querySelector('form');
+const steps = Object.fromEntries([...dlg.querySelectorAll('[data-step]')].map(s => [s.dataset.step, s]));
+const list = dlg.querySelector('.steps');
+const next = dlg.querySelector('[data-next]');
+const back = dlg.querySelector('[data-back]');
+const nameInput = dlg.querySelector('input[name="name"]');
+const pathStatus = document.querySelector('[data-path-status]');
+const status = document.querySelector('.status');
+let at = 0;                   // position on the current path
+const trail = [];             // positions already visited, so Back returns to where the user was
+
+const path = () => PATHS[form.elements.kind.value];
+
+// Draw the progress row for the chosen path, marking the current step.
+function drawProgress() {
+  list.replaceChildren(...path().map((key, i) => {
+    const li = document.createElement('li');
+    li.textContent = TITLES[key];
+    if (i === at) li.setAttribute('aria-current', 'step');
+    return li;
+  }));
+}
+
+// Show the step at position n of the path and move focus to its heading so the change is announced.
+function show(n, { focus = true } = {}) {
+  at = n;
+  const key = path()[n];
+  Object.entries(steps).forEach(([k, el]) => el.hidden = k !== key);
+  drawProgress();
+  back.hidden = trail.length === 0;
+  next.textContent = key === 'review' ? 'Create' : 'Next';
+  if (key === 'review') {
+    const team = form.elements.kind.value === 'team';
+    dlg.querySelector('[data-review="kind"]').textContent = team ? 'Team' : 'Personal';
+    dlg.querySelector('[data-review="name"]').textContent = nameInput.value.trim();
+    const picked = [...dlg.querySelectorAll('input[name="m"]:checked')].map(c => c.parentElement.textContent.trim());
+    dlg.querySelector('[data-review="members"]').textContent = picked.length ? picked.join(', ') : 'Only you';
+    dlg.querySelector('[data-review-row="members"]').hidden = !team;
+    dlg.querySelector('[data-review="members"]').hidden = !team;
+  }
+  refreshNext();
+  if (focus) steps[key].querySelector('.step-title').focus({ preventScroll: true });
+}
+
+// aria-disabled, not disabled, so Next stays focusable and a screen reader can find it.
+function refreshNext() {
+  const blocked = path()[at] === 'details' && nameInput.value.trim() === '';
+  next.setAttribute('aria-disabled', String(blocked));
+}
+nameInput.addEventListener('input', refreshNext);
+
+// Changing the kind changes the path. Redraw the progress and say so, because the number of steps
+// just changed and the user is still looking at step one.
+dlg.querySelectorAll('input[name="kind"]').forEach(r => r.addEventListener('change', () => {
+  drawProgress();
+  pathStatus.textContent = `${path().length} steps.`;
+}));
+
+next.addEventListener('click', () => {
+  if (next.getAttribute('aria-disabled') === 'true') return;
+  if (path()[at] === 'review') return dlg.close('create');
+  trail.push(at);
+  show(at + 1);
+});
+back.addEventListener('click', () => show(trail.pop()));
+dlg.querySelector('[data-cancel]').addEventListener('click', () => dlg.close('cancel'));
+
+document.querySelector('[data-open]').addEventListener('click', () => {
+  form.reset();
+  trail.length = 0;
+  show(0);
+  dlg.showModal();
+});
+dlg.addEventListener('close', () => {
+  const team = form.elements.kind.value === 'team';
+  status.textContent = dlg.returnValue === 'create'
+    ? `Created ${team ? 'team' : 'personal'} project “${nameInput.value.trim()}”.`
+    : 'Closed before creating a project.';
+});
+</script>
+
+<script type="text/plain" data-demo="pin">
+// Rest state: the wizard open on its first step with Team chosen, so the longer path shows.
+{
+  document.querySelector('[data-open]').click();
+  const team = document.querySelector('input[name="kind"][value="team"]');
+  team.checked = true;
+  team.dispatchEvent(new Event('change', { bubbles: true }));
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="520" data-hint="Switch between Personal and Team on the first step and watch the progress row change. On Team, Back returns through the members step."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>Progress</th><td>One item per step on the chosen path, with <code>aria-current="step"</code> on the current one. It is drawn from the path, so it never lists a step the user will skip.</td></tr>
+        <tr><th>Choice cards</th><td>Native radios inside labels. The whole card is the target. The selected card is filled and outlined, and its radio is marked, so it is not told by color alone.</td></tr>
+        <tr><th>Branch step</th><td>Present in the markup once, shown only on the path that needs it. Here, Members appears for a team project only.</td></tr>
+        <tr><th>Review</th><td>Shows only what applies to the path. A personal project has no Members row.</td></tr>
+        <tr><th>Footer</th><td>Cancel on the far left; Back and Next together on the right. The last button says “Create”.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+      <p class="spec-note">Layout and footer follow the Modal Wizard on this site. The branching is ours.</p>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv long-keys"><tbody>
+        <tr><th>When to use</th><td>A task where an early answer changes which later steps apply. Where every user sees the same steps, the plain Modal Wizard is simpler.</td></tr>
+        <tr><th>Ask the branching question first</th><td>The answer that changes the path comes on step one, so the count is known before the user invests effort. A branch late in the task makes the earlier steps look wasted.</td></tr>
+        <tr><th>The count changes live</th><td>The progress row is redrawn as soon as the choice changes, and a polite status line announces the new number of steps. Carbon advises against a progress indicator when conditions change the number of steps. This wizard keeps one, and redraws it from the path at once so it never misleads.</td></tr>
+        <tr><th>Back follows the path taken</th><td>Back keeps a trail of the steps actually visited and returns to the last one, not to “the previous number”, so it stays correct however the path was reached.</td></tr>
+        <tr><th>Changing the branch later</th><td>Back to step one and change the kind: the path is redrawn, and answers on the steps that remain are kept.</td></tr>
+        <tr><th>Next</th><td>Off on the name step until a name is entered; <code>aria-disabled</code> keeps it focusable.</td></tr>
+        <tr><th>Cancel</th><td>Closes and discards. Escape and the backdrop do the same.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Key</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><th><kbd>Tab</kbd></th><td>Moves through the step’s controls, then the footer. Focus stays in the dialog.</td></tr>
+          <tr><th><kbd>↑</kbd> <kbd>↓</kbd></th><td>Moves between the two choices on step one, as in any radio group.</td></tr>
+          <tr><th><kbd>Esc</kbd></th><td>Closes the wizard and discards the answers.</td></tr>
+        </tbody>
+      </table>
+      <div class="prose" style="margin-top:16px">
+        <ul>
+          <li>The choices are a real radio group with a hidden legend, so the arrow keys and the group name work as they do everywhere.</li>
+          <li>On each step change focus moves to the step’s heading.</li>
+          <li>A change in the number of steps is announced from a polite live region, because focus has not moved when it happens.</li>
+          <li>The progress list is a real <code>ol</code>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>
