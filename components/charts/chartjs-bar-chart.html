@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chart.js Bar Chart</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/charts/chartjs-bar-chart">
+
+<!-- ======================================================================
+     DEMO SOURCE. Chart.js draws the bars on a canvas; the page owns the title, the legend, the type switch and the table, because a canvas is invisible to assistive technology.
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<figure class="cj" aria-labelledby="cj-title">
+  <header class="cj-head">
+    <div>
+      <h3 class="cj-title" id="cj-title">Tickets closed per month</h3>
+      <p class="cj-sub">Support team, January to June</p>
+    </div>
+    <fieldset class="cj-switch">
+      <legend class="sr-only">Chart type</legend>
+      <label><input type="radio" name="variant" value="column" checked><span>Column</span></label>
+      <label><input type="radio" name="variant" value="bar"><span>Bar</span></label>
+      <label><input type="radio" name="variant" value="grouped"><span>Grouped</span></label>
+      <label><input type="radio" name="variant" value="stacked"><span>Stacked</span></label>
+    </fieldset>
+  </header>
+
+  <ul class="cj-legend" id="cj-legend" hidden></ul>
+
+  <div class="cj-plot"><canvas id="cj-canvas" role="img"></canvas></div>
+
+  <details class="cj-table">
+    <summary>View as table</summary>
+    <table id="cj-data"></table>
+  </details>
+  <span id="cj-probe" class="cj-probe" aria-hidden="true"></span>
+</figure>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Surface and ink */
+  --cj-surface: light-dark(#ffffff, #191919);     /* Chart surface; also the 2px gap between touching bars */
+  --cj-ink: light-dark(#191919, #efefef);         /* Title, values. 17:1 light, 15:1 dark */
+  --cj-muted: light-dark(#666666, #9c9c9c);       /* Axis ticks, legend, subtitle. 5.7:1 light, 6.4:1 dark */
+  --cj-grid: light-dark(#e7e7e7, #303030);        /* Gridlines and baseline, hairline 1px, solid */
+  --cj-focus: light-dark(#0b5fc0, #7cb7ff);       /* Focus ring */
+
+  /* @group Series (categorical slots 1 to 3, validated for color-blind separation) */
+  --cj-series-1: light-dark(#257de0, #338ced);    /* Blue: the single series, then Email */
+  --cj-series-2: light-dark(#f47230, #e76624);    /* Orange: Chat. Under 3:1 on white, so every value is also in the tooltip and table */
+  --cj-series-3: light-dark(#00b894, #00a888);    /* Aqua: Phone. Same relief as orange */
+
+  /* @group Marks */
+  --cj-bar-max: 24px;                             /* Thickest a bar may be; the rest of the band stays empty */
+  --cj-bar-radius: 4px;                           /* Rounding of the end away from the baseline; the base is square */
+  --cj-gap: 2px;                                  /* Surface-colored gap between touching bars and stacked segments */
+
+  /* @group Tooltip */
+  --cj-tip-bg: light-dark(#ffffff, #262626);      /* Tooltip surface */
+  --cj-tip-ring: light-dark(rgb(11 11 11 / .10), rgb(255 255 255 / .12)); /* Hairline around the tooltip */
+}
+
+/* ---- Component ---- */
+.cj { max-width: 640px; margin: 0 auto; font: 14px / 1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--cj-ink); }
+.cj-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px; }
+.cj-title { margin: 0; font-size: 16px; font-weight: 600; }
+.cj-sub { margin: 2px 0 0; font-size: 13px; color: var(--cj-muted); }
+
+/* The type switch: plain radios, the chosen one underlined */
+.cj-switch { display: flex; gap: 2px; margin: 0; padding: 0; border: 0; font-size: 13px; }
+.cj-switch label { cursor: pointer; }
+.cj-switch input { position: absolute; opacity: 0; pointer-events: none; }
+.cj-switch span { display: block; padding: 3px 8px; border-radius: 6px; color: var(--cj-muted); }
+.cj-switch label:hover span { color: var(--cj-ink); }
+.cj-switch input:checked + span { color: var(--cj-ink); text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+.cj-switch input:focus-visible + span { outline: 2px solid var(--cj-focus); }
+
+/* A legend only for two or more series; the swatch mirrors the mark (a small rectangle) */
+.cj-legend { gap: 16px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--cj-muted); }
+.cj-legend:not([hidden]) { display: flex; }
+.cj-legend li { display: flex; align-items: center; gap: 6px; }
+.cj-legend i { width: 10px; height: 10px; border-radius: 2px; background: var(--swatch); }
+
+.cj-table { margin-top: 8px; font-size: 13px; color: var(--cj-muted); }
+.cj-table summary { width: fit-content; cursor: pointer; border-radius: 4px; }
+.cj-table summary:focus-visible { outline: 2px solid var(--cj-focus); outline-offset: 2px; }
+.cj-table table { margin-top: 8px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.cj-table th, .cj-table td { padding: 3px 24px 3px 0; text-align: left; font-weight: 400; }
+.cj-table td { color: var(--cj-ink); }
+.cj-table thead th { color: var(--cj-muted); border-bottom: 1px solid var(--cj-grid); }
+
+.cj-plot { position: relative; height: 300px; margin-top: 12px; }
+
+.cj-probe { position: absolute; width: 0; height: 0; overflow: hidden; }   /* resolves tokens for the script */
+
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; padding: 24px 20px; background: var(--cj-surface); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+
+<script type="text/plain" data-demo="js">
+// ---- Data and helpers: the same on every Charts page, so the libraries compare like for like ----
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+const CHANNELS = [
+  { name: 'Email', values: [42, 38, 51, 47, 60, 55] },
+  { name: 'Chat',  values: [28, 35, 40, 52, 58, 66] },
+  { name: 'Phone', values: [18, 16, 14, 15, 12, 10] },
+];
+const TOTAL = { name: 'Tickets closed', values: MONTHS.map((_, i) => CHANNELS.reduce((sum, c) => sum + c.values[i], 0)) };
+
+// One entry per chart type: which series, which way the bars run, and whether they stack.
+const VARIANTS = {
+  column:  { series: [TOTAL],  horizontal: false, stacked: false, label: 'Column chart' },
+  bar:     { series: [TOTAL],  horizontal: true,  stacked: false, label: 'Bar chart' },
+  grouped: { series: CHANNELS, horizontal: false, stacked: false, label: 'Grouped column chart' },
+  stacked: { series: CHANNELS, horizontal: false, stacked: true,  label: 'Stacked column chart' },
+};
+
+const $ = (id) => document.getElementById(id);
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const seriesVar = (i) => `var(--cj-series-${i + 1})`;
+
+const probe = $('cj-probe');
+const pixel = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+pixel.canvas.width = pixel.canvas.height = 1;
+/** Resolve a CSS color expression (var(), light-dark(), color-mix()) to an rgba() string: the way to hand a
+ *  design token to a library that cannot read CSS. A 1px canvas does the conversion. */
+function color(expr) {
+  probe.style.color = expr;
+  pixel.clearRect(0, 0, 1, 1);
+  pixel.fillStyle = getComputedStyle(probe).color;
+  pixel.fillRect(0, 0, 1, 1);
+  const [r, g, b, a] = pixel.getImageData(0, 0, 1, 1).data;
+  return `rgba(${r}, ${g}, ${b}, ${+(a / 255).toFixed(3)})`;
+}
+
+/** Legend: one series needs none, because the title already says what it is. Names are data, so textContent, never markup. */
+function renderLegend(v) {
+  const legend = $('cj-legend');
+  legend.hidden = v.series.length < 2;
+  legend.replaceChildren(...v.series.map((s, i) => {
+    const li = document.createElement('li'), swatch = document.createElement('i');
+    swatch.style.setProperty('--swatch', seriesVar(i));
+    li.append(swatch, s.name);
+    return li;
+  }));
+}
+
+/** Table view: every number in the chart, readable without hovering. */
+function renderTable(v) {
+  const head = ['Month', ...v.series.map((s) => s.name), ...(v.stacked ? ['Total'] : [])];
+  const rows = MONTHS.map((m, i) => {
+    const cells = v.series.map((s) => s.values[i]);
+    return [m, ...cells, ...(v.stacked ? [cells.reduce((a, b) => a + b, 0)] : [])];
+  });
+  const cell = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+  const tr = (tag, cells) => { const row = document.createElement('tr'); row.append(...cells.map((c, j) => cell(j === 0 ? 'th' : tag, c))); return row; };
+  const thead = document.createElement('thead'), tbody = document.createElement('tbody');
+  thead.append(tr('th', head));
+  tbody.append(...rows.map((r) => tr('td', r)));
+  $('cj-data').replaceChildren(thead, tbody);
+}
+
+/** The chart's accessible name, kept in step with the chosen type. */
+const chartName = (v) => `${v.label}: ${$('cj-title').textContent}. The same numbers are in the table below.`;
+
+/** Draw the first type now and a new one whenever the switch changes: draw(key, variant). */
+function onVariant(draw) {
+  const go = (key) => { const v = VARIANTS[key]; renderLegend(v); renderTable(v); draw(key, v); };
+  for (const radio of document.querySelectorAll('input[name=variant]')) radio.addEventListener('change', () => go(radio.value));
+  go('column');
+}
+
+// ---- Chart.js ----
+/** Draws the value at the tip of each bar. Only for one series: a number on every segment of a grouped or
+ *  stacked chart is clutter, and those values live in the tooltip and the table. */
+const tipValues = {
+  id: 'tipValues',
+  afterDatasetsDraw(chart, _args, opts) {
+    if (!opts.show) return;
+    const { ctx } = chart, horizontal = chart.options.indexAxis === 'y';
+    ctx.save();
+    ctx.fillStyle = opts.color;
+    ctx.font = '600 12px system-ui, sans-serif';
+    ctx.textAlign = horizontal ? 'left' : 'center';
+    ctx.textBaseline = horizontal ? 'middle' : 'bottom';
+    chart.getDatasetMeta(0).data.forEach((bar, i) => {
+      const value = chart.data.datasets[0].data[i];
+      ctx.fillText(value, horizontal ? bar.x + 6 : bar.x, horizontal ? bar.y : bar.y - 6);
+    });
+    ctx.restore();
+  },
+};
+
+let chart;
+function draw(key, v) {
+  chart?.destroy();
+  const ink = color('var(--cj-ink)'), muted = color('var(--cj-muted)'), grid = color('var(--cj-grid)');
+  const surface = color('var(--cj-surface)');
+  const last = v.series.length - 1;
+
+  const datasets = v.series.map((s, i) => {
+    // Round only the end that points away from the baseline. In a stack that is the top segment alone.
+    const r = !v.stacked || i === last ? 4 : 0;
+    return {
+      label: s.name,
+      data: s.values,
+      backgroundColor: color(seriesVar(i)),
+      hoverBackgroundColor: color(`color-mix(in oklab, ${seriesVar(i)}, var(--cj-ink) 18%)`),
+      borderColor: surface, borderWidth: 1, borderSkipped: false,   // 1px of surface on every side = the 2px gap
+      borderRadius: v.horizontal ? { topRight: r, bottomRight: r } : { topLeft: r, topRight: r },
+      maxBarThickness: 24,
+      categoryPercentage: 0.8, barPercentage: v.series.length > 1 && !v.stacked ? 1 : 0.9,
+    };
+  });
+
+  const valueAxis = { beginAtZero: true, border: { display: false }, grid: { color: grid }, ticks: { color: muted, padding: 8 }, stacked: v.stacked };
+  const categoryAxis = { border: { color: grid }, grid: { display: false }, ticks: { color: muted, padding: 8 }, stacked: v.stacked };
+
+  const canvas = $('cj-canvas');
+  canvas.setAttribute('aria-label', chartName(v));
+
+  chart = new Chart(canvas, {
+    type: 'bar',
+    data: { labels: MONTHS, datasets },
+    options: {
+      indexAxis: v.horizontal ? 'y' : 'x',
+      responsive: true, maintainAspectRatio: false,
+      animation: reduceMotion ? false : { duration: 400 },
+      layout: { padding: { top: 20, right: v.horizontal ? 28 : 4 } },   // room for the tip values
+      interaction: { mode: 'index', intersect: false },               // hover anywhere in the band, not only on the bar
+      scales: v.horizontal ? { x: valueAxis, y: categoryAxis } : { x: categoryAxis, y: valueAxis },
+      plugins: {
+        legend: { display: false },                                    // the HTML legend above is readable by a screen reader
+        tipValues: { show: v.series.length === 1, color: ink },
+        tooltip: {
+          backgroundColor: color('var(--cj-tip-bg)'), borderColor: color('var(--cj-tip-ring)'), borderWidth: 1,
+          titleColor: muted, bodyColor: ink, footerColor: ink,
+          padding: 10, cornerRadius: 6, boxWidth: 10, boxHeight: 3, boxPadding: 4,   // a short key line, not a box
+          callbacks: { footer: (items) => v.stacked ? `Total ${items.reduce((s, it) => s + it.parsed.y, 0)}` : '' },
+        },
+      },
+    },
+    plugins: [tipValues],
+  });
+}
+
+onVariant(draw);
+</script>
+
+<script type="text/plain" data-demo="pin">
+{
+  // Hover the Apr bar so the tooltip shows at rest. Wait for the draw animation to finish first.
+  setTimeout(() => {
+    const bar = chart.getDatasetMeta(0).data[3], r = $('cj-canvas').getBoundingClientRect();
+    $('cj-canvas').dispatchEvent(new MouseEvent('mousemove', { clientX: r.left + bar.x, clientY: r.top + bar.y + 20, bubbles: true }));
+  }, 700);
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="480" data-hint="Hover a bar for its value. Switch the chart type, then open “View as table”."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv"><tbody>
+        <tr><th>Canvas</th><td>Chart.js draws everything, bars, axes and tooltip, into one <code>&lt;canvas&gt;</code>. The page gives it <code>role="img"</code> and a name.</td></tr>
+        <tr><th>Title</th><td>An HTML heading above the chart, not Chart.js’s own title plugin, so it is real text and names the figure.</td></tr>
+        <tr><th>Legend</th><td>HTML, shown only for two or more series. The swatch is a small rectangle, the same shape as the mark.</td></tr>
+        <tr><th>Bars</th><td>At most 24px thick, 4px round at the free end and square at the baseline. Touching bars and stacked segments are separated by a 2px surface-colored gap.</td></tr>
+        <tr><th>Tip values</th><td>One number at the end of each bar when there is one series. A small plugin draws them; Chart.js has none built in.</td></tr>
+        <tr><th>Gridlines</th><td>Hairline, solid, one step off the surface. Only the value axis has them.</td></tr>
+        <tr><th>Tooltip</th><td>One tooltip per category band lists every series, with the value first. In a stack it ends with the total.</td></tr>
+        <tr><th>Table view</th><td>A <code>&lt;details&gt;</code> with a real table of the same data.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv"><tbody>
+        <tr><th>Chart types</th><td>Column, bar, grouped and stacked are one chart type (<code>bar</code>) with different options: <code>indexAxis: 'y'</code> turns the bars sideways, and <code>stacked: true</code> on both axes stacks them. The page rebuilds the chart when the switch changes.</td></tr>
+        <tr><th>Colors</th><td>Canvas cannot read CSS variables, so the script resolves each token to an <code>rgba()</code> string when it draws. Chart.js does not redraw when the theme changes; a page that lets people switch themes live must call its draw function again.</td></tr>
+        <tr><th>Rounded ends</th><td><code>borderRadius</code> takes an object of corners, so only the free end is rounded. Chart.js’s own note says a plain number in a stack rounds the outer bars only; the object form is explicit about it.</td></tr>
+        <tr><th>Gap</th><td>A 1px border in the surface color on every side. Adjacent bars each lose one pixel, which leaves two between them. <code>borderSkipped: false</code> keeps that border on the base too.</td></tr>
+        <tr><th>Resize</th><td><code>responsive: true</code> with a container of fixed height and <code>maintainAspectRatio: false</code>: the chart fills the box and redraws when it changes size.</td></tr>
+        <tr><th>Motion</th><td>A 400ms draw, off when the person prefers reduced motion.</td></tr>
+        <tr><th>Weight</th><td>About 222 KB (75 KB gzipped) for the UMD build, which holds every chart type. A bundler can keep the bar chart only.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Part</th><th>Does</th></tr></thead>
+        <tbody>
+        <tr><th>Canvas</th><td>Chart.js’s own page says canvas content is not available to screen readers and that the author must add it. This page sets <code>role="img"</code> and an <code>aria-label</code>.</td></tr>
+        <tr><th>Table view</th><td>The real alternative: every value, reachable by keyboard and screen reader. The tooltip is for the pointer only.</td></tr>
+        <tr><th>Legend</th><td>A list in HTML, so the series names are read aloud.</td></tr>
+        <tr><th>Switch</th><td>Radios in a fieldset with a legend. Arrow keys move between options.</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li>Orange and aqua are below 3:1 against white. Each series is named in the legend and every value is in the tooltip and the table, so no meaning rests on color alone.</li>
+        <li>Bars cannot be focused one by one. If people must step through values by keyboard, use a library that draws SVG, or the D3 and CSS versions on this site.</li>
+      </ul>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

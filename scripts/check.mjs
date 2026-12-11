@@ -114,7 +114,7 @@ for (const section of C.sections) {
         const l = C.LIBS?.[lib];
         if (!l) fail(`${dir}/${k.id}: lib "${lib}" is not in catalog.js LIBS`);
         else if (!C.PROJECTS?.[l.project] || !l.bytes) fail(`${dir}/${k.id}: lib "${lib}" needs a known \`project\` and a \`bytes\` size`);
-        else for (const f of [].concat(l.script)) {
+        else for (const f of [].concat(l.script, l.styles ?? [])) {
           if (!existsSync(join(ROOT, f))) fail(`${dir}/${k.id}: lib script ${f} is missing`);
         }
       }

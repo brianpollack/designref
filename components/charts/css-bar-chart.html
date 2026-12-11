@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CSS Bar Chart</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/charts/css-bar-chart">
+
+<!-- ======================================================================
+     DEMO SOURCE. No chart library. The script writes one element per bar with its value in a custom property, and CSS does the geometry with calc().
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<figure class="cb" aria-labelledby="cb-title">
+  <header class="cb-head">
+    <div>
+      <h3 class="cb-title" id="cb-title">Tickets closed per month</h3>
+      <p class="cb-sub">Support team, January to June</p>
+    </div>
+    <fieldset class="cb-switch">
+      <legend class="sr-only">Chart type</legend>
+      <label><input type="radio" name="variant" value="column" checked><span>Column</span></label>
+      <label><input type="radio" name="variant" value="bar"><span>Bar</span></label>
+      <label><input type="radio" name="variant" value="grouped"><span>Grouped</span></label>
+      <label><input type="radio" name="variant" value="stacked"><span>Stacked</span></label>
+    </fieldset>
+  </header>
+
+  <ul class="cb-legend" id="cb-legend" hidden></ul>
+
+  <div class="cb-plot" id="cb-plot" data-dir="v" data-layout="single">
+    <div class="cb-frame">
+      <div class="cb-grid" id="cb-grid"></div>
+      <div class="cb-cats" id="cb-cats" role="group"></div>
+    </div>
+  </div>
+
+  <details class="cb-table">
+    <summary>View as table</summary>
+    <table id="cb-data"></table>
+  </details>
+</figure>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Surface and ink */
+  --cb-surface: light-dark(#ffffff, #191919);     /* Chart surface; also the 2px gap between touching bars */
+  --cb-ink: light-dark(#191919, #efefef);         /* Title, values. 17:1 light, 15:1 dark */
+  --cb-muted: light-dark(#666666, #9c9c9c);       /* Axis ticks, legend, subtitle. 5.7:1 light, 6.4:1 dark */
+  --cb-grid: light-dark(#e7e7e7, #303030);        /* Gridlines and baseline, hairline 1px, solid */
+  --cb-focus: light-dark(#0b5fc0, #7cb7ff);       /* Focus ring */
+
+  /* @group Series (categorical slots 1 to 3, validated for color-blind separation) */
+  --cb-series-1: light-dark(#257de0, #338ced);    /* Blue: the single series, then Email */
+  --cb-series-2: light-dark(#f47230, #e76624);    /* Orange: Chat. Under 3:1 on white, so every value is also in the tooltip and table */
+  --cb-series-3: light-dark(#00b894, #00a888);    /* Aqua: Phone. Same relief as orange */
+
+  /* @group Marks */
+  --cb-bar-max: 24px;                             /* Thickest a bar may be; the rest of the band stays empty */
+  --cb-bar-radius: 4px;                           /* Rounding of the end away from the baseline; the base is square */
+  --cb-gap: 2px;                                  /* Surface-colored gap between touching bars and stacked segments */
+
+  /* @group Tooltip */
+  --cb-tip-bg: light-dark(#ffffff, #262626);      /* Tooltip surface */
+  --cb-tip-ring: light-dark(rgb(11 11 11 / .10), rgb(255 255 255 / .12)); /* Hairline around the tooltip */
+}
+
+/* ---- Component ---- */
+.cb { max-width: 640px; margin: 0 auto; font: 14px / 1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--cb-ink); }
+.cb-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px; }
+.cb-title { margin: 0; font-size: 16px; font-weight: 600; }
+.cb-sub { margin: 2px 0 0; font-size: 13px; color: var(--cb-muted); }
+
+/* The type switch: plain radios, the chosen one underlined */
+.cb-switch { display: flex; gap: 2px; margin: 0; padding: 0; border: 0; font-size: 13px; }
+.cb-switch label { cursor: pointer; }
+.cb-switch input { position: absolute; opacity: 0; pointer-events: none; }
+.cb-switch span { display: block; padding: 3px 8px; border-radius: 6px; color: var(--cb-muted); }
+.cb-switch label:hover span { color: var(--cb-ink); }
+.cb-switch input:checked + span { color: var(--cb-ink); text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+.cb-switch input:focus-visible + span { outline: 2px solid var(--cb-focus); }
+
+/* A legend only for two or more series; the swatch mirrors the mark (a small rectangle) */
+.cb-legend { gap: 16px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--cb-muted); }
+.cb-legend:not([hidden]) { display: flex; }
+.cb-legend li { display: flex; align-items: center; gap: 6px; }
+.cb-legend i { width: 10px; height: 10px; border-radius: 2px; background: var(--swatch); }
+
+.cb-table { margin-top: 8px; font-size: 13px; color: var(--cb-muted); }
+.cb-table summary { width: fit-content; cursor: pointer; border-radius: 4px; }
+.cb-table summary:focus-visible { outline: 2px solid var(--cb-focus); outline-offset: 2px; }
+.cb-table table { margin-top: 8px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.cb-table th, .cb-table td { padding: 3px 24px 3px 0; text-align: left; font-weight: 400; }
+.cb-table td { color: var(--cb-ink); }
+.cb-table thead th { color: var(--cb-muted); border-bottom: 1px solid var(--cb-grid); }
+
+/* ---- The chart: layout, not a library ----
+   The script only writes elements with a --v (value) property; sizes come from calc(var(--v) / var(--max)). */
+.cb-plot { position: relative; height: 300px; margin-top: 12px; --bar: var(--cb-bar-max); }
+.cb-frame { position: absolute; inset: 20px 4px 28px 36px; }                       /* the plot area; the margins hold labels */
+.cb-plot[data-dir="h"] .cb-frame { inset: 4px 28px 28px 36px; }
+
+/* Gridlines and tick labels: one <i> per tick, placed by its index */
+.cb-grid i { position: absolute; display: block; }
+.cb-plot[data-dir="v"] .cb-grid i { left: 0; right: 0; bottom: calc(var(--i) / var(--n) * 100%); border-top: 1px solid var(--cb-grid); }
+.cb-plot[data-dir="h"] .cb-grid i { top: 0; bottom: 0; left: calc(var(--i) / var(--n) * 100%); border-left: 1px solid var(--cb-grid); }
+.cb-grid span { position: absolute; font-size: 12px; font-style: normal; color: var(--cb-muted); font-variant-numeric: tabular-nums; }
+.cb-plot[data-dir="v"] .cb-grid span { right: 100%; margin-right: 8px; top: 0; translate: 0 -50%; }
+.cb-plot[data-dir="h"] .cb-grid span { top: 100%; margin-top: 8px; left: 0; translate: -50% 0; }
+
+/* One cell per month; the whole cell is the hover and focus target */
+.cb-cats { position: relative; display: grid; height: 100%; }
+.cb-plot[data-dir="v"] .cb-cats { grid-template-columns: repeat(6, 1fr); }
+.cb-plot[data-dir="h"] .cb-cats { grid-template-rows: repeat(6, 1fr); }
+.cb-cat { position: relative; outline: none; }
+.cb-cat:focus-visible { outline: 2px solid var(--cb-focus); outline-offset: -2px; border-radius: 4px; }
+.cb-label { position: absolute; font-size: 12px; color: var(--cb-muted); }
+.cb-plot[data-dir="v"] .cb-label { top: 100%; left: 50%; translate: -50% 10px; }
+.cb-plot[data-dir="h"] .cb-label { right: 100%; top: 50%; translate: -8px -50%; }
+
+/* Bars: length is the value; thickness is capped. Rounding sits on the free end only. */
+.cb-bars { display: flex; height: 100%; }
+.cb-plot[data-dir="v"] .cb-bars { align-items: flex-end; justify-content: center; }
+.cb-plot[data-dir="h"] .cb-bars { flex-direction: column; justify-content: center; }
+.cb-plot[data-layout="stack"] .cb-bars { flex-direction: column-reverse; align-items: center; justify-content: flex-start; width: var(--bar); margin-inline: auto; }
+.cb-bar { position: relative; flex: none; box-sizing: border-box; background: var(--c); transition: height .4s ease-out, width .4s ease-out; }
+.cb-plot[data-dir="v"] .cb-bar { width: var(--bar); height: calc(var(--v) / var(--max) * 100%); border-radius: var(--cb-bar-radius) var(--cb-bar-radius) 0 0; @starting-style { height: 0; } }
+.cb-plot[data-dir="h"] .cb-bar { height: var(--bar); width: calc(var(--v) / var(--max) * 100%); border-radius: 0 var(--cb-bar-radius) var(--cb-bar-radius) 0; @starting-style { width: 0; } }
+/* Touching bars: a surface-colored border on each side leaves the 2px gap */
+.cb-plot:not([data-layout="single"]) .cb-bar { border: calc(var(--cb-gap) / 2) solid var(--cb-surface); }
+.cb-plot[data-layout="stack"] .cb-bar { width: 100%; }
+.cb-plot[data-layout="stack"] .cb-bar:not(:last-child) { border-radius: 0; }      /* only the top segment is round */
+.cb-cat:hover .cb-bar, .cb-cat:focus-visible .cb-bar, .cb-cat.open .cb-bar { background: color-mix(in oklab, var(--c), var(--cb-ink) 18%); }
+@media (prefers-reduced-motion: reduce) { .cb-bar { transition: none; } }
+
+/* The value at the tip, for one series only */
+.cb-bar b { position: absolute; font-size: 12px; font-weight: 600; color: var(--cb-ink); }
+.cb-plot[data-dir="v"] .cb-bar b { bottom: 100%; left: 50%; translate: -50% -4px; }
+.cb-plot[data-dir="h"] .cb-bar b { left: 100%; top: 50%; translate: 6px -50%; }
+
+/* Tooltip: CSS only. It shows with the cell's :hover or :focus-visible, so the keyboard gets it too. */
+.cb-tip { position: absolute; z-index: 1; display: none; pointer-events: none; padding: 8px 10px; border-radius: 6px; background: var(--cb-tip-bg); border: 1px solid var(--cb-tip-ring); font-size: 13px; white-space: nowrap; left: 50%; translate: -50% 0; }
+.cb-plot[data-dir="v"] .cb-tip { bottom: calc(var(--t) / var(--max) * 100% + 30px); }   /* clears the tip value above the bar */
+.cb-plot[data-dir="h"] .cb-tip { left: calc(var(--t) / var(--max) * 100% + 40px); top: 50%; translate: 0 -50%; }
+.cb-cat:hover .cb-tip, .cb-cat:focus-visible .cb-tip, .cb-cat.open .cb-tip { display: block; }
+.cb-tip-title { color: var(--cb-muted); }
+.cb-tip-row { display: flex; align-items: center; gap: 8px; margin-top: 3px; }
+.cb-tip-row i { width: 10px; height: 3px; background: var(--c); }
+.cb-tip-row b { font-weight: 600; color: var(--cb-ink); }
+.cb-tip-row span { color: var(--cb-muted); }
+
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; padding: 24px 20px; background: var(--cb-surface); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+
+<script type="text/plain" data-demo="js">
+// ---- Data and helpers: the same on every Charts page, so the libraries compare like for like ----
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+const CHANNELS = [
+  { name: 'Email', values: [42, 38, 51, 47, 60, 55] },
+  { name: 'Chat',  values: [28, 35, 40, 52, 58, 66] },
+  { name: 'Phone', values: [18, 16, 14, 15, 12, 10] },
+];
+const TOTAL = { name: 'Tickets closed', values: MONTHS.map((_, i) => CHANNELS.reduce((sum, c) => sum + c.values[i], 0)) };
+
+// One entry per chart type: which series, which way the bars run, and whether they stack.
+const VARIANTS = {
+  column:  { series: [TOTAL],  horizontal: false, stacked: false, label: 'Column chart' },
+  bar:     { series: [TOTAL],  horizontal: true,  stacked: false, label: 'Bar chart' },
+  grouped: { series: CHANNELS, horizontal: false, stacked: false, label: 'Grouped column chart' },
+  stacked: { series: CHANNELS, horizontal: false, stacked: true,  label: 'Stacked column chart' },
+};
+
+const $ = (id) => document.getElementById(id);
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const seriesVar = (i) => `var(--cb-series-${i + 1})`;
+
+/** Legend: one series needs none, because the title already says what it is. Names are data, so textContent, never markup. */
+function renderLegend(v) {
+  const legend = $('cb-legend');
+  legend.hidden = v.series.length < 2;
+  legend.replaceChildren(...v.series.map((s, i) => {
+    const li = document.createElement('li'), swatch = document.createElement('i');
+    swatch.style.setProperty('--swatch', seriesVar(i));
+    li.append(swatch, s.name);
+    return li;
+  }));
+}
+
+/** Table view: every number in the chart, readable without hovering. */
+function renderTable(v) {
+  const head = ['Month', ...v.series.map((s) => s.name), ...(v.stacked ? ['Total'] : [])];
+  const rows = MONTHS.map((m, i) => {
+    const cells = v.series.map((s) => s.values[i]);
+    return [m, ...cells, ...(v.stacked ? [cells.reduce((a, b) => a + b, 0)] : [])];
+  });
+  const cell = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+  const tr = (tag, cells) => { const row = document.createElement('tr'); row.append(...cells.map((c, j) => cell(j === 0 ? 'th' : tag, c))); return row; };
+  const thead = document.createElement('thead'), tbody = document.createElement('tbody');
+  thead.append(tr('th', head));
+  tbody.append(...rows.map((r) => tr('td', r)));
+  $('cb-data').replaceChildren(thead, tbody);
+}
+
+/** The chart's accessible name, kept in step with the chosen type. */
+const chartName = (v) => `${v.label}: ${$('cb-title').textContent}. The same numbers are in the table below.`;
+
+/** Draw the first type now and a new one whenever the switch changes: draw(key, variant). */
+function onVariant(draw) {
+  const go = (key) => { const v = VARIANTS[key]; renderLegend(v); renderTable(v); draw(key, v); };
+  for (const radio of document.querySelectorAll('input[name=variant]')) radio.addEventListener('change', () => go(radio.value));
+  go('column');
+}
+
+// ---- The chart: the script writes elements, CSS draws them ----
+const plot = $('cb-plot');
+
+/** el('div', 'class', 'text') */
+function el(tag, className, text) { const e = document.createElement(tag); if (className) e.className = className; if (text != null) e.textContent = text; return e; }
+
+function draw(key, v) {
+  const sums = MONTHS.map((_, j) => v.series.reduce((sum, s) => sum + s.values[j], 0));
+  const top = v.stacked ? Math.max(...sums) : Math.max(...v.series.flatMap((s) => s.values));
+  const step = top > 100 ? 20 : 10, max = Math.ceil(top / step) * step, n = max / step;   // round the axis up to a clean tick
+
+  plot.dataset.dir = v.horizontal ? 'h' : 'v';
+  plot.dataset.layout = v.stacked ? 'stack' : v.series.length > 1 ? 'group' : 'single';
+  plot.style.setProperty('--max', max);
+  plot.style.setProperty('--n', n);
+  $('cb-cats').setAttribute('aria-label', chartName(v));
+
+  // Gridlines and tick labels
+  $('cb-grid').replaceChildren(...Array.from({ length: n + 1 }, (_, k) => {
+    const tick = el('i'); tick.style.setProperty('--i', k);
+    tick.append(el('span', '', k * step));
+    return tick;
+  }));
+
+  // One cell per month, named so a screen reader can read the values and a keyboard can stop on it
+  $('cb-cats').replaceChildren(...MONTHS.map((m, j) => {
+    const cell = el('div', 'cb-cat');
+    cell.tabIndex = 0; cell.setAttribute('role', 'img');
+    cell.setAttribute('aria-label', `${m}: ${v.series.map((s) => `${s.name} ${s.values[j]}`).join(', ')}`);
+    cell.style.setProperty('--t', v.stacked ? sums[j] : Math.max(...v.series.map((s) => s.values[j])));   // where the tooltip sits
+
+    const bars = el('div', 'cb-bars');
+    bars.append(...v.series.map((s, i) => {
+      const bar = el('span', 'cb-bar');
+      bar.style.setProperty('--v', s.values[j]); bar.style.setProperty('--c', seriesVar(i));
+      if (v.series.length === 1) bar.append(el('b', '', s.values[j]));         // tip value: one series only
+      return bar;
+    }));
+
+    const tip = el('div', 'cb-tip'); tip.setAttribute('aria-hidden', 'true');     // the cell's aria-label already says all of this
+    tip.append(el('div', 'cb-tip-title', m), ...v.series.map((s, i) => {
+      const row = el('div', 'cb-tip-row');
+      const key = el('i'); key.style.setProperty('--c', seriesVar(i));
+      row.append(key, el('b', '', s.values[j]), el('span', '', s.name));
+      return row;
+    }));
+    cell.append(bars, el('span', 'cb-label', m), tip);
+    return cell;
+  }));
+}
+
+onVariant(draw);
+</script>
+
+<script type="text/plain" data-demo="pin">
+{
+  // CSS :hover cannot be simulated, so the pin opens the Apr tooltip with the class that mirrors it.
+  document.querySelectorAll('.cb-cat')[3].classList.add('open');
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="480" data-hint="Hover a bar for its value. Switch the chart type, then open “View as table”."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv"><tbody>
+        <tr><th>Plot</th><td>One box with a direction (<code>data-dir</code>) and a layout (<code>data-layout</code>: single, group or stack). CSS reads both.</td></tr>
+        <tr><th>Gridlines</th><td>One <code>&lt;i&gt;</code> per tick, placed by <code>calc(var(--i) / var(--n) * 100%)</code>, with its label inside it.</td></tr>
+        <tr><th>Cell</th><td>One per month, focusable and named. The whole cell is the hover target, which is larger than any bar.</td></tr>
+        <tr><th>Bars</th><td>A <code>&lt;span&gt;</code> each. Length is <code>calc(var(--v) / var(--max) * 100%)</code>, thickness is capped at 24px, and one border-radius rounds the free end.</td></tr>
+        <tr><th>Tip values</th><td>A <code>&lt;b&gt;</code> inside the bar, placed past its end. Present when there is one series.</td></tr>
+        <tr><th>Tooltip</th><td>A box inside the cell, shown by the cell’s <code>:hover</code> or <code>:focus-visible</code>. No script positions it.</td></tr>
+        <tr><th>Table view</th><td>A <code>&lt;details&gt;</code> with a real table of the same data.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv"><tbody>
+        <tr><th>What the script does</th><td>It rounds the axis up to a clean maximum, then writes elements. It does no layout and draws nothing.</td></tr>
+        <tr><th>Chart types</th><td>The same elements serve all four. Direction flips the cells from columns to rows; layout decides whether the bars sit alone, side by side, or are stacked in a column that grows from the baseline.</td></tr>
+        <tr><th>Gap</th><td>A border in the surface color on each side of a bar, half the gap wide, leaves 2px between touching bars. A stack rounds only its last (top) segment.</td></tr>
+        <tr><th>Grow</th><td><code>@starting-style</code> starts each new bar at zero length and a transition grows it. It is off for reduced motion.</td></tr>
+        <tr><th>Resize</th><td>Nothing to do: lengths are percentages, so the chart follows its box.</td></tr>
+        <tr><th>Limits</th><td>It draws what is written. Negative values, a time axis, zoom, thousands of points, or exporting an image are what a library is for.</td></tr>
+        <tr><th>Weight</th><td>No library file. The CSS and the short script are what the Code tab shows.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Part</th><th>Does</th></tr></thead>
+        <tbody>
+        <tr><th>Structure</th><td>Each month is a focusable element with <code>role="img"</code> and a label that lists every value, for example “Jan: Email 42, Chat 28, Phone 18”. The tooltip is hidden from assistive technology, since the label already says it.</td></tr>
+        <tr><th>Focus</th><td>Tab moves from month to month. Focus shows the tooltip and a focus ring, and lifts the bars as hover does.</td></tr>
+        <tr><th>Table view</th><td>Every value in plain text, and the alternative for anyone who prefers it.</td></tr>
+        <tr><th>Switch</th><td>Radios in a fieldset with a legend. Arrow keys move between options.</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li>Orange and aqua are below 3:1 against white. Each series is named in the legend and every value is in the tooltip and the table, so no meaning rests on color alone.</li>
+      </ul>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

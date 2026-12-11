@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Observable Plot Bar Chart</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/charts/plot-bar-chart">
+
+<!-- ======================================================================
+     DEMO SOURCE. Observable Plot turns a list of marks into an SVG. The page owns the title, the legend, the type switch and the table, as on the other Charts pages.
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<figure class="pl" aria-labelledby="pl-title">
+  <header class="pl-head">
+    <div>
+      <h3 class="pl-title" id="pl-title">Tickets closed per month</h3>
+      <p class="pl-sub">Support team, January to June</p>
+    </div>
+    <fieldset class="pl-switch">
+      <legend class="sr-only">Chart type</legend>
+      <label><input type="radio" name="variant" value="column" checked><span>Column</span></label>
+      <label><input type="radio" name="variant" value="bar"><span>Bar</span></label>
+      <label><input type="radio" name="variant" value="grouped"><span>Grouped</span></label>
+      <label><input type="radio" name="variant" value="stacked"><span>Stacked</span></label>
+    </fieldset>
+  </header>
+
+  <ul class="pl-legend" id="pl-legend" hidden></ul>
+
+  <div class="pl-plot" id="pl-plot"></div>
+
+  <details class="pl-table">
+    <summary>View as table</summary>
+    <table id="pl-data"></table>
+  </details>
+</figure>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Surface and ink */
+  --pl-surface: light-dark(#ffffff, #191919);     /* Chart surface; also the 2px gap between touching bars */
+  --pl-ink: light-dark(#191919, #efefef);         /* Title, values. 17:1 light, 15:1 dark */
+  --pl-muted: light-dark(#666666, #9c9c9c);       /* Axis ticks, legend, subtitle. 5.7:1 light, 6.4:1 dark */
+  --pl-grid: light-dark(#e7e7e7, #303030);        /* Gridlines and baseline, hairline 1px, solid */
+  --pl-focus: light-dark(#0b5fc0, #7cb7ff);       /* Focus ring */
+
+  /* @group Series (categorical slots 1 to 3, validated for color-blind separation) */
+  --pl-series-1: light-dark(#257de0, #338ced);    /* Blue: the single series, then Email */
+  --pl-series-2: light-dark(#f47230, #e76624);    /* Orange: Chat. Under 3:1 on white, so every value is also in the tooltip and table */
+  --pl-series-3: light-dark(#00b894, #00a888);    /* Aqua: Phone. Same relief as orange */
+
+  /* @group Marks */
+  --pl-bar-max: 24px;                             /* Thickest a bar may be; the rest of the band stays empty */
+  --pl-bar-radius: 4px;                           /* Rounding of the end away from the baseline; the base is square */
+  --pl-gap: 2px;                                  /* Surface-colored gap between touching bars and stacked segments */
+
+  /* @group Tooltip */
+  --pl-tip-bg: light-dark(#ffffff, #262626);      /* Tooltip surface */
+  --pl-tip-ring: light-dark(rgb(11 11 11 / .10), rgb(255 255 255 / .12)); /* Hairline around the tooltip */
+}
+
+/* ---- Component ---- */
+.pl { max-width: 640px; margin: 0 auto; font: 14px / 1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--pl-ink); }
+.pl-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px; }
+.pl-title { margin: 0; font-size: 16px; font-weight: 600; }
+.pl-sub { margin: 2px 0 0; font-size: 13px; color: var(--pl-muted); }
+
+/* The type switch: plain radios, the chosen one underlined */
+.pl-switch { display: flex; gap: 2px; margin: 0; padding: 0; border: 0; font-size: 13px; }
+.pl-switch label { cursor: pointer; }
+.pl-switch input { position: absolute; opacity: 0; pointer-events: none; }
+.pl-switch span { display: block; padding: 3px 8px; border-radius: 6px; color: var(--pl-muted); }
+.pl-switch label:hover span { color: var(--pl-ink); }
+.pl-switch input:checked + span { color: var(--pl-ink); text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+.pl-switch input:focus-visible + span { outline: 2px solid var(--pl-focus); }
+
+/* A legend only for two or more series; the swatch mirrors the mark (a small rectangle) */
+.pl-legend { gap: 16px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--pl-muted); }
+.pl-legend:not([hidden]) { display: flex; }
+.pl-legend li { display: flex; align-items: center; gap: 6px; }
+.pl-legend i { width: 10px; height: 10px; border-radius: 2px; background: var(--swatch); }
+
+.pl-table { margin-top: 8px; font-size: 13px; color: var(--pl-muted); }
+.pl-table summary { width: fit-content; cursor: pointer; border-radius: 4px; }
+.pl-table summary:focus-visible { outline: 2px solid var(--pl-focus); outline-offset: 2px; }
+.pl-table table { margin-top: 8px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.pl-table th, .pl-table td { padding: 3px 24px 3px 0; text-align: left; font-weight: 400; }
+.pl-table td { color: var(--pl-ink); }
+.pl-table thead th { color: var(--pl-muted); border-bottom: 1px solid var(--pl-grid); }
+
+/* ---- Plot returns an SVG; its colors are plain CSS ---- */
+.pl-plot { position: relative; height: 300px; margin-top: 12px; }
+.pl-plot svg { display: block; max-width: 100%; --plot-background: var(--pl-tip-bg); }   /* the tip's fill comes from this variable */
+.pl-plot [aria-label="tip"] { stroke: var(--pl-tip-ring); }
+.pl-plot [aria-label="tip"] text { fill: var(--pl-ink); }
+
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; padding: 24px 20px; background: var(--pl-surface); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+
+<script type="text/plain" data-demo="js">
+// ---- Data and helpers: the same on every Charts page, so the libraries compare like for like ----
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+const CHANNELS = [
+  { name: 'Email', values: [42, 38, 51, 47, 60, 55] },
+  { name: 'Chat',  values: [28, 35, 40, 52, 58, 66] },
+  { name: 'Phone', values: [18, 16, 14, 15, 12, 10] },
+];
+const TOTAL = { name: 'Tickets closed', values: MONTHS.map((_, i) => CHANNELS.reduce((sum, c) => sum + c.values[i], 0)) };
+
+// One entry per chart type: which series, which way the bars run, and whether they stack.
+const VARIANTS = {
+  column:  { series: [TOTAL],  horizontal: false, stacked: false, label: 'Column chart' },
+  bar:     { series: [TOTAL],  horizontal: true,  stacked: false, label: 'Bar chart' },
+  grouped: { series: CHANNELS, horizontal: false, stacked: false, label: 'Grouped column chart' },
+  stacked: { series: CHANNELS, horizontal: false, stacked: true,  label: 'Stacked column chart' },
+};
+
+const $ = (id) => document.getElementById(id);
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const seriesVar = (i) => `var(--pl-series-${i + 1})`;
+
+/** Legend: one series needs none, because the title already says what it is. Names are data, so textContent, never markup. */
+function renderLegend(v) {
+  const legend = $('pl-legend');
+  legend.hidden = v.series.length < 2;
+  legend.replaceChildren(...v.series.map((s, i) => {
+    const li = document.createElement('li'), swatch = document.createElement('i');
+    swatch.style.setProperty('--swatch', seriesVar(i));
+    li.append(swatch, s.name);
+    return li;
+  }));
+}
+
+/** Table view: every number in the chart, readable without hovering. */
+function renderTable(v) {
+  const head = ['Month', ...v.series.map((s) => s.name), ...(v.stacked ? ['Total'] : [])];
+  const rows = MONTHS.map((m, i) => {
+    const cells = v.series.map((s) => s.values[i]);
+    return [m, ...cells, ...(v.stacked ? [cells.reduce((a, b) => a + b, 0)] : [])];
+  });
+  const cell = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+  const tr = (tag, cells) => { const row = document.createElement('tr'); row.append(...cells.map((c, j) => cell(j === 0 ? 'th' : tag, c))); return row; };
+  const thead = document.createElement('thead'), tbody = document.createElement('tbody');
+  thead.append(tr('th', head));
+  tbody.append(...rows.map((r) => tr('td', r)));
+  $('pl-data').replaceChildren(thead, tbody);
+}
+
+/** The chart's accessible name, kept in step with the chosen type. */
+const chartName = (v) => `${v.label}: ${$('pl-title').textContent}. The same numbers are in the table below.`;
+
+/** Draw the first type now and a new one whenever the switch changes: draw(key, variant). */
+function onVariant(draw) {
+  const go = (key) => { const v = VARIANTS[key]; renderLegend(v); renderTable(v); draw(key, v); };
+  for (const radio of document.querySelectorAll('input[name=variant]')) radio.addEventListener('change', () => go(radio.value));
+  go('column');
+}
+
+// ---- Observable Plot: describe marks, get an SVG back ----
+const plot = $('pl-plot');
+const R = 4, GAP = 2, MAX_BAR = 24;
+const M = { top: 20, right: 28, bottom: 28, left: 36 };
+
+/** Width of one band of a Plot band scale: Plot spaces them like d3: step = extent / (n + padding). */
+const bandwidth = (extent, n, padding) => (extent / (n + padding)) * (1 - padding);
+const inset = (band, thick) => Math.max(0, (band - thick) / 2);   // trim a band down to a bar of `thick` pixels
+
+function draw(key, v) {
+  const width = plot.clientWidth, height = plot.clientHeight, horizontal = v.horizontal;
+  const names = v.series.map((s) => s.name), last = v.series.length - 1;
+  const rows = v.series.flatMap((s, i) => MONTHS.map((month, j) => ({ month, series: s.name, i, value: s.values[j] })));
+  // The text of the tooltip: month on the first line, then value and series.
+  // Every month scale gets an explicit domain: Plot sorts a text domain alphabetically (Apr, Feb, Jan...).
+  const title = (d) => `${d.month}\n${d.value} ${d.series}`;
+  const along = horizontal ? height - M.top - M.bottom : width - M.left - M.right;   // length of the month axis
+
+  // Corners: Plot names them by the bar's ends. The free end is x2 for a bar and y2 for a column.
+  const free = horizontal ? { rx2y1: R, rx2y2: R } : { rx1y2: R, rx2y2: R };
+  const gridMark = horizontal ? Plot.gridX : Plot.gridY, ruleMark = horizontal ? Plot.ruleX : Plot.ruleY;
+  const common = [gridMark({ stroke: 'var(--pl-grid)', strokeOpacity: 1, ticks: 5 }), ruleMark([0], { stroke: 'var(--pl-grid)' })];
+  const across = horizontal ? 'y' : 'x', along2 = horizontal ? 'x' : 'y';   // which channel is the month, which the value
+  const insetsFor = (band, thick) => horizontal ? { insetTop: inset(band, thick), insetBottom: inset(band, thick) } : { insetLeft: inset(band, thick), insetRight: inset(band, thick) };
+
+  let marks, scales = {};
+  if (v.stacked) {
+    // Plot stacks by itself, but one mark cannot round only its top segment. So the stack is added up here
+    // and each series gets a mark of its own; only the last one has rounded corners.
+    const bw = bandwidth(along, 6, 0.2), thick = Math.min(MAX_BAR, bw);
+    const running = MONTHS.map(() => 0);
+    marks = [...common, ...v.series.map((s, i) => {
+      const data = MONTHS.map((month, j) => { const lo = running[j]; running[j] += s.values[j]; return { month, series: s.name, value: s.values[j], lo, hi: running[j] }; });
+      return Plot.barY(data, { x: 'month', y1: 'lo', y2: 'hi', fill: seriesVar(i), title, tip: true,
+        ...insetsFor(bw, thick), insetTop: i < last ? GAP / 2 : 0, insetBottom: i > 0 ? GAP / 2 : 0, ...(i === last ? free : {}) });
+    })];
+    scales = { x: { domain: MONTHS, padding: 0.2, label: null, tickSize: 0 }, y: { label: null, tickSize: 0, ticks: 5, nice: true } };
+  } else if (v.series.length > 1) {
+    // Grouped: Plot's way is facets. Months are the outer facet (fx); the series sit side by side inside each.
+    const outer = bandwidth(along, 6, 0.3), each = outer / 3, thick = Math.min(MAX_BAR, each - GAP);
+    marks = [...common, Plot.barY(rows, { fx: 'month', x: 'series', y: 'value', fill: 'series', title, tip: true, ...insetsFor(each, thick), ...free })];
+    scales = { fx: { domain: MONTHS, padding: 0.3, label: null, tickSize: 0, axis: 'bottom' }, x: { axis: null, padding: 0, domain: names }, y: { label: null, tickSize: 0, ticks: 5, nice: true } };
+  } else {
+    // One series: a bar mark plus a text mark for the value at each tip.
+    const bw = bandwidth(along, 6, 0.2), thick = Math.min(MAX_BAR, bw);
+    const bar = horizontal ? Plot.barX : Plot.barY, text = horizontal ? { textAnchor: 'start', dx: 6 } : { lineAnchor: 'bottom', dy: -6 };
+    marks = [...common,
+      bar(rows, { [across]: 'month', [along2]: 'value', fill: 'series', title, tip: true, ...insetsFor(bw, thick), ...free }),
+      Plot.text(rows, { [across]: 'month', [along2]: 'value', text: 'value', fill: 'var(--pl-ink)', fontWeight: 600, ...text })];
+    scales = horizontal ? { y: { domain: MONTHS, padding: 0.2, label: null, tickSize: 0 }, x: { label: null, tickSize: 0, ticks: 5, nice: true } }
+                        : { x: { domain: MONTHS, padding: 0.2, label: null, tickSize: 0 }, y: { label: null, tickSize: 0, ticks: 5, nice: true } };
+  }
+
+  const chart = Plot.plot({
+    width, height, marginTop: M.top, marginBottom: M.bottom, marginLeft: M.left, marginRight: horizontal ? M.right : 4,
+    style: { background: 'transparent', color: 'var(--pl-muted)', fontSize: '12px', overflow: 'visible' },
+    color: { domain: names, range: names.map((_, i) => seriesVar(i)) },   // series name to token, in fixed order
+    ...scales,
+    marks,
+  });
+  chart.setAttribute('role', 'img');
+  chart.setAttribute('aria-label', chartName(v));
+  plot.replaceChildren(chart);
+}
+
+onVariant(draw);
+new ResizeObserver(() => { const r = document.querySelector('input[name=variant]:checked'); if (r) draw(r.value, VARIANTS[r.value]); }).observe(plot);
+</script>
+
+<script type="text/plain" data-demo="pin">
+{
+  // Move a pointer over the Apr column, as a hover would.
+  setTimeout(() => {
+    const svg = document.querySelector('.pl-plot svg'), r = svg.getBoundingClientRect();
+    const at = { clientX: r.left + 36 + (r.width - 40) * (3.5 / 6), clientY: r.top + 150, bubbles: true, pointerType: 'mouse' };
+    svg.dispatchEvent(new PointerEvent('pointerenter', at));
+    svg.dispatchEvent(new PointerEvent('pointermove', at));
+  }, 300);
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="480" data-hint="Hover a bar for its value. Switch the chart type, then open “View as table”."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv"><tbody>
+        <tr><th>Plot</th><td>One call, <code>Plot.plot({ marks })</code>, returns an <code>&lt;svg&gt;</code>. The page puts it in a box and replaces it on every change.</td></tr>
+        <tr><th>Marks</th><td>Each layer is a mark: gridlines, a baseline rule, the bars, the value text. A mark is data plus the columns that drive it.</td></tr>
+        <tr><th>Scales</th><td>Built from the marks. The color scale maps each series name to a token, in a fixed order.</td></tr>
+        <tr><th>Bars</th><td><code>barY</code> for columns and <code>barX</code> for bars. Insets trim each slot to at most 24px. The free end is rounded with per-corner radii.</td></tr>
+        <tr><th>Tip values</th><td>A text mark at the end of each bar when there is one series.</td></tr>
+        <tr><th>Gridlines</th><td>Hairline, solid, one step off the surface. Only the value axis has them.</td></tr>
+        <tr><th>Tooltip</th><td>The <code>tip</code> option adds a tip mark that follows the pointer. Its text comes from a title column.</td></tr>
+        <tr><th>Table view</th><td>A <code>&lt;details&gt;</code> with a real table of the same data.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv"><tbody>
+        <tr><th>Chart types</th><td>Column and bar are <code>barY</code> and <code>barX</code>. Grouped uses facets: months are the outer facet and the series sit side by side inside each. A <code>barY</code> given a single <code>y</code> stacks by itself; this page adds the stack up by hand so only the top segment gets rounded corners.</td></tr>
+        <tr><th>Corners</th><td>Plot’s docs list a radius for each corner, such as <code>rx1y2</code> and <code>rx2y2</code>, since version 0.6.16.</td></tr>
+        <tr><th>Bar width</th><td>Plot sizes bars to fill their band. The 24px cap comes from insets the page computes from the plot’s width, which is why the page needs to know it.</td></tr>
+        <tr><th>Colors</th><td>Fills and strokes are CSS color strings, so <code>var(--token)</code> works and no color is resolved in script. The page gives the color scale a range of those strings.</td></tr>
+        <tr><th>Motion</th><td>None. Plot’s docs say it does not animate transitions between views, and a change re-renders the whole plot.</td></tr>
+        <tr><th>Resize</th><td>Plot takes a fixed width. A <code>ResizeObserver</code> draws again at the new size.</td></tr>
+        <tr><th>Weight</th><td>About 212 KB, plus the 281 KB D3 it needs: 492 KB (162 KB gzipped) together. Plot’s UMD build reads the global <code>d3</code>, so both files load.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Part</th><th>Does</th></tr></thead>
+        <tbody>
+        <tr><th>Structure</th><td>Plot returns an SVG. The page gives it <code>role="img"</code> and a label; the marks inside are then presentational.</td></tr>
+        <tr><th>Tooltip</th><td>Follows the pointer. The tip mark takes no keyboard focus, so a keyboard user gets the numbers from the table.</td></tr>
+        <tr><th>Table view</th><td>The real alternative: every value, in plain text.</td></tr>
+        <tr><th>Switch</th><td>Radios in a fieldset with a legend. Arrow keys move between options.</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li>Orange and aqua are below 3:1 against white. Each series is named in the legend and every value is in the tooltip and the table, so no meaning rests on color alone.</li>
+        <li>Plot is the shortest code of the libraries here. What it leaves to the page is the legend, the table and the keyboard.</li>
+      </ul>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

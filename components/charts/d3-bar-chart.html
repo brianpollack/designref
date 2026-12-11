@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>D3 Bar Chart</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/charts/d3-bar-chart">
+
+<!-- ======================================================================
+     DEMO SOURCE. D3 supplies scales, axes and shapes, and the page draws the bars itself in SVG. Every part is an element the stylesheet can reach.
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<figure class="d3" aria-labelledby="d3-title">
+  <header class="d3-head">
+    <div>
+      <h3 class="d3-title" id="d3-title">Tickets closed per month</h3>
+      <p class="d3-sub">Support team, January to June</p>
+    </div>
+    <fieldset class="d3-switch">
+      <legend class="sr-only">Chart type</legend>
+      <label><input type="radio" name="variant" value="column" checked><span>Column</span></label>
+      <label><input type="radio" name="variant" value="bar"><span>Bar</span></label>
+      <label><input type="radio" name="variant" value="grouped"><span>Grouped</span></label>
+      <label><input type="radio" name="variant" value="stacked"><span>Stacked</span></label>
+    </fieldset>
+  </header>
+
+  <ul class="d3-legend" id="d3-legend" hidden></ul>
+
+  <div class="d3-plot" id="d3-plot">
+    <div class="d3-tip" id="d3-tip" hidden></div>
+  </div>
+
+  <details class="d3-table">
+    <summary>View as table</summary>
+    <table id="d3-data"></table>
+  </details>
+</figure>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Surface and ink */
+  --d3-surface: light-dark(#ffffff, #191919);     /* Chart surface; also the 2px gap between touching bars */
+  --d3-ink: light-dark(#191919, #efefef);         /* Title, values. 17:1 light, 15:1 dark */
+  --d3-muted: light-dark(#666666, #9c9c9c);       /* Axis ticks, legend, subtitle. 5.7:1 light, 6.4:1 dark */
+  --d3-grid: light-dark(#e7e7e7, #303030);        /* Gridlines and baseline, hairline 1px, solid */
+  --d3-focus: light-dark(#0b5fc0, #7cb7ff);       /* Focus ring */
+
+  /* @group Series (categorical slots 1 to 3, validated for color-blind separation) */
+  --d3-series-1: light-dark(#257de0, #338ced);    /* Blue: the single series, then Email */
+  --d3-series-2: light-dark(#f47230, #e76624);    /* Orange: Chat. Under 3:1 on white, so every value is also in the tooltip and table */
+  --d3-series-3: light-dark(#00b894, #00a888);    /* Aqua: Phone. Same relief as orange */
+
+  /* @group Marks */
+  --d3-bar-max: 24px;                             /* Thickest a bar may be; the rest of the band stays empty */
+  --d3-bar-radius: 4px;                           /* Rounding of the end away from the baseline; the base is square */
+  --d3-gap: 2px;                                  /* Surface-colored gap between touching bars and stacked segments */
+
+  /* @group Tooltip */
+  --d3-tip-bg: light-dark(#ffffff, #262626);      /* Tooltip surface */
+  --d3-tip-ring: light-dark(rgb(11 11 11 / .10), rgb(255 255 255 / .12)); /* Hairline around the tooltip */
+}
+
+/* ---- Component ---- */
+.d3 { max-width: 640px; margin: 0 auto; font: 14px / 1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--d3-ink); }
+.d3-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px; }
+.d3-title { margin: 0; font-size: 16px; font-weight: 600; }
+.d3-sub { margin: 2px 0 0; font-size: 13px; color: var(--d3-muted); }
+
+/* The type switch: plain radios, the chosen one underlined */
+.d3-switch { display: flex; gap: 2px; margin: 0; padding: 0; border: 0; font-size: 13px; }
+.d3-switch label { cursor: pointer; }
+.d3-switch input { position: absolute; opacity: 0; pointer-events: none; }
+.d3-switch span { display: block; padding: 3px 8px; border-radius: 6px; color: var(--d3-muted); }
+.d3-switch label:hover span { color: var(--d3-ink); }
+.d3-switch input:checked + span { color: var(--d3-ink); text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+.d3-switch input:focus-visible + span { outline: 2px solid var(--d3-focus); }
+
+/* A legend only for two or more series; the swatch mirrors the mark (a small rectangle) */
+.d3-legend { gap: 16px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--d3-muted); }
+.d3-legend:not([hidden]) { display: flex; }
+.d3-legend li { display: flex; align-items: center; gap: 6px; }
+.d3-legend i { width: 10px; height: 10px; border-radius: 2px; background: var(--swatch); }
+
+.d3-table { margin-top: 8px; font-size: 13px; color: var(--d3-muted); }
+.d3-table summary { width: fit-content; cursor: pointer; border-radius: 4px; }
+.d3-table summary:focus-visible { outline: 2px solid var(--d3-focus); outline-offset: 2px; }
+.d3-table table { margin-top: 8px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.d3-table th, .d3-table td { padding: 3px 24px 3px 0; text-align: left; font-weight: 400; }
+.d3-table td { color: var(--d3-ink); }
+.d3-table thead th { color: var(--d3-muted); border-bottom: 1px solid var(--d3-grid); }
+
+/* ---- D3 draws SVG, so every color is plain CSS ---- */
+.d3-plot svg { display: block; overflow: visible; }
+.d3-axis text { fill: var(--d3-muted); font-size: 12px; }
+.d3-axis line, .d3-axis .domain { stroke: var(--d3-grid); }
+.d3-bar { fill: var(--c); }
+.d3-band:hover .d3-bar, .d3-band:focus-visible .d3-bar { fill: color-mix(in oklab, var(--c), var(--d3-ink) 18%); }   /* the bar lifts on hover and focus */
+.d3-band { outline: none; }
+.d3-hit { fill: transparent; }                                       /* the whole category band is the target, not just the bar */
+.d3-band:focus-visible .d3-hit { stroke: var(--d3-focus); stroke-width: 2; rx: 4; }
+.d3-value { fill: var(--d3-ink); font-size: 12px; font-weight: 600; }
+
+.d3-plot { position: relative; height: 300px; margin-top: 12px; }
+
+/* Tooltip: one box per category, the value first and the series name second */
+.d3-tip { position: absolute; z-index: 1; pointer-events: none; padding: 8px 10px; border-radius: 6px; background: var(--d3-tip-bg); border: 1px solid var(--d3-tip-ring); font-size: 13px; white-space: nowrap; }
+.d3-tip[hidden] { display: none; }
+.d3-tip-title { color: var(--d3-muted); }
+.d3-tip-row { display: flex; align-items: center; gap: 8px; margin-top: 3px; }
+.d3-tip-row i { width: 10px; height: 3px; background: var(--c); }   /* a short key line, not a box */
+.d3-tip-row b { font-weight: 600; color: var(--d3-ink); }
+.d3-tip-row span { color: var(--d3-muted); }
+
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; padding: 24px 20px; background: var(--d3-surface); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+
+<script type="text/plain" data-demo="js">
+// ---- Data and helpers: the same on every Charts page, so the libraries compare like for like ----
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+const CHANNELS = [
+  { name: 'Email', values: [42, 38, 51, 47, 60, 55] },
+  { name: 'Chat',  values: [28, 35, 40, 52, 58, 66] },
+  { name: 'Phone', values: [18, 16, 14, 15, 12, 10] },
+];
+const TOTAL = { name: 'Tickets closed', values: MONTHS.map((_, i) => CHANNELS.reduce((sum, c) => sum + c.values[i], 0)) };
+
+// One entry per chart type: which series, which way the bars run, and whether they stack.
+const VARIANTS = {
+  column:  { series: [TOTAL],  horizontal: false, stacked: false, label: 'Column chart' },
+  bar:     { series: [TOTAL],  horizontal: true,  stacked: false, label: 'Bar chart' },
+  grouped: { series: CHANNELS, horizontal: false, stacked: false, label: 'Grouped column chart' },
+  stacked: { series: CHANNELS, horizontal: false, stacked: true,  label: 'Stacked column chart' },
+};
+
+const $ = (id) => document.getElementById(id);
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const seriesVar = (i) => `var(--d3-series-${i + 1})`;
+
+/** Legend: one series needs none, because the title already says what it is. Names are data, so textContent, never markup. */
+function renderLegend(v) {
+  const legend = $('d3-legend');
+  legend.hidden = v.series.length < 2;
+  legend.replaceChildren(...v.series.map((s, i) => {
+    const li = document.createElement('li'), swatch = document.createElement('i');
+    swatch.style.setProperty('--swatch', seriesVar(i));
+    li.append(swatch, s.name);
+    return li;
+  }));
+}
+
+/** Table view: every number in the chart, readable without hovering. */
+function renderTable(v) {
+  const head = ['Month', ...v.series.map((s) => s.name), ...(v.stacked ? ['Total'] : [])];
+  const rows = MONTHS.map((m, i) => {
+    const cells = v.series.map((s) => s.values[i]);
+    return [m, ...cells, ...(v.stacked ? [cells.reduce((a, b) => a + b, 0)] : [])];
+  });
+  const cell = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+  const tr = (tag, cells) => { const row = document.createElement('tr'); row.append(...cells.map((c, j) => cell(j === 0 ? 'th' : tag, c))); return row; };
+  const thead = document.createElement('thead'), tbody = document.createElement('tbody');
+  thead.append(tr('th', head));
+  tbody.append(...rows.map((r) => tr('td', r)));
+  $('d3-data').replaceChildren(thead, tbody);
+}
+
+/** The chart's accessible name, kept in step with the chosen type. */
+const chartName = (v) => `${v.label}: ${$('d3-title').textContent}. The same numbers are in the table below.`;
+
+/** Draw the first type now and a new one whenever the switch changes: draw(key, variant). */
+function onVariant(draw) {
+  const go = (key) => { const v = VARIANTS[key]; renderLegend(v); renderTable(v); draw(key, v); };
+  for (const radio of document.querySelectorAll('input[name=variant]')) radio.addEventListener('change', () => go(radio.value));
+  go('column');
+}
+
+// ---- D3: scales, axes and shapes; the page draws the bars ----
+const plot = $('d3-plot'), tip = $('d3-tip');
+const GAP = 2, MAX_BAR = 24, RADIUS = 4;
+const M = { top: 20, right: 28, bottom: 28, left: 36 };   // room for axis labels and the tip values
+
+/** A bar as an SVG path, with only the end away from the baseline rounded. */
+function barPath(x, y, w, h, rounded, horizontal) {
+  if (horizontal) {
+    const r = rounded ? Math.max(0, Math.min(RADIUS, h / 2, w)) : 0;
+    return `M${x},${y}H${x + w - r}a${r},${r} 0 0 1 ${r},${r}V${y + h - r}a${r},${r} 0 0 1 ${-r},${r}H${x}Z`;
+  }
+  const r = rounded ? Math.max(0, Math.min(RADIUS, w / 2, h)) : 0;
+  return `M${x},${y + h}V${y + r}a${r},${r} 0 0 1 ${r},${-r}H${x + w - r}a${r},${r} 0 0 1 ${r},${r}V${y + h}Z`;
+}
+
+/** Fill the tooltip for one category (textContent only: names are data) and place it at (x, y) in the plot:
+ *  centered above that point for columns, to the right of it and centered for bars. */
+function showTip(v, m, x, y) {
+  const j = MONTHS.indexOf(m);
+  const title = Object.assign(document.createElement('div'), { className: 'd3-tip-title', textContent: m });
+  const rows = v.series.map((s, i) => {
+    const row = document.createElement('div'), key = document.createElement('i'), val = document.createElement('b'), name = document.createElement('span');
+    row.className = 'd3-tip-row'; key.style.setProperty('--c', seriesVar(i));
+    val.textContent = s.values[j]; name.textContent = s.name;
+    row.append(key, val, name);
+    return row;
+  });
+  tip.replaceChildren(title, ...rows);
+  tip.hidden = false;
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  const left = v.horizontal ? x : x - w / 2, top = v.horizontal ? y - h / 2 : y - h;
+  tip.style.left = Math.max(0, Math.min(plot.clientWidth - w, left)) + 'px';   // keep it inside the plot
+  tip.style.top = Math.max(0, Math.min(plot.clientHeight - h, top)) + 'px';
+}
+
+function draw(key, v) {
+  const W = plot.clientWidth, H = plot.clientHeight, horizontal = v.horizontal;
+  const right = horizontal ? M.right : 4;   // the right margin is for tip values on bars
+  const names = v.series.map((s) => s.name);
+  const sums = MONTHS.map((_, j) => v.series.reduce((sum, s) => sum + s.values[j], 0));
+  const top = v.stacked ? d3.max(sums) : d3.max(v.series, (s) => d3.max(s.values));
+
+  // The value scale runs along the bars; the band scale gives each month a slot; a second band splits a slot between series.
+  const value = d3.scaleLinear().domain([0, top]).nice().range(horizontal ? [M.left, W - right] : [H - M.bottom, M.top]);
+  const slot = d3.scaleBand(MONTHS, horizontal ? [M.top, H - M.bottom] : [M.left, W - right]).padding(0.2);
+  const inner = d3.scaleBand(names, [0, slot.bandwidth()]);
+  const thick = Math.min(MAX_BAR, (v.stacked || v.series.length === 1 ? slot.bandwidth() : inner.bandwidth()) - (v.stacked ? 0 : GAP));
+
+  const svg = d3.select(plot).selectAll('svg').data([0]).join('svg').attr('width', W).attr('height', H)
+    .attr('role', 'group').attr('aria-label', chartName(v));
+  svg.selectAll('*').remove();
+  tip.hidden = true;
+
+  // Axes. A negative tick size stretches each tick across the plot, which makes the gridlines.
+  const spanX = W - M.left - right, spanY = H - M.top - M.bottom;   // the plot area in pixels
+  const gridLength = horizontal ? spanY : spanX;
+  svg.append('g').attr('class', 'd3-axis')
+    .attr('transform', horizontal ? `translate(0,${H - M.bottom})` : `translate(${M.left},0)`)
+    .call((horizontal ? d3.axisBottom(value) : d3.axisLeft(value)).ticks(5).tickSize(-gridLength).tickPadding(8))
+    .call((g) => g.select('.domain').remove());
+  svg.append('g').attr('class', 'd3-axis')
+    .attr('transform', horizontal ? `translate(${M.left},0)` : `translate(0,${H - M.bottom})`)
+    .call((horizontal ? d3.axisLeft(slot) : d3.axisBottom(slot)).tickSize(0).tickPadding(10));
+
+  // One group per month: a focusable, named hit area plus its bars. Name and hit area are what make it keyboard-usable.
+  const bands = svg.append('g').selectAll('g').data(MONTHS).join('g').attr('class', 'd3-band')
+    .attr('tabindex', 0).attr('role', 'img')
+    .attr('aria-label', (m, j) => `${m}: ${v.series.map((s) => `${s.name} ${s.values[j]}`).join(', ')}`);
+  const pad = (slot.step() - slot.bandwidth()) / 2;
+  bands.append('rect').attr('class', 'd3-hit')
+    .attr(horizontal ? 'y' : 'x', (m) => slot(m) - pad).attr(horizontal ? 'height' : 'width', slot.step())
+    .attr(horizontal ? 'x' : 'y', horizontal ? M.left : M.top).attr(horizontal ? 'width' : 'height', horizontal ? spanX : spanY);
+
+  // Each bar is {lo, hi} along the value axis. In a stack they chain; otherwise they start at zero.
+  const bars = (m, j) => {
+    let lo = 0;
+    return v.series.map((s, i) => {
+      const bar = { i, from: v.stacked ? lo : 0, to: (v.stacked ? lo : 0) + s.values[j], top: !v.stacked || i === v.series.length - 1 };
+      lo = bar.to;
+      return bar;
+    });
+  };
+  /** Geometry of a bar when its length is scaled by k (0 to 1), so one function draws every frame of the grow. */
+  const geometry = (m, b, k) => {
+    const across = slot(m) + (v.stacked ? (slot.bandwidth() - thick) / 2 : inner(names[b.i]) + (inner.bandwidth() - thick) / 2);
+    const a = value(b.from * k), z = value(b.to * k);                 // pixel ends along the value axis
+    const half = GAP / 2, chained = v.stacked;
+    return horizontal
+      ? { x: a + (chained && b.i > 0 ? half : 0), y: across, w: z - a - (chained && b.i > 0 ? half : 0) - (chained && !b.top ? half : 0), h: thick }
+      : { x: across, y: z + (chained && !b.top ? half : 0), w: thick, h: a - z - (chained && !b.top ? half : 0) - (chained && b.i > 0 ? half : 0) };
+  };
+  const path = (m, b, k) => { const g = geometry(m, b, k); return barPath(g.x, g.y, g.w, g.h, b.top, horizontal); };
+
+  const paths = bands.selectAll('path').data((m, j) => bars(m, j).map((b) => ({ m, b }))).join('path')
+    .attr('class', 'd3-bar').style('--c', (d) => seriesVar(d.b.i))
+    .attr('d', (d) => path(d.m, d.b, reduceMotion ? 1 : 0));
+  if (!reduceMotion) {
+    paths.transition().duration(400).ease(d3.easeCubicOut).attrTween('d', (d) => (t) => path(d.m, d.b, t));
+  }
+
+  // Tip values for one series only; with several, the tooltip and table carry the numbers.
+  if (v.series.length === 1) {
+    svg.append('g').selectAll('text').data(MONTHS).join('text').attr('class', 'd3-value')
+      .text((m, j) => v.series[0].values[j])
+      .attr(horizontal ? 'x' : 'y', (m, j) => value(v.series[0].values[j]) + (horizontal ? 6 : -6))
+      .attr(horizontal ? 'y' : 'x', (m) => slot(m) + slot.bandwidth() / 2)
+      .attr('text-anchor', horizontal ? 'start' : 'middle').attr('dominant-baseline', horizontal ? 'middle' : 'auto');
+  }
+
+  // Hover and focus show the same tooltip, anchored to the end of the tallest bar in the band.
+  const anchor = (m, j) => { const e = value(v.stacked ? sums[j] : d3.max(v.series, (s) => s.values[j])); const c = slot(m) + slot.bandwidth() / 2; return horizontal ? [e + 40, c] : [c, e - 26]; };   // clear of the tip value past the bar end
+  bands.on('pointerenter focus', (event, m) => { const j = MONTHS.indexOf(m); const [x, y] = anchor(m, j); showTip(v, m, x, y); })
+    .on('pointerleave blur', () => { tip.hidden = true; });
+}
+
+onVariant(draw);
+new ResizeObserver(() => { const r = document.querySelector('input[name=variant]:checked'); if (r) draw(r.value, VARIANTS[r.value]); }).observe(plot);
+</script>
+
+<script type="text/plain" data-demo="pin">
+{
+  // Show the tooltip for Apr, as a pointer would.
+  setTimeout(() => document.querySelectorAll('.d3-band')[3].dispatchEvent(new PointerEvent('pointerenter')), 700);
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="480" data-hint="Hover a bar for its value. Switch the chart type, then open “View as table”."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv"><tbody>
+        <tr><th>SVG</th><td>One <code>&lt;svg&gt;</code> sized to its container. Everything in it is a plain element, so colors, hover and focus are ordinary CSS.</td></tr>
+        <tr><th>Scales</th><td>A linear scale turns values into pixels along the bars. A band scale gives each month a slot, and a second band splits a slot between series.</td></tr>
+        <tr><th>Axes</th><td><code>d3.axisLeft</code> and <code>d3.axisBottom</code> write the ticks and labels. A negative tick size stretches the value axis ticks across the plot; those are the gridlines.</td></tr>
+        <tr><th>Bars</th><td>A <code>&lt;path&gt;</code> each, not a <code>&lt;rect&gt;</code>, because a rectangle cannot round two corners only. At most 24px thick, 4px round at the free end, with a 2px gap.</td></tr>
+        <tr><th>Band</th><td>One group per month holding its bars and an invisible rectangle over the whole slot. The group is focusable and named; the rectangle is the hover target.</td></tr>
+        <tr><th>Tip values</th><td>Text at the end of each bar when there is one series.</td></tr>
+        <tr><th>Gridlines</th><td>Hairline, solid, one step off the surface. Only the value axis has them.</td></tr>
+        <tr><th>Tooltip</th><td>An HTML box placed by the script, filled with <code>textContent</code> and kept inside the plot. It shows on hover and on focus.</td></tr>
+        <tr><th>Table view</th><td>A <code>&lt;details&gt;</code> with a real table of the same data.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv"><tbody>
+        <tr><th>No chart type</th><td>D3 has no “bar chart”. It gives scales, axes and shapes; this page draws four chart types with one function. <code>d3.stack()</code> computes stack ranges, and the page adds them by hand to keep one code path for every type.</td></tr>
+        <tr><th>Drawing</th><td>Each change clears the SVG and draws again. A selection <code>join</code> would update elements in place, which matters for live data and costs more code.</td></tr>
+        <tr><th>Grow</th><td>A transition per bar, with <code>attrTween</code> building the path for each frame from a length between 0 and 1. It is off for reduced motion.</td></tr>
+        <tr><th>Resize</th><td>D3 does not watch the container. A <code>ResizeObserver</code> draws again at the new size.</td></tr>
+        <tr><th>Colors</th><td>Fills are CSS: each bar sets one custom property and the stylesheet does the rest, including the hover tint. No color is resolved in script.</td></tr>
+        <tr><th>Weight</th><td>About 281 KB (93 KB gzipped) for the whole library. D3 is built from modules, so a bundler can keep only the scale, axis, selection and transition parts.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Part</th><th>Does</th></tr></thead>
+        <tbody>
+        <tr><th>Structure</th><td>Text is real SVG text. Each month is a focusable group with <code>role="img"</code> and a label that lists every value, for example “Jan: Email 42, Chat 28, Phone 18”.</td></tr>
+        <tr><th>Focus</th><td>Tab moves from month to month. Focus shows the tooltip and a focus ring on the band, and lifts the bars as hover does.</td></tr>
+        <tr><th>Table view</th><td>Every value in plain text, and the alternative for anyone who prefers it.</td></tr>
+        <tr><th>Switch</th><td>Radios in a fieldset with a legend. Arrow keys move between options.</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li>Orange and aqua are below 3:1 against white. Each series is named in the legend and every value is in the tooltip and the table, so no meaning rests on color alone.</li>
+        <li>With the CSS version, this is one of two pages here with a stop for every category. It is also the one that took the most code to write.</li>
+      </ul>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

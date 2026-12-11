@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ECharts Bar Chart</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="components/charts/echarts-bar-chart">
+
+<!-- ======================================================================
+     DEMO SOURCE. Apache ECharts draws the bars as SVG from one options object. The page owns the title, the legend, the type switch and the table, as on the other Charts pages.
+     ====================================================================== -->
+
+<script type="text/plain" data-demo="html">
+<figure class="ec" aria-labelledby="ec-title">
+  <header class="ec-head">
+    <div>
+      <h3 class="ec-title" id="ec-title">Tickets closed per month</h3>
+      <p class="ec-sub">Support team, January to June</p>
+    </div>
+    <fieldset class="ec-switch">
+      <legend class="sr-only">Chart type</legend>
+      <label><input type="radio" name="variant" value="column" checked><span>Column</span></label>
+      <label><input type="radio" name="variant" value="bar"><span>Bar</span></label>
+      <label><input type="radio" name="variant" value="grouped"><span>Grouped</span></label>
+      <label><input type="radio" name="variant" value="stacked"><span>Stacked</span></label>
+    </fieldset>
+  </header>
+
+  <ul class="ec-legend" id="ec-legend" hidden></ul>
+
+  <div class="ec-plot" id="ec-plot"></div>
+
+  <details class="ec-table">
+    <summary>View as table</summary>
+    <table id="ec-data"></table>
+  </details>
+  <span id="ec-probe" class="ec-probe" aria-hidden="true"></span>
+</figure>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Surface and ink */
+  --ec-surface: light-dark(#ffffff, #191919);     /* Chart surface; also the 2px gap between touching bars */
+  --ec-ink: light-dark(#191919, #efefef);         /* Title, values. 17:1 light, 15:1 dark */
+  --ec-muted: light-dark(#666666, #9c9c9c);       /* Axis ticks, legend, subtitle. 5.7:1 light, 6.4:1 dark */
+  --ec-grid: light-dark(#e7e7e7, #303030);        /* Gridlines and baseline, hairline 1px, solid */
+  --ec-focus: light-dark(#0b5fc0, #7cb7ff);       /* Focus ring */
+
+  /* @group Series (categorical slots 1 to 3, validated for color-blind separation) */
+  --ec-series-1: light-dark(#257de0, #338ced);    /* Blue: the single series, then Email */
+  --ec-series-2: light-dark(#f47230, #e76624);    /* Orange: Chat. Under 3:1 on white, so every value is also in the tooltip and table */
+  --ec-series-3: light-dark(#00b894, #00a888);    /* Aqua: Phone. Same relief as orange */
+
+  /* @group Marks */
+  --ec-bar-max: 24px;                             /* Thickest a bar may be; the rest of the band stays empty */
+  --ec-bar-radius: 4px;                           /* Rounding of the end away from the baseline; the base is square */
+  --ec-gap: 2px;                                  /* Surface-colored gap between touching bars and stacked segments */
+
+  /* @group Tooltip */
+  --ec-tip-bg: light-dark(#ffffff, #262626);      /* Tooltip surface */
+  --ec-tip-ring: light-dark(rgb(11 11 11 / .10), rgb(255 255 255 / .12)); /* Hairline around the tooltip */
+}
+
+/* ---- Component ---- */
+.ec { max-width: 640px; margin: 0 auto; font: 14px / 1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ec-ink); }
+.ec-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px; }
+.ec-title { margin: 0; font-size: 16px; font-weight: 600; }
+.ec-sub { margin: 2px 0 0; font-size: 13px; color: var(--ec-muted); }
+
+/* The type switch: plain radios, the chosen one underlined */
+.ec-switch { display: flex; gap: 2px; margin: 0; padding: 0; border: 0; font-size: 13px; }
+.ec-switch label { cursor: pointer; }
+.ec-switch input { position: absolute; opacity: 0; pointer-events: none; }
+.ec-switch span { display: block; padding: 3px 8px; border-radius: 6px; color: var(--ec-muted); }
+.ec-switch label:hover span { color: var(--ec-ink); }
+.ec-switch input:checked + span { color: var(--ec-ink); text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+.ec-switch input:focus-visible + span { outline: 2px solid var(--ec-focus); }
+
+/* A legend only for two or more series; the swatch mirrors the mark (a small rectangle) */
+.ec-legend { gap: 16px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--ec-muted); }
+.ec-legend:not([hidden]) { display: flex; }
+.ec-legend li { display: flex; align-items: center; gap: 6px; }
+.ec-legend i { width: 10px; height: 10px; border-radius: 2px; background: var(--swatch); }
+
+.ec-table { margin-top: 8px; font-size: 13px; color: var(--ec-muted); }
+.ec-table summary { width: fit-content; cursor: pointer; border-radius: 4px; }
+.ec-table summary:focus-visible { outline: 2px solid var(--ec-focus); outline-offset: 2px; }
+.ec-table table { margin-top: 8px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.ec-table th, .ec-table td { padding: 3px 24px 3px 0; text-align: left; font-weight: 400; }
+.ec-table td { color: var(--ec-ink); }
+.ec-table thead th { color: var(--ec-muted); border-bottom: 1px solid var(--ec-grid); }
+
+.ec-plot { position: relative; height: 300px; margin-top: 12px; }
+
+.ec-probe { position: absolute; width: 0; height: 0; overflow: hidden; }   /* resolves tokens for the script */
+
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; padding: 24px 20px; background: var(--ec-surface); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+
+<script type="text/plain" data-demo="js">
+// ---- Data and helpers: the same on every Charts page, so the libraries compare like for like ----
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+const CHANNELS = [
+  { name: 'Email', values: [42, 38, 51, 47, 60, 55] },
+  { name: 'Chat',  values: [28, 35, 40, 52, 58, 66] },
+  { name: 'Phone', values: [18, 16, 14, 15, 12, 10] },
+];
+const TOTAL = { name: 'Tickets closed', values: MONTHS.map((_, i) => CHANNELS.reduce((sum, c) => sum + c.values[i], 0)) };
+
+// One entry per chart type: which series, which way the bars run, and whether they stack.
+const VARIANTS = {
+  column:  { series: [TOTAL],  horizontal: false, stacked: false, label: 'Column chart' },
+  bar:     { series: [TOTAL],  horizontal: true,  stacked: false, label: 'Bar chart' },
+  grouped: { series: CHANNELS, horizontal: false, stacked: false, label: 'Grouped column chart' },
+  stacked: { series: CHANNELS, horizontal: false, stacked: true,  label: 'Stacked column chart' },
+};
+
+const $ = (id) => document.getElementById(id);
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const seriesVar = (i) => `var(--ec-series-${i + 1})`;
+
+const probe = $('ec-probe');
+const pixel = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+pixel.canvas.width = pixel.canvas.height = 1;
+/** Resolve a CSS color expression (var(), light-dark(), color-mix()) to an rgba() string: the way to hand a
+ *  design token to a library that cannot read CSS. A 1px canvas does the conversion. */
+function color(expr) {
+  probe.style.color = expr;
+  pixel.clearRect(0, 0, 1, 1);
+  pixel.fillStyle = getComputedStyle(probe).color;
+  pixel.fillRect(0, 0, 1, 1);
+  const [r, g, b, a] = pixel.getImageData(0, 0, 1, 1).data;
+  return `rgba(${r}, ${g}, ${b}, ${+(a / 255).toFixed(3)})`;
+}
+
+/** Legend: one series needs none, because the title already says what it is. Names are data, so textContent, never markup. */
+function renderLegend(v) {
+  const legend = $('ec-legend');
+  legend.hidden = v.series.length < 2;
+  legend.replaceChildren(...v.series.map((s, i) => {
+    const li = document.createElement('li'), swatch = document.createElement('i');
+    swatch.style.setProperty('--swatch', seriesVar(i));
+    li.append(swatch, s.name);
+    return li;
+  }));
+}
+
+/** Table view: every number in the chart, readable without hovering. */
+function renderTable(v) {
+  const head = ['Month', ...v.series.map((s) => s.name), ...(v.stacked ? ['Total'] : [])];
+  const rows = MONTHS.map((m, i) => {
+    const cells = v.series.map((s) => s.values[i]);
+    return [m, ...cells, ...(v.stacked ? [cells.reduce((a, b) => a + b, 0)] : [])];
+  });
+  const cell = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+  const tr = (tag, cells) => { const row = document.createElement('tr'); row.append(...cells.map((c, j) => cell(j === 0 ? 'th' : tag, c))); return row; };
+  const thead = document.createElement('thead'), tbody = document.createElement('tbody');
+  thead.append(tr('th', head));
+  tbody.append(...rows.map((r) => tr('td', r)));
+  $('ec-data').replaceChildren(thead, tbody);
+}
+
+/** The chart's accessible name, kept in step with the chosen type. */
+const chartName = (v) => `${v.label}: ${$('ec-title').textContent}. The same numbers are in the table below.`;
+
+/** Draw the first type now and a new one whenever the switch changes: draw(key, variant). */
+function onVariant(draw) {
+  const go = (key) => { const v = VARIANTS[key]; renderLegend(v); renderTable(v); draw(key, v); };
+  for (const radio of document.querySelectorAll('input[name=variant]')) radio.addEventListener('change', () => go(radio.value));
+  go('column');
+}
+
+// ---- Apache ECharts ----
+const plot = $('ec-plot');
+const chart = echarts.init(plot, null, { renderer: 'svg' });   // SVG: crisp text, and the DOM can be inspected
+new ResizeObserver(() => chart.resize()).observe(plot);        // ECharts does not watch its container; this does
+
+function draw(key, v) {
+  const ink = color('var(--ec-ink)'), muted = color('var(--ec-muted)'), grid = color('var(--ec-grid)');
+  const surface = color('var(--ec-surface)');
+  const last = v.series.length - 1;
+
+  const category = { type: 'category', data: MONTHS, inverse: v.horizontal,   // inverse: first month at the top of a bar chart
+    axisTick: { show: false }, axisLine: { lineStyle: { color: grid } }, axisLabel: { color: muted, fontSize: 12, margin: 10 } };
+  const value = { type: 'value', axisLine: { show: false }, axisTick: { show: false },
+    splitLine: { lineStyle: { color: grid } }, axisLabel: { color: muted, fontSize: 12 } };
+
+  chart.setOption({
+    animationDuration: reduceMotion ? 0 : 400, animationDurationUpdate: reduceMotion ? 0 : 400,
+    // aria.enabled writes an aria-label, but its own text for a bar on a category axis reads "Jan is 0, 88" (the 0 is the
+    // category index), so the page supplies the sentence. The title is hidden because the page has its own.
+    aria: { enabled: true, label: { description: chartName(v) } },
+    title: { text: $('ec-title').textContent, show: false },
+    grid: { top: 20, left: 4, right: v.horizontal ? 28 : 4, bottom: 4, containLabel: true },
+    tooltip: {
+      trigger: 'axis', confine: true,                                 // one tooltip per category, kept inside the frame
+      axisPointer: { type: 'shadow', shadowStyle: { color: color('color-mix(in oklab, var(--ec-ink) 6%, transparent)') } },
+      backgroundColor: color('var(--ec-tip-bg)'), borderColor: color('var(--ec-tip-ring)'), borderWidth: 1,
+      padding: [8, 10], textStyle: { color: ink, fontSize: 13 },
+    },
+    xAxis: v.horizontal ? value : category,
+    yAxis: v.horizontal ? category : value,
+    series: v.series.map((s, i) => {
+      const r = !v.stacked || i === last ? 4 : 0;                      // round the free end only; in a stack, the top segment
+      return {
+        name: s.name, type: 'bar',
+        data: s.values.map((value, j) => ({ name: MONTHS[j], value })),   // named points make the generated description read "Jan is 42"
+        stack: v.stacked ? 'total' : undefined,
+        barMaxWidth: 24, barGap: '0%', barCategoryGap: '30%',
+        itemStyle: { color: color(seriesVar(i)), borderColor: surface, borderWidth: 1,   // 1px of surface each side = the 2px gap
+                     borderRadius: v.horizontal ? [0, r, r, 0] : [r, r, 0, 0] },
+        emphasis: { itemStyle: { color: color(`color-mix(in oklab, ${seriesVar(i)}, var(--ec-ink) 18%)`) } },
+        label: { show: v.series.length === 1, position: v.horizontal ? 'right' : 'top', color: ink, fontSize: 12, fontWeight: 600 },
+      };
+    }),
+  }, true);   // true replaces the old options, so a part that the new type does not use is removed
+}
+
+onVariant(draw);
+</script>
+
+<script type="text/plain" data-demo="pin">
+{
+  // Show the tooltip for Apr, as a hover would, once the draw animation is done.
+  setTimeout(() => chart.dispatchAction({ type: 'showTip', seriesIndex: 0, dataIndex: 3 }), 700);
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="480" data-hint="Hover a bar for its value. Switch the chart type, then open “View as table”."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv"><tbody>
+        <tr><th>Chart</th><td>An ECharts instance on a <code>&lt;div&gt;</code>, drawn with the SVG renderer, so every bar and label is an element in the page.</td></tr>
+        <tr><th>Options</th><td>One object describes everything: two axes, the series, the tooltip. <code>setOption</code> applies it, and a later call updates the chart in place.</td></tr>
+        <tr><th>Title</th><td>An HTML heading. ECharts’s own title is also set, hidden, because its generated description reads it.</td></tr>
+        <tr><th>Legend</th><td>HTML, shown only for two or more series, as on the other pages.</td></tr>
+        <tr><th>Bars</th><td>At most 24px thick (<code>barMaxWidth</code>), 4px round at the free end and square at the baseline, with a 2px surface-colored gap between touching bars.</td></tr>
+        <tr><th>Tip values</th><td>One number at the end of each bar when there is one series, from the series’ own <code>label</code> option.</td></tr>
+        <tr><th>Gridlines</th><td>Hairline, solid, one step off the surface. Only the value axis has them.</td></tr>
+        <tr><th>Tooltip</th><td>Triggered by the axis: one tooltip per category lists every series. The hovered category gets a faint band.</td></tr>
+        <tr><th>Table view</th><td>A <code>&lt;details&gt;</code> with a real table of the same data.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv"><tbody>
+        <tr><th>Chart types</th><td>All four are a series of <code>type: 'bar'</code>. Sideways bars swap the roles of the two axes; stacking gives the series the same <code>stack</code> name. Passing <code>true</code> as the second argument of <code>setOption</code> replaces the old options instead of merging, so a part the new type does not use is removed.</td></tr>
+        <tr><th>Import</th><td>The handbook encourages importing only what is needed from <code>echarts/core</code>, and the renderer must be chosen. This page’s file holds the bar chart, grid, tooltip, title, aria and SVG renderer. It is about 523 KB (179 KB gzipped), against about 1.1 MB for the full build. It has no CDN copy, so <code>scripts/vendor-charts.sh</code> builds it.</td></tr>
+        <tr><th>Renderer</th><td>SVG here. The handbook says canvas suits large data (over about a thousand items is its rule of thumb), and that SVG can help when many charts share a page.</td></tr>
+        <tr><th>Colors</th><td>ECharts takes color strings in its options, so the script resolves each token to <code>rgba()</code> when it draws, and draws again if the theme changes.</td></tr>
+        <tr><th>Resize</th><td>ECharts does not watch its container. Its handbook suggests <code>ResizeObserver</code> for a container resized by script or CSS; the page calls <code>chart.resize()</code> from one.</td></tr>
+        <tr><th>Motion</th><td>A 400ms grow, off when the person prefers reduced motion.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Part</th><th>Does</th></tr></thead>
+        <tbody>
+        <tr><th>Description</th><td>With <code>aria.enabled</code> ECharts writes an <code>aria-label</code> from the title and the data; it is off by default. For a bar on a category axis its text repeats the category index (“Jan is 0, 88”), so this page sets <code>aria.label.description</code> to its own sentence.</td></tr>
+        <tr><th>Table view</th><td>The real alternative: every value, reachable by keyboard and screen reader. The tooltip is for the pointer.</td></tr>
+        <tr><th>Legend</th><td>A list in HTML, so the series names are read aloud.</td></tr>
+        <tr><th>Switch</th><td>Radios in a fieldset with a legend. Arrow keys move between options.</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li>Orange and aqua are below 3:1 against white. Each series is named in the legend and every value is in the tooltip and the table, so no meaning rests on color alone.</li>
+        <li>The bars are not focusable on this page, so the tooltip is out of reach of a keyboard. The table covers the same numbers.</li>
+      </ul>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

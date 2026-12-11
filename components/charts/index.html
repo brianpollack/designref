@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Charts</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+</head>
+<!-- Category page. Title, summary and the concept list come from assets/catalog.js. -->
+<body data-page="components/charts">
+  <main>
+    <div class="page">
+      <header class="page-header" data-auto></header>
+
+      <section data-concepts></section>
+
+      <section class="ruled">
+        <h2>Choosing one</h2>
+        <table class="kv long-keys">
+          <thead><tr><th>When the chart is…</th><th>Reach for</th></tr></thead>
+          <tbody>
+            <tr><th>A few bars on a page that should load nothing</th><td><a href="css-bar-chart.html">CSS Bar Chart</a></td></tr>
+            <tr><th>Ordinary dashboard charts, with the library doing the layout</th><td><a href="chartjs-bar-chart.html">Chart.js Bar Chart</a></td></tr>
+            <tr><th>Many chart types, large data, or a tooltip and axis system out of the box</th><td><a href="echarts-bar-chart.html">ECharts Bar Chart</a></td></tr>
+            <tr><th>A chart whose every mark is yours to shape</th><td><a href="d3-bar-chart.html">D3 Bar Chart</a></td></tr>
+            <tr><th>A quick, correct chart from a table of data, with little code</th><td><a href="plot-bar-chart.html">Observable Plot Bar Chart</a></td></tr>
+            <tr><th>Inside a product built to Carbon</th><td><a href="carbon-bar-chart.html">Carbon Bar Chart</a></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="ruled prose">
+        <h2>One chart, six ways</h2>
+        <p>Every page draws the same data: tickets closed per month, January to June, in four forms (column, bar, grouped and stacked). Only the library changes, so the differences are the ones that matter: weight, how much the library decides, how it reads to a screen reader, and how its tooltip behaves.</p>
+        <p>The pages follow one set of rules where the library lets them: bars no thicker than 24px, a 4px round on the free end and a square base, a 2px gap between touching bars, a legend only when there are two or more series, values printed on the bars only for a single series, and a table view for every chart.</p>
+      </section>
+
+      <section class="ruled" data-core>
+        <h2>Core libraries</h2>
+      </section>
+
+      <section class="ruled">
+        <h2>Ways to build</h2>
+        <p>The libraries below are the common ones. Each row repeats only what the project’s own pages say, plus the size of the file this site vendors. The sources are on <a href="../../sources.html">sources.html</a>.</p>
+        <table class="kv long-keys wrap-cells">
+          <thead><tr><th>Library</th><th>Draws with</th><th>What it is, and what it costs</th></tr></thead>
+          <tbody>
+            <tr><th>HTML and CSS</th><td>Elements</td><td>Bars are boxes sized with <code>calc()</code> from custom properties. Nothing to load, and each bar is real, focusable markup. It stops at simple bar and column charts: axes, ticks and layout are yours to write. <a href="css-bar-chart.html">CSS Bar Chart</a>.</td></tr>
+            <tr><th><a href="https://www.chartjs.org/">Chart.js</a></th><td>Canvas</td><td>The chart is one canvas, so the author adds the role and label that describe it. Corner radius is set per corner, and thickness has a maximum option. 222 KB here (75 KB gzipped). MIT. <a href="chartjs-bar-chart.html">Chart.js Bar Chart</a>.</td></tr>
+            <tr><th><a href="https://echarts.apache.org/">Apache ECharts</a></th><td>Canvas or SVG, chosen in code</td><td>Imports by part, so a page loads only the chart types it uses. This site’s bar-only build is 523 KB (179 KB gzipped). Its docs recommend canvas above roughly a thousand items. It does not resize on its own, and it can generate an accessible description, which a category chart reads as raw index and value, so this page writes its own. Apache-2.0. <a href="echarts-bar-chart.html">ECharts Bar Chart</a>.</td></tr>
+            <tr><th><a href="https://d3js.org/">D3</a></th><td>SVG, by your code</td><td>A toolkit of scales, axes, shapes and transitions, not a chart library: every part of the chart is written by hand, which is the point. 281 KB here (93 KB gzipped) for the whole library. ISC. <a href="d3-bar-chart.html">D3 Bar Chart</a>.</td></tr>
+            <tr><th><a href="https://observablehq.com/plot/">Observable Plot</a></th><td>SVG</td><td>Built on D3 and described by marks and scales: a bar chart is a few lines. It has a tip mark for tooltips and per-corner radii. Its docs list no animated transitions, so switching forms redraws. The UMD file needs D3 loaded first: 492 KB together here (162 KB gzipped). ISC. <a href="plot-bar-chart.html">Observable Plot Bar Chart</a>.</td></tr>
+            <tr><th><a href="https://charts.carbondesignsystem.com/">Carbon Charts</a></th><td>SVG</td><td>IBM’s library: “a component library of 26 charts”, in Carbon’s own look and themes. It bundles its own D3 and needs a separate stylesheet: 570 KB script plus 231 KB CSS here. Apache-2.0. <a href="carbon-bar-chart.html">Carbon Bar Chart</a>.</td></tr>
+            <tr><th><a href="https://github.com/leeoniya/uPlot">uPlot</a></th><td>Canvas</td><td>Aimed at time series (lines, areas, candlesticks) with a small footprint, about 50 KB minified by its README. It draws bars too, but is not a fit for a category chart like this one. MIT. Not demoed here.</td></tr>
+            <tr><th><a href="https://github.com/apexcharts/apexcharts.js">ApexCharts</a></th><td>Not checked</td><td>Check the license before choosing it: its LICENSE.md is dual, free under a Community License for organizations under US$2M in revenue and paid above that. Not demoed here.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="ruled prose">
+        <h2>The modern stack</h2>
+        <p>A chart library draws the marks. The browser now covers most of what surrounds them.</p>
+        <ul>
+          <li><strong><code>light-dark()</code></strong> holds one set of chart colors for both themes. Canvas libraries cannot read CSS variables, so the Chart.js and ECharts pages resolve each color once through a hidden element, then pass plain <code>rgba()</code> values.</li>
+          <li><strong><code>ResizeObserver</code></strong> redraws a chart when its box changes, for libraries that do not watch their own container.</li>
+          <li><strong><code>&lt;details&gt;</code></strong> holds a table view of the same numbers with no script. It is the one alternative that works for every library, since a canvas has no marks to read.</li>
+          <li><strong><code>prefers-reduced-motion</code></strong> turns off the growth animation in the libraries that have one.</li>
+        </ul>
+        <p>What still needs script: drawing, the tooltip, and the switch between forms. Pick by how much of the chart you want to decide. A CSS chart or Plot for a quick, simple chart; Chart.js or ECharts when the library should handle axes, tooltips and resizing; D3 when the chart is the product; Carbon Charts when the page around it is already Carbon.</p>
+      </section>
+
+      <section class="ruled prose" data-sources>
+        <h2>Sources</h2>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

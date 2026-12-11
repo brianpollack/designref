@@ -148,6 +148,21 @@ window.CATALOG = {
     },
     carbon: {
       name: 'Carbon', repo: 'https://github.com/carbon-design-system/carbon', last: '2026-12-11', checked: '2026-12-11',
+      },
+    chartjs: {
+      name: 'Chart.js', repo: 'https://github.com/chartjs/Chart.js', last: '2026-12-06', checked: '2026-12-11',
+    },
+    echarts: {
+      name: 'Apache ECharts', repo: 'https://github.com/apache/echarts', last: '2026-12-10', checked: '2026-12-11',
+    },
+    d3: {
+      name: 'D3', repo: 'https://github.com/d3/d3', last: '2026-11-23', checked: '2026-12-11',
+    },
+    plot: {
+      name: 'Observable Plot', repo: 'https://github.com/observablehq/plot', last: '2026-12-03', checked: '2026-12-11',
+    },
+    'carbon-charts': {
+      name: 'Carbon Charts', repo: 'https://github.com/carbon-design-system/carbon-charts', last: '2026-12-07', checked: '2026-12-11',
     },
   },
 
@@ -201,6 +216,58 @@ window.CATALOG = {
       project: 'codemirror', bytes: 535757, gz: 183329,   // our bundle: editor, Markdown, Lua
       script: 'assets/vendor/codemirror/codemirror.min.js',
       cdn: 'https://brianpollack.github.io/designref/assets/vendor/codemirror/codemirror.min.js',
+    },
+    // Charting libraries, vendored by scripts/vendor-charts.sh. ECharts is our own tree-shaken bundle (bar chart,
+    // grid, tooltip, aria, title, SVG renderer), so portable files load it from this site's published pages.
+    chartjs: {
+      name: 'Chart.js',
+      version: '4.6.3',
+      license: 'MIT',
+      url: 'https://www.chartjs.org/',
+      project: 'chartjs', bytes: 222339, gz: 75006,   // the UMD build, minified
+      script: 'assets/vendor/charts/chartjs/chart.umd.js',
+      cdn: 'https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.js',
+    },
+    echarts: {
+      name: 'Apache ECharts',
+      version: '6.1.0',
+      license: 'Apache-2.0',
+      url: 'https://echarts.apache.org/',
+      project: 'echarts', bytes: 522924, gz: 179014,   // our bundle: bar chart, grid, tooltip, aria, title, SVG renderer
+      script: 'assets/vendor/charts/echarts/echarts-bar.min.js',
+      cdn: 'https://brianpollack.github.io/designref/assets/vendor/charts/echarts/echarts-bar.min.js',
+    },
+    d3: {
+      name: 'D3',
+      version: '7.9.2',
+      license: 'ISC',
+      url: 'https://d3js.org/',
+      project: 'd3', bytes: 280622, gz: 92545,   // the whole library, minified
+      script: 'assets/vendor/charts/d3/d3.min.js',
+      cdn: 'https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js',
+    },
+    // Plot's UMD build reads a global `d3`, so D3 loads first (the size counts both).
+    plot: {
+      name: 'Observable Plot',
+      version: '0.6.19',
+      license: 'ISC',
+      url: 'https://observablehq.com/plot/',
+      project: 'plot', bytes: 492482, gz: 161924,   // D3 plus Plot, minified
+      script: ['assets/vendor/charts/d3/d3.min.js', 'assets/vendor/charts/plot/plot.umd.min.js'],
+      cdn: ['https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js',
+            'https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6.19/dist/plot.umd.min.js'],
+    },
+    // Carbon Charts bundles its own D3 and needs its stylesheet (`styles`, `cdnStyles`) beside the script.
+    'carbon-charts': {
+      name: 'Carbon Charts',
+      version: '1.27.28',
+      license: 'Apache-2.0',
+      url: 'https://charts.carbondesignsystem.com/',
+      project: 'carbon-charts', bytes: 801011, gz: 187888,   // script (569,732) plus stylesheet (231,279)
+      script: 'assets/vendor/charts/carbon-charts/bundle.umd.js',
+      styles: 'assets/vendor/charts/carbon-charts/styles.min.css',
+      cdn: 'https://cdn.jsdelivr.net/npm/@carbon/charts@1.27.28/dist/umd/bundle.umd.js',
+      cdnStyles: 'https://cdn.jsdelivr.net/npm/@carbon/charts@1.27.28/styles.min.css',
     },
     ace: {
       name: 'Ace',
@@ -468,6 +535,116 @@ window.CATALOG = {
         },
         { id: 'cards', title: 'Cards' },
         { id: 'carousels', title: 'Carousels' },
+        {
+          id: 'charts',
+          title: 'Charts',
+          summary: 'Bars that compare amounts. One data set drawn six ways, with plain CSS and five libraries, in four forms: column, bar, grouped and stacked, so the choices can be compared on the same job.',
+          specs: { 'apple-hig': 'hig-charting-data', 'fluent-2': 'fluent-data-viz', 'carbon': 'carbon-simple-charts' },
+          refs: [
+            ['carbon-simple-charts', 'Carbon’s simple bar chart compares values with vertical or horizontal markers, the grouped one compares values across categories, and the stacked one shows contributions within a category.'],
+            ['carbon-chart-anatomy', 'The parts of a chart: graph frame, titles, labels, legends and tooltip.'],
+            [['chartjs-home', 'chartjs-repo'], 'Chart.js: charts on a canvas, which the author must make accessible. MIT.'],
+            [['echarts-home', 'echarts-repo'], 'Apache ECharts: a modular charting library with canvas and SVG renderers and an aria option.'],
+            [['d3-home', 'd3-repo'], 'D3: a low-level toolkit that higher-level chart libraries are built on, by its own README.'],
+            ['plot-repo', 'Observable Plot: charts described as marks; its documentation is cited on the bar pages.'],
+            ['carbon-charts-home', 'Carbon Charts: a component library of 26 charts for vanilla JavaScript and several frameworks.'],
+            ['uplot-repo', 'uPlot: about 50 KB minified, for time series, lines, areas, OHLC and bars.'],
+            ['apexcharts-license', 'ApexCharts: a community license for small organizations and a paid one above that.'],
+            ['wai-complex-images', 'A chart is a complex image: give it a short name and the full data as text.'],
+            ['wcag-use-of-color', 'Color must not be the only way to tell series apart.'],
+            ['wcag-non-text-contrast', 'Graphical objects such as bars need 3:1 against their surroundings, or another way to read them.'],
+          ],
+          concepts: [
+            {
+              id: 'css-bar-chart',
+              title: 'CSS Bar Chart',
+              summary: 'No chart library: the script writes one element per bar with its value in a custom property, and CSS does the geometry with calc(). Column, bar, grouped and stacked, with a CSS-only tooltip that also shows on keyboard focus, and the lightest page of the five.',
+              features: ['light-dark', 'color-mix', 'starting-style', 'details-element', 'reduced-motion'],
+              refs: [
+                ['mdn-calc', 'calc() lets a bar’s length be a value divided by the axis maximum, as a percentage of its box.'],
+                ['mdn-starting-style', 'Each new bar starts at zero length and grows.'],
+                ['mdn-img-role', 'Each month is an img with a label that lists its values.'],
+                ['mdn-color-mix', 'The hover tint is a mix of the series color and the text color.'],
+                ['wai-complex-images', 'The table view is the long description of the chart.'],
+                ['wcag-use-of-color', 'Series are named in the legend and tooltip, not by color alone.'],
+              ],
+            },
+            {
+              id: 'chartjs-bar-chart',
+              title: 'Chart.js Bar Chart',
+              summary: 'A canvas chart from a short options object. Column, bar, grouped and stacked are one chart type with different options. Colors come from our tokens, resolved at draw time; the title, legend and a table view are plain HTML because a canvas is invisible to a screen reader.',
+              libs: ['chartjs'],
+              features: ['light-dark', 'color-mix', 'details-element', 'reduced-motion'],
+              refs: [
+                ['chartjs-bar', 'Bar options: indexAxis, borderRadius, borderSkipped, maxBarThickness, and how stacking applies a radius.'],
+                ['chartjs-tooltip', 'Tooltip appearance and the footer callback used for stack totals.'],
+                ['chartjs-plugins', 'The plugin hook used to draw values at the bar tips.'],
+                ['chartjs-responsive', 'A container of its own size, with maintainAspectRatio off, lets the chart fill it.'],
+                ['chartjs-accessibility', 'A canvas needs a role and a name added by the author; its content is not read by screen readers.'],
+                ['mdn-canvas-a11y', 'Canvas content is a bitmap; the element needs fallback content or ARIA.'],
+              ],
+            },
+            {
+              id: 'echarts-bar-chart',
+              title: 'ECharts Bar Chart',
+              summary: 'Apache ECharts as SVG, built from one options object and bundled down to the bar chart. It can write an accessible description from the data itself. The same four forms, with the same data as the other pages.',
+              libs: ['echarts'],
+              features: ['light-dark', 'color-mix', 'details-element', 'reduced-motion'],
+              refs: [
+                ['echarts-import', 'Import only the chart and components needed from echarts/core; the renderer is chosen by hand.'],
+                ['echarts-renderer', 'SVG or canvas: canvas for large data, SVG as an option that suits many charts on a page.'],
+                ['echarts-size', 'The chart does not follow its container; call resize(), and use a ResizeObserver for script-driven size changes.'],
+                ['echarts-aria', 'The aria component writes a description from the title and data, and must be imported and turned on.'],
+                ['echarts-option', 'Option reference: series-bar, axes, tooltip and aria.'],
+                ['mdn-resize-observer', 'Fires when the container’s size changes.'],
+              ],
+            },
+            {
+              id: 'd3-bar-chart',
+              title: 'D3 Bar Chart',
+              summary: 'D3 gives scales, axes and shapes, and the page draws the bars as SVG paths. Everything is an element, so the stylesheet owns color, hover and focus, and each month is a keyboard stop with a named group. The most code, and the most control.',
+              libs: ['d3'],
+              features: ['light-dark', 'color-mix', 'details-element', 'reduced-motion'],
+              refs: [
+                ['d3-band', 'Band scales: one slot per category, with bandwidth and step, and a second band to split a slot.'],
+                ['d3-axis', 'Axis generators; a negative tick size draws the ticks across the plot as gridlines.'],
+                ['d3-stack', 'd3.stack computes stack ranges; this page chains them by hand.'],
+                ['d3-transition', 'attrTween builds the bar’s path for each frame of the grow.'],
+                ['mdn-img-role', 'Each month group is an img with a label that lists its values.'],
+                ['mdn-resize-observer', 'D3 does not watch its container; a ResizeObserver redraws.'],
+              ],
+            },
+            {
+              id: 'plot-bar-chart',
+              title: 'Observable Plot Bar Chart',
+              summary: 'Observable Plot describes a chart as marks and returns an SVG: the shortest code of the four libraries. Grouped bars are facets, corners are rounded per corner, and the tooltip is a mark. It does not animate, and it needs D3 loaded beside it.',
+              libs: ['plot'],
+              features: ['light-dark', 'color-mix', 'details-element'],
+              refs: [
+                ['plot-bar', 'barX and barY; a single quantitative value stacks implicitly.'],
+                ['plot-tip', 'The tip mark and its pointer transform; the title channel supplies the text.'],
+                ['plot-marks', 'Insets, and the per-corner radius options such as rx1y2.'],
+                ['plot-interactions', 'Plot does not animate transitions between views.'],
+                ['mdn-img-role', 'The returned SVG is given an img role and a label.'],
+                ['mdn-resize-observer', 'Plot takes a fixed width; a ResizeObserver redraws.'],
+              ],
+            },
+            {
+              id: 'carbon-bar-chart',
+              title: 'Carbon Bar Chart',
+              summary: 'The same data in Carbon Charts, IBM’s own library: its colors, legend and tooltip, in the White and Gray 100 themes. The right pick when the product around the chart is built to Carbon; the heaviest of the five.',
+              system: 'carbon', libs: ['carbon-charts'],
+              features: ['light-dark', 'details-element', 'reduced-motion'],
+              refs: [
+                ['carbon-simple-charts', 'Simple, grouped and stacked bar charts and when each is used.'],
+                ['carbon-chart-anatomy', 'The parts of a chart that the library draws.'],
+                ['carbon-charts-home', 'The library: chart classes, options and themes.'],
+                ['carbon-charts-repo', 'Apache-2.0; the UMD build and stylesheet this page vendors.'],
+                [['carbon-white-theme', 'carbon-g100-theme'], 'Background, text, border and focus values in the White and Gray 100 themes.'],
+              ],
+            },
+          ],
+        },
         { id: 'combobox', title: 'Combobox & Autocomplete' },
         { id: 'command-palettes', title: 'Command Palettes' },
         {

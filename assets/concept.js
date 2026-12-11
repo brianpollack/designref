@@ -66,7 +66,11 @@ svg.icon { width: 16px; height: 16px; flex: none; }`;
     .map(k => window.CATALOG.LIBS?.[k])
     .filter(Boolean)
     // A lib's `script` / `cdn` may each be one URL or an ordered array (core first, then languages).
-    .flatMap(l => [].concat(portable ? l.cdn : l.script).map(u => `<script src="${portable ? u : Site.url(u)}"></script>`));
+    // Optional `styles` / `cdnStyles` are stylesheets the library needs (Carbon Charts), linked before its script.
+    .flatMap(l => [
+      ...[].concat((portable ? l.cdnStyles : l.styles) ?? []).map(u => `<link rel="stylesheet" href="${portable ? u : Site.url(u)}">`),
+      ...[].concat(portable ? l.cdn : l.script).map(u => `<script src="${portable ? u : Site.url(u)}"></script>`),
+    ]);
   /** The concept's icon library (catalog `icons`, default Lucide) and its registry entry. */
   const iconSet = () => Site.here.concept?.icons ?? 'lucide';
   const iconLib = () => window.ICON_LIBRARIES.libraries[iconSet()];
