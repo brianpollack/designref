@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CSS Miller Columns</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="miller-board/miller-columns/css-miller-columns">
+
+<!-- ======================================================================
+     DEMO SOURCE. Miller columns from HTML and CSS: nested lists of radio buttons, :has() to show the column a selection opens, and anchor positioning to put each column beside its parent row. A few lines of script handle the arrow keys and scrolling.
+     ====================================================================== -->
+<script type="text/plain" data-demo="html">
+<div class="cm" role="group" aria-label="File browser">
+    <div class="cm-pane">
+    <ul class="cm-col" role="radiogroup" aria-label="Home">
+      <li>
+        <label><input type="radio" name="g1"><span>Documents</span></label>
+          <div class="cm-pane">
+          <ul class="cm-col" role="radiogroup" aria-label="Documents">
+            <li>
+              <label><input type="radio" name="g2"><span>Reports</span></label>
+                <div class="cm-pane">
+                <ul class="cm-col" role="radiogroup" aria-label="Reports">
+                  <li>
+                    <label><input type="radio" name="g3"><span>Q1 summary.pdf</span></label>
+                    <div class="cm-preview">
+                      <div class="cm-glyph" aria-hidden="true"></div>
+                      <p class="cm-file">Q1 summary.pdf</p>
+                      <dl><dt>Kind</dt><dd>PDF document</dd><dt>Size</dt><dd>212 KB</dd><dt>Modified</dt><dd>3 Apr 2026</dd></dl>
+                    </div>
+                  </li>
+                  <li>
+                    <label><input type="radio" name="g3"><span>Q2 summary.pdf</span></label>
+                    <div class="cm-preview">
+                      <div class="cm-glyph" aria-hidden="true"></div>
+                      <p class="cm-file">Q2 summary.pdf</p>
+                      <dl><dt>Kind</dt><dd>PDF document</dd><dt>Size</dt><dd>198 KB</dd><dt>Modified</dt><dd>4 Jul 2026</dd></dl>
+                    </div>
+                  </li>
+                  <li>
+                    <label><input type="radio" name="g3"><span>Annual review.pdf</span></label>
+                    <div class="cm-preview">
+                      <div class="cm-glyph" aria-hidden="true"></div>
+                      <p class="cm-file">Annual review.pdf</p>
+                      <dl><dt>Kind</dt><dd>PDF document</dd><dt>Size</dt><dd>1.4 MB</dd><dt>Modified</dt><dd>12 Dec 2026</dd></dl>
+                    </div>
+                  </li>
+                </ul>
+                </div>
+            </li>
+            <li>
+              <label><input type="radio" name="g2"><span>Contracts</span></label>
+                <div class="cm-pane">
+                <ul class="cm-col" role="radiogroup" aria-label="Contracts">
+                  <li>
+                    <label><input type="radio" name="g4"><span>Lease.pdf</span></label>
+                    <div class="cm-preview">
+                      <div class="cm-glyph" aria-hidden="true"></div>
+                      <p class="cm-file">Lease.pdf</p>
+                      <dl><dt>Kind</dt><dd>PDF document</dd><dt>Size</dt><dd>640 KB</dd><dt>Modified</dt><dd>1 Feb 2026</dd></dl>
+                    </div>
+                  </li>
+                  <li>
+                    <label><input type="radio" name="g4"><span>NDA.pdf</span></label>
+                    <div class="cm-preview">
+                      <div class="cm-glyph" aria-hidden="true"></div>
+                      <p class="cm-file">NDA.pdf</p>
+                      <dl><dt>Kind</dt><dd>PDF document</dd><dt>Size</dt><dd>88 KB</dd><dt>Modified</dt><dd>19 Mar 2026</dd></dl>
+                    </div>
+                  </li>
+                </ul>
+                </div>
+            </li>
+            <li>
+              <label><input type="radio" name="g2"><span>Notes.txt</span></label>
+              <div class="cm-preview">
+                <div class="cm-glyph" aria-hidden="true"></div>
+                <p class="cm-file">Notes.txt</p>
+                <dl><dt>Kind</dt><dd>Plain text</dd><dt>Size</dt><dd>2 KB</dd><dt>Modified</dt><dd>8 Dec 2026</dd></dl>
+              </div>
+            </li>
+          </ul>
+          </div>
+      </li>
+      <li>
+        <label><input type="radio" name="g1"><span>Pictures</span></label>
+          <div class="cm-pane">
+          <ul class="cm-col" role="radiogroup" aria-label="Pictures">
+            <li>
+              <label><input type="radio" name="g5"><span>Iceland</span></label>
+                <div class="cm-pane">
+                <ul class="cm-col" role="radiogroup" aria-label="Iceland">
+                  <li>
+                    <label><input type="radio" name="g6"><span>Glacier.jpg</span></label>
+                    <div class="cm-preview">
+                      <div class="cm-glyph" aria-hidden="true"></div>
+                      <p class="cm-file">Glacier.jpg</p>
+                      <dl><dt>Kind</dt><dd>JPEG image</dd><dt>Size</dt><dd>3.2 MB</dd><dt>Modified</dt><dd>14 Aug 2026</dd></dl>
+                    </div>
+                  </li>
+                  <li>
+                    <label><input type="radio" name="g6"><span>Waterfall.jpg</span></label>
+                    <div class="cm-preview">
+                      <div class="cm-glyph" aria-hidden="true"></div>
+                      <p class="cm-file">Waterfall.jpg</p>
+                      <dl><dt>Kind</dt><dd>JPEG image</dd><dt>Size</dt><dd>2.8 MB</dd><dt>Modified</dt><dd>14 Aug 2026</dd></dl>
+                    </div>
+                  </li>
+                  <li>
+                    <label><input type="radio" name="g6"><span>Black beach.jpg</span></label>
+                    <div class="cm-preview">
+                      <div class="cm-glyph" aria-hidden="true"></div>
+                      <p class="cm-file">Black beach.jpg</p>
+                      <dl><dt>Kind</dt><dd>JPEG image</dd><dt>Size</dt><dd>3.6 MB</dd><dt>Modified</dt><dd>15 Aug 2026</dd></dl>
+                    </div>
+                  </li>
+                </ul>
+                </div>
+            </li>
+            <li>
+              <label><input type="radio" name="g5"><span>Portugal</span></label>
+                <div class="cm-pane">
+                <ul class="cm-col" role="radiogroup" aria-label="Portugal">
+                  <li>
+                    <label><input type="radio" name="g7"><span>Lisbon tram.jpg</span></label>
+                    <div class="cm-preview">
+                      <div class="cm-glyph" aria-hidden="true"></div>
+                      <p class="cm-file">Lisbon tram.jpg</p>
+                      <dl><dt>Kind</dt><dd>JPEG image</dd><dt>Size</dt><dd>2.1 MB</dd><dt>Modified</dt><dd>2 Oct 2026</dd></dl>
+                    </div>
+                  </li>
+                  <li>
+                    <label><input type="radio" name="g7"><span>Porto bridge.jpg</span></label>
+                    <div class="cm-preview">
+                      <div class="cm-glyph" aria-hidden="true"></div>
+                      <p class="cm-file">Porto bridge.jpg</p>
+                      <dl><dt>Kind</dt><dd>JPEG image</dd><dt>Size</dt><dd>2.9 MB</dd><dt>Modified</dt><dd>4 Oct 2026</dd></dl>
+                    </div>
+                  </li>
+                </ul>
+                </div>
+            </li>
+          </ul>
+          </div>
+      </li>
+      <li>
+        <label><input type="radio" name="g1"><span>Projects</span></label>
+          <div class="cm-pane">
+          <ul class="cm-col" role="radiogroup" aria-label="Projects">
+            <li>
+              <label><input type="radio" name="g8"><span>Website</span></label>
+                <div class="cm-pane">
+                <ul class="cm-col" role="radiogroup" aria-label="Website">
+                  <li>
+                    <label><input type="radio" name="g9"><span>src</span></label>
+                      <div class="cm-pane">
+                      <ul class="cm-col" role="radiogroup" aria-label="src">
+                        <li>
+                          <label><input type="radio" name="g10"><span>index.html</span></label>
+                          <div class="cm-preview">
+                            <div class="cm-glyph" aria-hidden="true"></div>
+                            <p class="cm-file">index.html</p>
+                            <dl><dt>Kind</dt><dd>HTML document</dd><dt>Size</dt><dd>4 KB</dd><dt>Modified</dt><dd>9 Dec 2026</dd></dl>
+                          </div>
+                        </li>
+                        <li>
+                          <label><input type="radio" name="g10"><span>style.css</span></label>
+                          <div class="cm-preview">
+                            <div class="cm-glyph" aria-hidden="true"></div>
+                            <p class="cm-file">style.css</p>
+                            <dl><dt>Kind</dt><dd>Style sheet</dd><dt>Size</dt><dd>11 KB</dd><dt>Modified</dt><dd>9 Dec 2026</dd></dl>
+                          </div>
+                        </li>
+                        <li>
+                          <label><input type="radio" name="g10"><span>app.js</span></label>
+                          <div class="cm-preview">
+                            <div class="cm-glyph" aria-hidden="true"></div>
+                            <p class="cm-file">app.js</p>
+                            <dl><dt>Kind</dt><dd>JavaScript</dd><dt>Size</dt><dd>7 KB</dd><dt>Modified</dt><dd>10 Dec 2026</dd></dl>
+                          </div>
+                        </li>
+                      </ul>
+                      </div>
+                  </li>
+                  <li>
+                    <label><input type="radio" name="g9"><span>README.md</span></label>
+                    <div class="cm-preview">
+                      <div class="cm-glyph" aria-hidden="true"></div>
+                      <p class="cm-file">README.md</p>
+                      <dl><dt>Kind</dt><dd>Markdown</dd><dt>Size</dt><dd>3 KB</dd><dt>Modified</dt><dd>1 Dec 2026</dd></dl>
+                    </div>
+                  </li>
+                </ul>
+                </div>
+            </li>
+            <li>
+              <label><input type="radio" name="g8"><span>Mobile app</span></label>
+                <div class="cm-pane">
+                <ul class="cm-col" role="radiogroup" aria-label="Mobile app">
+                  <li>
+                    <label><input type="radio" name="g11"><span>Design.fig</span></label>
+                    <div class="cm-preview">
+                      <div class="cm-glyph" aria-hidden="true"></div>
+                      <p class="cm-file">Design.fig</p>
+                      <dl><dt>Kind</dt><dd>Figma file</dd><dt>Size</dt><dd>18 MB</dd><dt>Modified</dt><dd>20 Nov 2026</dd></dl>
+                    </div>
+                  </li>
+                  <li>
+                    <label><input type="radio" name="g11"><span>Roadmap.md</span></label>
+                    <div class="cm-preview">
+                      <div class="cm-glyph" aria-hidden="true"></div>
+                      <p class="cm-file">Roadmap.md</p>
+                      <dl><dt>Kind</dt><dd>Markdown</dd><dt>Size</dt><dd>5 KB</dd><dt>Modified</dt><dd>2 Dec 2026</dd></dl>
+                    </div>
+                  </li>
+                </ul>
+                </div>
+            </li>
+          </ul>
+          </div>
+      </li>
+      <li>
+        <label><input type="radio" name="g1"><span>Music</span></label>
+          <div class="cm-pane">
+          <ul class="cm-col" role="radiogroup" aria-label="Music">
+            <li>
+              <label><input type="radio" name="g12"><span>Jazz</span></label>
+                <div class="cm-pane">
+                <ul class="cm-col" role="radiogroup" aria-label="Jazz">
+                  <li>
+                    <label><input type="radio" name="g13"><span>Blue in Green.flac</span></label>
+                    <div class="cm-preview">
+                      <div class="cm-glyph" aria-hidden="true"></div>
+                      <p class="cm-file">Blue in Green.flac</p>
+                      <dl><dt>Kind</dt><dd>FLAC audio</dd><dt>Size</dt><dd>31 MB</dd><dt>Modified</dt><dd>3 Mar 2026</dd></dl>
+                    </div>
+                  </li>
+                  <li>
+                    <label><input type="radio" name="g13"><span>So What.flac</span></label>
+                    <div class="cm-preview">
+                      <div class="cm-glyph" aria-hidden="true"></div>
+                      <p class="cm-file">So What.flac</p>
+                      <dl><dt>Kind</dt><dd>FLAC audio</dd><dt>Size</dt><dd>44 MB</dd><dt>Modified</dt><dd>3 Mar 2026</dd></dl>
+                    </div>
+                  </li>
+                </ul>
+                </div>
+            </li>
+          </ul>
+          </div>
+      </li>
+    </ul>
+    </div>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Surface and ink */
+  --cm-surface: light-dark(#ffffff, #191919);      /* Browser surface */
+  --cm-ink: light-dark(#191919, #efefef);          /* Item names, file name. 17:1 light, 15:1 dark */
+  --cm-muted: light-dark(#666666, #9c9c9c);        /* Preview labels, chevrons. 5.7:1 light, 6.4:1 dark */
+  --cm-rule: light-dark(#e2e2e2, #2e2e2e);         /* Hairline between columns and around the browser */
+  --cm-focus: light-dark(#0b5fc0, #7cb7ff);        /* Focus ring */
+
+  /* @group Rows */
+  --cm-hover: light-dark(#f1f2f4, #25282c);        /* Row under the pointer */
+  --cm-selected: light-dark(#dde1e6, #3a3f45);     /* Selected row in a column that is not the active one: the path so far. Ink on it 12:1 light, 9:1 dark */
+  --cm-active: light-dark(#0b5fc0, #2b6cd1);       /* Selected row in the active (last) column */
+  --cm-active-ink: light-dark(#ffffff, #ffffff);   /* Text on it. 6.9:1 light, 4.9:1 dark */
+  --cm-row: 30px;                                  /* Row height: over the 24px minimum target of WCAG 2.2 */
+  --cm-radius: 6px;                                /* Row corner radius */
+
+  /* @group Columns */
+  --cm-col: 164px;                                 /* Width of a folder column */
+  --cm-preview: 236px;                             /* Width of the file preview, the last column */
+  --cm-height: 300px;                              /* Height of every column; a longer list scrolls inside its column */
+}
+
+/* ---- Component ---- */
+.cm { position: relative; height: var(--cm-height); overflow-x: auto; overflow-y: hidden; color: var(--cm-ink); background: var(--cm-surface); border: 1px solid var(--cm-rule); border-radius: 8px; font: 14px / 1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+
+/* A column is two boxes. The pane holds the column's place and never clips; the list inside it scrolls.
+   Keeping them apart matters: a row inside a scrolling box cannot anchor a positioned element whose own
+   box is that scroller, so the pane (overflow: visible) is what gets placed. */
+.cm-pane { width: var(--cm-col); height: 100%; box-sizing: border-box; border-inline-end: 1px solid var(--cm-rule); }
+.cm-col { height: 100%; box-sizing: border-box; margin: 0; padding: 4px 0; list-style: none; overflow-y: auto; scrollbar-width: thin; }
+
+/* Anchor positioning: a pane is placed at the right edge of its parent row, full height of the browser.
+   anchor-scope gives every row its own copy of the name, so each child pane finds its own parent row. */
+.cm li { anchor-name: --row; anchor-scope: --row; }
+.cm li > :is(.cm-pane, .cm-preview) { position: absolute; position-anchor: --row; left: anchor(right); inset-block: 0; display: none; }
+.cm-preview { width: var(--cm-preview); box-sizing: border-box; padding: 20px 16px; }
+
+/* Selecting a row (a native radio) shows the pane that belongs to it: :has() is the whole mechanism */
+.cm li:has(> label input:checked) > :is(.cm-pane, .cm-preview) { display: block; }
+
+.cm label { display: flex; align-items: center; gap: 8px; min-height: var(--cm-row); margin: 0 4px; padding: 0 8px; border-radius: var(--cm-radius); cursor: pointer; }
+.cm label:hover { background: var(--cm-hover); }
+.cm input { position: absolute; width: 0; height: 0; opacity: 0; }             /* the radio is the behavior, not the look */
+.cm label:has(input:checked) { background: var(--cm-selected); }
+.cm li:not(:has(ul input:checked)) > label:has(input:checked) { background: var(--cm-active); color: var(--cm-active-ink); }   /* the deepest selection is the active one */
+.cm label:has(input:focus-visible) { outline: 2px solid var(--cm-focus); outline-offset: -2px; }
+
+/* A folder shows a chevron: its label is followed by its list */
+.cm label:has(+ .cm-pane)::after { content: ""; margin-inline-start: auto; width: 6px; height: 6px; border: solid currentColor; border-width: 2px 2px 0 0; rotate: 45deg; opacity: .6; }
+
+/* The preview of a file */
+.cm-glyph { width: 56px; height: 72px; margin-bottom: 12px; border: 2px solid var(--cm-muted); border-radius: 4px; background: linear-gradient(var(--cm-rule), var(--cm-rule)) 8px 16px / 24px 2px no-repeat, linear-gradient(var(--cm-rule), var(--cm-rule)) 8px 28px / 36px 2px no-repeat, linear-gradient(var(--cm-rule), var(--cm-rule)) 8px 40px / 30px 2px no-repeat; }
+.cm-file { margin: 0 0 12px; font-weight: 600; overflow-wrap: anywhere; }
+.cm-preview dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: 13px; }
+.cm-preview dt { color: var(--cm-muted); }
+.cm-preview dd { margin: 0; }
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; padding: 24px 20px; background: var(--cm-surface); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+
+<script type="text/plain" data-demo="js">
+// The columns open with no script. These two things need some.
+const cm = document.querySelector('.cm');
+
+// 1. Bring the column that just opened into view, since later columns open off the right edge.
+cm.addEventListener('change', (e) => {
+  e.target.closest('li').querySelector(':scope > .cm-pane, :scope > .cm-preview')
+    ?.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+});
+
+// 2. Left and right arrows move between columns, as in Finder. Up and down are the radio group's own.
+cm.addEventListener('keydown', (e) => {
+  if (!e.target.matches('input')) return;
+  const li = e.target.closest('li');
+  if (e.key === 'ArrowRight') {
+    const first = li.querySelector(':scope > .cm-pane input');
+    if (first) { e.preventDefault(); first.click(); first.focus({ preventScroll: true }); }   // choose the first item, which opens its column
+  } else if (e.key === 'ArrowLeft') {
+    const parent = li.parentElement.closest('li');
+    if (parent) { e.preventDefault(); parent.querySelector(':scope > label input').focus({ preventScroll: true }); }
+  }
+});
+</script>
+
+<script type="text/plain" data-demo="pin">
+{
+  // Choose Documents, then Reports, then a file, the way a pointer would
+  for (const name of ['Documents', 'Reports', 'Q1 summary.pdf']) {
+    [...document.querySelectorAll('.cm label')].find((l) => l.offsetParent && l.textContent.trim() === name)?.querySelector('input').click();
+  }
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="440" data-hint="Click a folder to open its column, then a file for its preview. Tab and the arrow keys move around."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv"><tbody>
+        <tr><th>Browser</th><td>One positioned box that scrolls sideways. It is the containing block for every column after the first.</td></tr>
+        <tr><th>Column</th><td>A pane (a plain box that holds the place) around a <code>&lt;ul&gt;</code> with <code>role="radiogroup"</code>, labelled with its folder’s name. A folder nests its pane inside the row that opens it.</td></tr>
+        <tr><th>Row</th><td>A <code>&lt;label&gt;</code> around a visually hidden radio and the name. A folder’s row ends in a chevron.</td></tr>
+        <tr><th>Selection</th><td>The radio’s checked state. Rows on the path so far are grey; the last, the active one, is blue.</td></tr>
+        <tr><th>Preview</th><td>The last column: a file glyph, its name, kind, size and modified date. It sits in the file’s row, where a folder would hold a list.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv"><tbody>
+        <tr><th>Opening a column</th><td><code>li:has(&gt; label input:checked) &gt; .cm-pane</code> turns a hidden pane on. There is no script in the loop: the radio is the state, and the selector is the logic.</td></tr>
+        <tr><th>Placement</th><td>Each row is an anchor and each deeper column is anchored to it: <code>left: anchor(right)</code>, full height. Because the pane never scrolls, the list’s own overflow does not clip the panes beyond it. Anchoring from a row to a pane whose box is itself a scroller does not work in Chrome 156: the first version of this page did that, and every column landed on the first row. <code>anchor-scope</code> gives each row its own anchor name; without it every column would anchor to the same row.</td></tr>
+        <tr><th>Active column</th><td>The deepest checked row has no checked radio below it, which <code>:not(:has(ul input:checked))</code> selects.</td></tr>
+        <tr><th>Keys</th><td>Up and Down are the radio group’s own: they move the selection and open its column. Right chooses the first row of the next column; Left returns to the parent row. Tab moves between visible columns, because a hidden column has no tab stop.</td></tr>
+        <tr><th>Scrolling</th><td>Columns open off the right edge, so a short script scrolls the new one into view, smoothly unless the user prefers reduced motion.</td></tr>
+        <tr><th>Cost</th><td>No script is needed to browse, and none for the file data: it is all markup. The markup grows with the tree, so this suits trees of a few hundred nodes, not a whole disk.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Part</th><th>Does</th></tr></thead>
+        <tbody>
+        <tr><th>Structure</th><td>Each column is a <code>radiogroup</code> with a name that says which folder it lists. There is no ARIA pattern for columns of lists; this one is made of native radios, so the browser supplies the keys and the states.</td></tr>
+        <tr><th>Keys</th><td>Up and Down select within a column; Left and Right move between columns; Tab and Shift+Tab move between visible columns.</td></tr>
+        <tr><th>Focus</th><td>A 2px ring on the row, in both themes.</td></tr>
+        <tr><th>Selection</th><td>A checked radio is announced as selected. The active column is shown by color and by position: it is the last one.</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li>The active row is white on blue at 6.9:1 in light and 4.9:1 in dark, and the path rows are ink on grey, above 9:1.</li>
+        <li>Arrow keys select as they move, so opening a folder is a single key press. That is what Finder does; the cost is that it is not possible to look at a folder’s row without opening it.</li>
+        <li>This page did not test a screen reader. How the nested radio groups are announced is unverified.</li>
+      </ul>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

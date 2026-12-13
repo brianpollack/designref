@@ -32,8 +32,10 @@ assets/vendor/                 Vendored third-party scripts (Tailwind's browser 
 components/<category>/index.html         Category page
 components/<category>/<concept>.html     Concept page
 templates/<category>/…                   Page Templates section (same layout)
+general-reporting/<category>/…           General Reporting section: chart, graph and report-writing libraries (same layout)
+miller-board/<category>/…                Miller / Board section: Miller columns and Kanban boards (same layout)
 _scaffold/                     Copy-from templates for new pages
-scripts/                       new-category.sh, new-concept.sh, check.mjs, check-links.mjs, fetch-icons.mjs, open.sh, serve.sh
+scripts/                       new-category.sh, new-concept.sh, check.mjs, check-links.mjs, fetch-icons.mjs, vendor-charts.sh, vendor-reporting.sh, vendor-board.sh, open.sh, serve.sh
 ```
 
 ## Adding things
@@ -147,6 +149,8 @@ Sources (`data-sources`, auto from the concept's `refs`). Category pages add Cor
   (the `interest` event is cancelable and has `.source`).
 - **Shared popovers:** one popover for many invokers works, but clicking a second invoker
   closes it instead of moving it. Prefer one popover per trigger.
+- **Anchors inside a scroller:** a positioned box whose own box is the scroller (`overflow: auto`) ignored anchors in its rows
+  and every nested column landed on the first row (Chrome 156). Position a plain wrapper and scroll a list inside it.
 - **Scroll containers are focusable** in Chrome; give a scrolling list `tabindex="-1"` if
   Tab must leave the component.
 - **No `#fragment` links in a demo:** the frame is a `srcdoc` document, so `href="#x"` navigates it to the

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Graph & Network Libraries</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+</head>
+<!-- Category page. Title, summary and the concept list come from assets/catalog.js. -->
+<body data-page="general-reporting/graph-libraries">
+  <main>
+    <div class="page">
+      <header class="page-header" data-auto></header>
+
+      <section data-concepts></section>
+
+      <section class="ruled">
+        <h2>Choosing one</h2>
+        <table class="kv long-keys">
+          <thead><tr><th>When the graph is…</th><th>Reach for</th></tr></thead>
+          <tbody>
+            <tr><th>Analyzed as well as drawn: paths, neighbors, centrality, a stylesheet</th><td><a href="cytoscape-graph.html">Cytoscape.js Graph</a></td></tr>
+            <tr><th>A quick, physics-driven network that people may drag around</th><td><a href="vis-network-graph.html">vis-network Graph</a></td></tr>
+            <tr><th>Part of a document that must be accessible, or the look is fully yours</th><td><a href="d3-force-graph.html">D3 Force Graph</a></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="ruled prose">
+        <h2>One graph, three ways</h2>
+        <p>Every page draws the same small service map: twelve services in three kinds, with fifteen calls between them, in three layouts (force, circle and layers). Choosing a service dims everything it is not connected to and says its connections in words.</p>
+        <p>A graph has an accessibility problem a chart does not: the meaning is in the connections, and a picture of nodes and lines cannot be read by a screen reader. Every page therefore carries the same three things beside the picture: a service picker, a status line, and a table of connections. Kind is also a shape (circle, square, diamond), so no meaning rests on color alone.</p>
+      </section>
+
+      <section class="ruled">
+        <h2>Ways to build</h2>
+        <p>Each row repeats only what the project’s own pages say, plus the size of the file this site vendors. The sources are on <a href="../../sources.html">sources.html</a>.</p>
+        <table class="kv long-keys wrap-cells">
+          <thead><tr><th>Library</th><th>Draws with</th><th>What it is, and what it costs</th></tr></thead>
+          <tbody>
+            <tr><th><a href="cytoscape-graph.html">Cytoscape.js</a></th><td>Canvas</td><td>A graph theory library with a data model, analysis functions and an optional renderer. 444 KB here (139 KB gzipped). MIT.</td></tr>
+            <tr><th><a href="vis-network-graph.html">vis-network</a></th><td>Canvas</td><td>A network view with custom shapes and styles; its README says it is smooth up to a few thousand nodes, with clustering for more. 654 KB here (155 KB gzipped). Apache-2.0 or MIT.</td></tr>
+            <tr><th><a href="d3-force-graph.html">D3 (d3-force)</a></th><td>Nothing: SVG by your code</td><td>A physics simulation that computes positions and draws nothing. D3 is 281 KB here (93 KB gzipped). ISC.</td></tr>
+            <tr><th><a href="https://www.sigmajs.org/">Sigma.js</a></th><td>WebGL</td><td>Built on graphology, for graphs of hundreds of thousands of nodes and edges, by its README. MIT. Not demoed here.</td></tr>
+            <tr><th><a href="https://graphviz.org/">Graphviz</a></th><td>Command-line tools</td><td>Layout engines driven by the DOT language, writing SVG, PDF, PNG and other formats. Not a browser library. EPL-2.0. Not demoed here.</td></tr>
+            <tr><th><a href="https://github.com/kieler/elkjs">elkjs</a></th><td>Nothing: layout only</td><td>The Eclipse Layout Kernel’s layered layout algorithms in JavaScript, for use in the browser or Node. EPL-2.0 or GPL-3.0-or-later. Not demoed here.</td></tr>
+            <tr><th><a href="https://github.com/dagrejs/dagre">dagre</a></th><td>Nothing: layout only</td><td>Layout of directed graphs on the client. MIT. Not demoed here.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="ruled prose">
+        <h2>The modern stack</h2>
+        <p>What the browser gives a graph, and what it cannot.</p>
+        <ul>
+          <li><strong>SVG</strong> makes each node a real element: focusable, named, styled with the page’s own tokens, and testable. The D3 page is the only one of the three that can say this. It is the right choice up to a few hundred nodes.</li>
+          <li><strong>Canvas</strong> keeps drawing fast with thousands of nodes and gives up the elements. The picker, the status line and the table then carry all the accessibility.</li>
+          <li><strong>Layout is separate from drawing.</strong> d3-force, elkjs, dagre and Graphviz compute positions only; a renderer draws them.</li>
+          <li><strong><code>aria-live</code></strong> speaks the result of a choice, since a dimmed picture says nothing to a screen reader.</li>
+        </ul>
+      </section>
+
+      <section class="ruled prose" data-sources>
+        <h2>Sources</h2>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

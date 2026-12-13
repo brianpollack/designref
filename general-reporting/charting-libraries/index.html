@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Charting Libraries</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+</head>
+<!-- Category page. Title, summary and the concept list come from assets/catalog.js. -->
+<body data-page="general-reporting/charting-libraries">
+  <main>
+    <div class="page">
+      <header class="page-header" data-auto></header>
+
+      <section data-concepts></section>
+
+      <section class="ruled">
+        <h2>Choosing one</h2>
+        <table class="kv long-keys">
+          <thead><tr><th>When the chart is…</th><th>Reach for</th></tr></thead>
+          <tbody>
+            <tr><th>Described as data, and the same description should run anywhere</th><td><a href="vega-lite-chart.html">Vega-Lite Chart</a></td></tr>
+            <tr><th>A scientific or statistical plot with the hover and axes done for you</th><td><a href="plotly-chart.html">Plotly.js Chart</a></td></tr>
+            <tr><th>A time series that must load fast and stay small</th><td><a href="uplot-chart.html">uPlot Chart</a></td></tr>
+            <tr><th>A bar chart in any of six forms</th><td><a href="../../components/charts/index.html">Charts</a></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="ruled prose">
+        <h2>One chart, three ways</h2>
+        <p>Every page draws the same data: tickets closed per month by channel, January to December, as a line, an area or points. Only the library changes. The pages follow the same rules where the library lets them: 2px lines, 8px markers with a 2px surface ring, a legend for the three series, a table view for every chart, and the same tokens for color.</p>
+        <p>The bar chart pages in <a href="../../components/charts/index.html">Components</a> use the same data for the first six months, so the numbers can be checked across both.</p>
+      </section>
+
+      <section class="ruled" data-core>
+        <h2>Core libraries</h2>
+      </section>
+
+      <section class="ruled">
+        <h2>Ways to build</h2>
+        <p>Each row repeats only what the project’s own pages say, plus the size of the file this site vendors. The sources are on <a href="../../sources.html">sources.html</a>.</p>
+        <table class="kv long-keys wrap-cells">
+          <thead><tr><th>Library</th><th>Draws with</th><th>What it is, and what it costs</th></tr></thead>
+          <tbody>
+            <tr><th><a href="vega-lite-chart.html">Vega-Lite</a></th><td>SVG by default, or canvas</td><td>A higher-level grammar that turns a short spec into a complete Vega specification. Vega-Embed draws it and includes Vega Tooltip. 845 KB here (284 KB gzipped). BSD-3-Clause.</td></tr>
+            <tr><th><a href="plotly-chart.html">Plotly.js</a></th><td>Not stated per trace</td><td>Many chart types, including statistical, 3D and geographic ones. The basic bundle holds only bar, pie and scatter traces and is 1.19 MB here (400 KB gzipped). MIT.</td></tr>
+            <tr><th><a href="uplot-chart.html">uPlot</a></th><td>Canvas 2D</td><td>A small chart for time series, lines, areas, OHLC and bars. By its README it has no stacked series and no animation. 53 KB here with its stylesheet. MIT.</td></tr>
+            <tr><th><a href="../../components/charts/chartjs-bar-chart.html">Chart.js</a></th><td>Canvas</td><td>A familiar canvas chart. Described on the Charts pages. MIT.</td></tr>
+            <tr><th><a href="../../components/charts/echarts-bar-chart.html">Apache ECharts</a></th><td>Canvas, and SVG by choice</td><td>Imports by part. Described on the Charts pages. Apache-2.0.</td></tr>
+            <tr><th><a href="https://frappe.io/charts">Frappe Charts</a></th><td>SVG</td><td>A zero-dependency library for bar, line, donut, pie, percentage and heatmap charts, themed through CSS variables, by its README. MIT. Not demoed here.</td></tr>
+            <tr><th><a href="https://recharts.github.io">Recharts</a></th><td>SVG</td><td>Charts as React components on top of D3. MIT. Not demoed here.</td></tr>
+            <tr><th><a href="https://nivo.rocks">Nivo</a></th><td>SVG, HTML or canvas, by chart</td><td>React components on top of D3, with server-side rendering. MIT. Not demoed here.</td></tr>
+            <tr><th><a href="https://www.highcharts.com">Highcharts</a></th><td>Not checked</td><td>Commercial and source-available: the README points to a shop and a license page, so read it before choosing. Not demoed here.</td></tr>
+            <tr><th><a href="https://github.com/apexcharts/apexcharts.js">ApexCharts</a></th><td>Not checked</td><td>Its LICENSE.md is dual: free for organizations under US$2M in revenue or funding, paid above that. Not demoed here.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="ruled prose">
+        <h2>The modern stack</h2>
+        <p>The same platform pieces do the work around every library here.</p>
+        <ul>
+          <li><strong><code>light-dark()</code></strong> holds one set of chart colors for both themes. Every library on these pages takes color strings, not CSS variables, so each page resolves a token once through a hidden element and a 1px canvas.</li>
+          <li><strong><code>ResizeObserver</code></strong> redraws or resizes a chart when its box changes, for libraries that do not watch it themselves.</li>
+          <li><strong><code>&lt;details&gt;</code></strong> holds a table view of the same numbers with no script. It is the alternative that works for every library.</li>
+        </ul>
+        <p>Pick by how much of the work the library should do. Vega-Lite when the chart is a description to keep and share; Plotly when the hover, axes and chart types should come ready; uPlot when size and speed matter more than polish.</p>
+      </section>
+
+      <section class="ruled prose" data-sources>
+        <h2>Sources</h2>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

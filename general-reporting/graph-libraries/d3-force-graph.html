@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>D3 Force Graph</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="general-reporting/graph-libraries/d3-force-graph">
+
+<!-- ======================================================================
+     DEMO SOURCE. D3 for a network: d3-force computes the positions, and the page draws SVG. Every node is a real focusable element, which the canvas libraries cannot offer.
+     ====================================================================== -->
+<script type="text/plain" data-demo="html">
+<figure class="d3g" aria-labelledby="d3g-title">
+  <header class="d3g-head">
+    <div>
+      <h3 class="d3g-title" id="d3g-title">Service dependencies</h3>
+      <p class="d3g-sub">Which service calls which, in a small web product</p>
+    </div>
+    <fieldset class="d3g-switch">
+      <legend class="sr-only">Layout</legend>
+      <label><input type="radio" name="variant" value="force" checked><span>Force</span></label>
+      <label><input type="radio" name="variant" value="circle"><span>Circle</span></label>
+      <label><input type="radio" name="variant" value="layers"><span>Layers</span></label>
+    </fieldset>
+  </header>
+
+  <div class="d3g-bar">
+    <ul class="d3g-legend" id="d3g-legend"></ul>
+    <label class="d3g-pick">Show connections of
+      <select id="d3g-pick"></select>
+    </label>
+  </div>
+
+  <div class="d3g-plot" id="d3g-plot" role="group"></div>
+  <p class="d3g-status" id="d3g-status" role="status" aria-live="polite">Pick a service to see what it calls and what calls it.</p>
+
+  <details class="d3g-table">
+    <summary>View as table</summary>
+    <table id="d3g-data"></table>
+  </details>
+  <span id="d3g-probe" hidden></span>
+</figure>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Surface and ink */
+  --d3g-surface: light-dark(#ffffff, #191919);     /* Graph surface; also the 2px ring around each node */
+  --d3g-ink: light-dark(#191919, #efefef);         /* Title, node labels. 17:1 light, 15:1 dark */
+  --d3g-muted: light-dark(#666666, #9c9c9c);       /* Subtitle, legend, status. 5.7:1 light, 6.4:1 dark */
+  --d3g-grid: light-dark(#e7e7e7, #303030);        /* Hairline rules inside the table view */
+  --d3g-focus: light-dark(#0b5fc0, #7cb7ff);       /* Focus ring */
+
+  /* @group Node kinds (categorical slots 1 to 3, validated for color-blind separation; each kind also has its own shape) */
+  --d3g-client: light-dark(#257de0, #338ced);      /* Blue circle: apps people use */
+  --d3g-service: light-dark(#f47230, #e76624);     /* Orange square: services we run or call */
+  --d3g-data: light-dark(#00b894, #00a888);        /* Aqua diamond: places data lives */
+
+  /* @group Marks */
+  --d3g-edge: light-dark(#8c8c8c, #7a7a7a);        /* Edges. 3.4:1 on white, 4.1:1 on the dark surface */
+  --d3g-node: 18px;                                /* Node size across */
+  --d3g-edge-width: 1.5px;                         /* Edge line width */
+  --d3g-dim: .22;                                  /* Opacity of everything not connected to the chosen service */
+}
+
+/* ---- Component ---- */
+.d3g { max-width: 680px; margin: 0 auto; font: 14px / 1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--d3g-ink); }
+.d3g-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px; }
+.d3g-title { margin: 0; font-size: 16px; font-weight: 600; }
+.d3g-sub { margin: 2px 0 0; font-size: 13px; color: var(--d3g-muted); }
+
+/* The layout switch: plain radios, the chosen one underlined */
+.d3g-switch { display: flex; gap: 2px; margin: 0; padding: 0; border: 0; font-size: 13px; }
+.d3g-switch label { cursor: pointer; }
+.d3g-switch input { position: absolute; opacity: 0; pointer-events: none; }
+.d3g-switch span { display: block; padding: 3px 8px; border-radius: 6px; color: var(--d3g-muted); }
+.d3g-switch label:hover span { color: var(--d3g-ink); }
+.d3g-switch input:checked + span { color: var(--d3g-ink); text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+.d3g-switch input:focus-visible + span { outline: 2px solid var(--d3g-focus); }
+
+/* Legend: the swatch repeats the node's shape, so kind is never told by color alone */
+.d3g-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 12px; font-size: 13px; color: var(--d3g-muted); }
+.d3g-legend { display: flex; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.d3g-legend li { display: flex; align-items: center; gap: 6px; }
+.d3g-legend i { width: 10px; height: 10px; background: var(--swatch); }
+.d3g-legend i[data-shape="circle"] { border-radius: 50%; }
+.d3g-legend i[data-shape="square"] { border-radius: 2px; }
+.d3g-legend i[data-shape="diamond"] { transform: rotate(45deg) scale(.85); }
+.d3g-pick select { margin-left: 6px; padding: 3px 6px; font: inherit; color: var(--d3g-ink); background: var(--d3g-surface); border: 1px solid var(--d3g-grid); border-radius: 6px; }
+.d3g-pick select:focus-visible { outline: 2px solid var(--d3g-focus); outline-offset: 1px; }
+
+.d3g-plot { position: relative; height: 340px; margin-top: 8px; }
+.d3g-status { min-height: 2.8em; margin: 4px 0 0; font-size: 13px; color: var(--d3g-muted); }
+
+.d3g-table { margin-top: 4px; font-size: 13px; color: var(--d3g-muted); }
+.d3g-table summary { width: fit-content; cursor: pointer; border-radius: 4px; }
+.d3g-table summary:focus-visible { outline: 2px solid var(--d3g-focus); outline-offset: 2px; }
+.d3g-table table { margin-top: 8px; border-collapse: collapse; }
+.d3g-table th, .d3g-table td { padding: 3px 16px 3px 0; text-align: left; font-weight: 400; vertical-align: top; }
+.d3g-table td { color: var(--d3g-ink); }
+.d3g-table thead th { color: var(--d3g-muted); border-bottom: 1px solid var(--d3g-grid); }
+
+/* The graph is plain SVG, so the page's tokens apply directly: no color resolving, no redraw on a theme change */
+.d3g-plot svg { display: block; width: 100%; height: 100%; }
+.d3g-edge { stroke: var(--d3g-edge); stroke-width: var(--d3g-edge-width); fill: none; }
+.d3g-arrow { fill: var(--d3g-edge); }
+.d3g-node { cursor: pointer; outline: none; }
+.d3g-mark { stroke: var(--d3g-surface); stroke-width: 2; fill: var(--fill); }
+.d3g-node:focus-visible .d3g-mark { stroke: var(--d3g-focus); }
+.d3g-label { fill: var(--d3g-ink); font-size: 12px; text-anchor: middle; paint-order: stroke; stroke: var(--d3g-surface); stroke-width: 3px; stroke-linejoin: round; }
+.d3g-dim { opacity: var(--d3g-dim); }
+@media (prefers-reduced-motion: no-preference) { .d3g-node, .d3g-edge { transition: opacity .15s; } }
+
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; padding: 24px 20px; background: var(--d3g-surface); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+
+<script type="text/plain" data-demo="js">
+// ---- Data and helpers: the same on every Graph page, so the libraries compare like for like ----
+const KINDS = {
+  client:  { label: 'Client',  shape: 'circle' },
+  service: { label: 'Service', shape: 'square' },
+  data:    { label: 'Data',    shape: 'diamond' },
+};
+const NODES = [
+  { id: 'Web', kind: 'client' }, { id: 'Mobile', kind: 'client' },
+  { id: 'API', kind: 'service' }, { id: 'Auth', kind: 'service' }, { id: 'Billing', kind: 'service' },
+  { id: 'Search', kind: 'service' }, { id: 'Worker', kind: 'service' }, { id: 'Email', kind: 'service' },
+  { id: 'Database', kind: 'data' }, { id: 'Cache', kind: 'data' }, { id: 'Queue', kind: 'data' }, { id: 'Storage', kind: 'data' },
+];
+const EDGES = [   // [from, to]: "from calls to"
+  ['Web', 'API'], ['Mobile', 'API'], ['API', 'Auth'], ['API', 'Billing'], ['API', 'Search'], ['API', 'Queue'], ['API', 'Cache'],
+  ['Auth', 'Database'], ['Billing', 'Database'], ['Billing', 'Email'], ['Search', 'Database'],
+  ['Queue', 'Worker'], ['Worker', 'Email'], ['Worker', 'Storage'], ['Worker', 'Database'],
+];
+
+const $ = (id) => document.getElementById(id);
+const kindVar = (k) => `var(--d3g-${k})`;
+const probe = $('d3g-probe');
+const pixel = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+pixel.canvas.width = pixel.canvas.height = 1;
+/** Resolve a CSS color expression (var(), light-dark()) to an rgba() string, for libraries that cannot read CSS. */
+function color(expr) {
+  probe.style.color = expr;
+  pixel.clearRect(0, 0, 1, 1);
+  pixel.fillStyle = getComputedStyle(probe).color;
+  pixel.fillRect(0, 0, 1, 1);
+  const [r, g, b, a] = pixel.getImageData(0, 0, 1, 1).data;
+  return `rgba(${r}, ${g}, ${b}, ${+(a / 255).toFixed(3)})`;
+}
+const tokens = () => ({
+  surface: color('var(--d3g-surface)'), ink: color('var(--d3g-ink)'), muted: color('var(--d3g-muted)'),
+  edge: color('var(--d3g-edge)'), dim: +getComputedStyle(probe).getPropertyValue('--d3g-dim') || 0.22,
+  kind: Object.fromEntries(Object.keys(KINDS).map((k) => [k, color(kindVar(k))])),
+});
+const withAlpha = (rgba, a) => rgba.replace(/[\d.]+\)$/, a + ')');
+
+// Who calls whom, both ways, computed once
+const OUT = Object.fromEntries(NODES.map((n) => [n.id, EDGES.filter((e) => e[0] === n.id).map((e) => e[1])]));
+const IN  = Object.fromEntries(NODES.map((n) => [n.id, EDGES.filter((e) => e[1] === n.id).map((e) => e[0])]));
+const list = (a) => a.length ? a.join(', ') : 'nothing';
+
+function renderLegend() {
+  $('d3g-legend').replaceChildren(...Object.values(KINDS).map((k) => {
+    const li = document.createElement('li'), i = document.createElement('i');
+    i.dataset.shape = k.shape; i.style.setProperty('--swatch', kindVar(Object.keys(KINDS).find((x) => KINDS[x] === k)));
+    li.append(i, k.label);
+    return li;
+  }));
+}
+
+/** Table view: every node and every edge, readable without the picture. */
+function renderTable() {
+  const cell = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+  const row = (tag, cells) => { const tr = document.createElement('tr'); tr.append(...cells.map((c, j) => cell(j === 0 ? 'th' : tag, c))); return tr; };
+  const thead = document.createElement('thead'), tbody = document.createElement('tbody');
+  thead.append(row('th', ['Service', 'Kind', 'Calls', 'Called by']));
+  tbody.append(...NODES.map((n) => row('td', [n.id, KINDS[n.kind].label, list(OUT[n.id]).replace('nothing', '–'), list(IN[n.id]).replace('nothing', '–')])));
+  $('d3g-data').replaceChildren(thead, tbody);
+}
+
+/** Chosen service: the status line says it in words, the picture dims the rest. `pick(id)` is the one entry point
+ *  for the select, a click on a node and the pin, so all three stay in step. */
+let chosen = '';
+function pick(id) {
+  chosen = id || '';
+  $('d3g-pick').value = chosen;
+  $('d3g-status').textContent = chosen
+    ? `${chosen} calls ${list(OUT[chosen])}. It is called by ${list(IN[chosen])}.`
+    : 'Pick a service to see what it calls and what calls it.';
+  highlight(chosen);
+}
+
+const NAME = 'Directed graph of twelve services: Web and Mobile call API; API calls Auth, Billing, Search, Queue and Cache; Queue feeds Worker. The same connections are in the table below.';
+
+/** Wire the page once: legend, select, table, layout switch. `draw(layout)` builds the graph; `highlight(id)` dims the rest. */
+function start(draw) {
+  renderLegend(); renderTable();
+  $('d3g-plot').setAttribute('aria-label', NAME);
+  const sel = $('d3g-pick');
+  sel.replaceChildren(new Option('Nothing', ''), ...NODES.map((n) => new Option(n.id, n.id)));
+  sel.addEventListener('change', () => pick(sel.value));
+  for (const radio of document.querySelectorAll('input[name=variant]')) radio.addEventListener('change', () => { draw(radio.value); pick(chosen); });
+  draw('force');
+}
+
+// ---- The library part ----
+const R = 9;                                                // half a node: the 18px node size
+let svg = null;
+
+/** Positions for each layout, in the plot's own pixels. Force is d3-force run to rest; the others are arithmetic. */
+function place(layout, w, h) {
+  const pos = new Map(NODES.map((n) => [n.id, { id: n.id }]));
+  const links = EDGES.map(([source, target]) => ({ source, target }));
+  if (layout === 'force') {
+    d3.forceSimulation([...pos.values()])
+      .force('link', d3.forceLink(links).id((d) => d.id).distance(85))
+      .force('charge', d3.forceManyBody().strength(-420))
+      .force('center', d3.forceCenter(w / 2, h / 2))
+      .force('x', d3.forceX(w / 2).strength(0.06)).force('y', d3.forceY(h / 2).strength(0.06))
+      .stop().tick(300);                                       // run it to rest now: a report graph should not wander
+    for (const p of pos.values()) { p.x = Math.max(36, Math.min(w - 36, p.x)); p.y = Math.max(24, Math.min(h - 28, p.y)); }
+  } else if (layout === 'circle') {
+    NODES.forEach((n, i) => { const a = (i / NODES.length) * 2 * Math.PI - Math.PI / 2, r = Math.min(w, h) / 2 - 36; Object.assign(pos.get(n.id), { x: w / 2 + r * Math.cos(a) * (w / h > 1.3 ? 1.5 : 1), y: h / 2 + r * Math.sin(a) }); });
+  } else {                                                     // layers: a column per depth, depth = the longest path from a client
+    const depth = {}, level = (id) => depth[id] ??= IN[id].length ? 1 + Math.max(...IN[id].map(level)) : 0;
+    NODES.forEach((n) => level(n.id));
+    const max = Math.max(...Object.values(depth)), cols = d3.group(NODES, (n) => depth[n.id]);
+    for (const [d, group] of cols) group.forEach((n, i) => Object.assign(pos.get(n.id), { x: 40 + (d / max) * (w - 80), y: ((i + 1) / (group.length + 1)) * (h - 20) + 6 }));
+  }
+  return pos;
+}
+
+function draw(layout) {
+  const host = $('d3g-plot'), w = host.clientWidth, h = host.clientHeight, pos = place(layout, w, h);
+  d3.select(host).selectAll('svg').remove();
+  svg = d3.select(host).append('svg').attr('viewBox', `0 0 ${w} ${h}`).attr('aria-hidden', 'false');
+  svg.on('click', (e) => { if (e.target === svg.node()) pick(''); });
+
+  svg.append('defs').append('marker').attr('id', 'd3g-arrow').attr('viewBox', '0 0 8 8').attr('refX', 7).attr('refY', 4)
+    .attr('markerWidth', 6).attr('markerHeight', 6).attr('orient', 'auto')
+    .append('path').attr('d', 'M0 0 L8 4 L0 8 z').attr('class', 'd3g-arrow');
+
+  // Edges stop at the node's rim, so an arrowhead is never hidden under a node
+  svg.append('g').selectAll('line').data(EDGES).join('line').attr('class', 'd3g-edge').attr('marker-end', 'url(#d3g-arrow)')
+    .each(function ([a, b]) {
+      const p = pos.get(a), q = pos.get(b), len = Math.hypot(q.x - p.x, q.y - p.y) || 1, ux = (q.x - p.x) / len, uy = (q.y - p.y) / len;
+      d3.select(this).attr('x1', p.x + ux * (R + 2)).attr('y1', p.y + uy * (R + 2)).attr('x2', q.x - ux * (R + 4)).attr('y2', q.y - uy * (R + 4))
+        .attr('data-a', a).attr('data-b', b);
+    });
+
+  // Each node is a real, focusable element: the one thing a canvas library cannot give
+  const symbol = { circle: d3.symbolCircle, square: d3.symbolSquare, diamond: d3.symbolDiamond };
+  const node = svg.append('g').selectAll('g').data(NODES).join('g').attr('class', 'd3g-node')
+    .attr('transform', (n) => `translate(${pos.get(n.id).x},${pos.get(n.id).y})`)
+    .attr('tabindex', 0).attr('role', 'button')
+    .attr('aria-label', (n) => `${n.id}, ${KINDS[n.kind].label.toLowerCase()}. Show its connections.`)
+    .attr('data-id', (n) => n.id)
+    .on('click', (e, n) => pick(chosen === n.id ? '' : n.id))
+    .on('keydown', (e, n) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(chosen === n.id ? '' : n.id); } });
+  node.append('path').attr('class', 'd3g-mark').style('--fill', (n) => kindVar(n.kind))
+    .attr('d', (n) => d3.symbol(symbol[KINDS[n.kind].shape], KINDS[n.kind].shape === 'circle' ? 254 : KINDS[n.kind].shape === 'square' ? 324 : 430)());
+  node.append('text').attr('class', 'd3g-label').attr('y', R + 14).text((n) => n.id);
+}
+
+/** Dim by class: the CSS owns the look. */
+function highlight(id) {
+  if (!svg) return;
+  const near = new Set(id ? [id, ...OUT[id], ...IN[id]] : NODES.map((n) => n.id));
+  svg.selectAll('.d3g-node').classed('d3g-dim', (n) => !near.has(n.id)).attr('aria-pressed', (n) => String(n.id === id));
+  svg.selectAll('.d3g-edge').classed('d3g-dim', function () { return !!id && this.dataset.a !== id && this.dataset.b !== id; });
+}
+
+start(draw);
+pick('');
+let lastW = $('d3g-plot').clientWidth;
+new ResizeObserver(() => { const w = $('d3g-plot').clientWidth; if (w !== lastW) { lastW = w; draw(document.querySelector('input[name=variant]:checked').value); highlight(chosen); } }).observe($('d3g-plot'));
+</script>
+
+<script type="text/plain" data-demo="pin">
+{
+  // Choose API in the picker, the way a keyboard user would
+  const sel = document.getElementById('d3g-pick');
+  sel.value = 'API';
+  sel.dispatchEvent(new Event('change', { bubbles: true }));
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="640" data-hint="Click or Tab to a service and press Enter. Switch the layout, then open “View as table”."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv"><tbody>
+        <tr><th>Simulation</th><td><code>d3.forceSimulation</code> with a link force, a charge force and centering. It computes positions only; it draws nothing.</td></tr>
+        <tr><th>Edges</th><td>SVG lines with an arrowhead marker, shortened so the arrow stops at the node’s rim.</td></tr>
+        <tr><th>Nodes</th><td>A <code>&lt;g&gt;</code> per service holding a <code>d3.symbol</code> shape and a label. Each is focusable and has a role and a name.</td></tr>
+        <tr><th>Layouts</th><td>Force from the simulation; circle and layers are a few lines of arithmetic written for this page.</td></tr>
+        <tr><th>Styling</th><td>Plain CSS on class names, with the page’s custom properties directly: no color is resolved in script.</td></tr>
+        <tr><th>Legend</th><td>Page markup. The swatch repeats each kind’s shape, so color is never the only signal.</td></tr>
+        <tr><th>Service picker</th><td>A native <code>&lt;select&gt;</code>. It is the keyboard and screen reader route to what a click on a node does.</td></tr>
+        <tr><th>Status line</th><td>A polite live region that says in words what the chosen service calls and what calls it.</td></tr>
+        <tr><th>Table view</th><td>A <code>&lt;details&gt;</code> with every service, its kind, and its connections both ways.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv"><tbody>
+        <tr><th>Force layout</th><td>The simulation is run to rest in one call (<code>stop().tick(300)</code>) and then drawn, so the graph does not wander on screen. D3 seeds its random starts, so the result is the same each load.</td></tr>
+        <tr><th>Layers</th><td>Each service’s column is the longest chain of calls from a client to it. The graph has no cycles, which this needs.</td></tr>
+        <tr><th>Dimming</th><td>A class on the node and edge elements; a CSS transition fades it unless the user prefers reduced motion.</td></tr>
+        <tr><th>Resize</th><td>A <code>ResizeObserver</code> redraws when the width changes, since the positions depend on the size.</td></tr>
+        <tr><th>Weight</th><td>281 KB (93 KB gzipped), for all of D3. A bundler would keep only d3-force, d3-selection, d3-shape and d3-array.</td></tr>
+        <tr><th>Choosing a service</th><td>Click a node or use the select. Everything not connected to it fades to 22% and the status line names its connections. Choosing “Nothing” or clicking the background clears it.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Part</th><th>Does</th></tr></thead>
+        <tbody>
+        <tr><th>Name</th><td>The container is <code>role="group"</code> with a label that describes the graph, so the focusable nodes inside stay reachable.</td></tr>
+        <tr><th>Nodes</th><td>Each is a focusable <code>role="button"</code> with an <code>aria-pressed</code> state and a name that says its kind. Tab moves between them; Enter or Space chooses one.</td></tr>
+        <tr><th>Focus</th><td>The chosen node’s outline turns to the focus color, in both themes.</td></tr>
+        <tr><th>Picker and status</th><td>Native select, with the result spoken through a polite live region.</td></tr>
+        <tr><th>Table view</th><td>The real alternative: every node and every connection, in plain text.</td></tr>
+        <tr><th>Layout switch</th><td>Radios in a fieldset with a legend. Arrow keys move between options.</td></tr>
+      </tbody>
+      </table>
+      <ul>
+        <li>Orange and aqua are below 3:1 against white. Each kind is also a shape, named in the legend and in the table, so no meaning rests on color alone.</li>
+        <li>Twelve tab stops is a lot to cross. The picker is the shorter route; the nodes are there for a user who is already inside the picture.</li>
+      </ul>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

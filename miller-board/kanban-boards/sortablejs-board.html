@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SortableJS Board</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="miller-board/kanban-boards/sortablejs-board">
+
+<!-- ======================================================================
+     DEMO SOURCE. The same board with SortableJS doing the dragging: one create() call per lane, a shared group, a ghost for the drop gap. The move buttons and Alt+arrow keys are ours, since the library draws no keyboard path.
+     ====================================================================== -->
+<script type="text/plain" data-demo="html">
+<div class="sj" role="group" aria-label="Support board">
+  <div class="sj-lanes">
+    <section class="sj-lane" aria-labelledby="sj-h0">
+      <h3 id="sj-h0">To do</h3>
+      <ul class="sj-cards">
+        <li class="sj-card" tabindex="0" data-id="412">
+          <p class="sj-title">Fix login redirect</p>
+          <p class="sj-meta">#412 · Ana</p>
+          <span class="sj-moves">
+            <button type="button" class="sj-move" data-dir="-1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+            <button type="button" class="sj-move" data-dir="1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+          </span>
+        </li>
+        <li class="sj-card" tabindex="0" data-id="415">
+          <p class="sj-title">Export report as CSV</p>
+          <p class="sj-meta">#415 · Ben</p>
+          <span class="sj-moves">
+            <button type="button" class="sj-move" data-dir="-1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+            <button type="button" class="sj-move" data-dir="1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+          </span>
+        </li>
+        <li class="sj-card" tabindex="0" data-id="418">
+          <p class="sj-title">Update onboarding copy</p>
+          <p class="sj-meta">#418 · Cleo</p>
+          <span class="sj-moves">
+            <button type="button" class="sj-move" data-dir="-1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+            <button type="button" class="sj-move" data-dir="1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+          </span>
+        </li>
+      </ul>
+    </section>
+    <section class="sj-lane" aria-labelledby="sj-h1" data-limit="3">
+      <h3 id="sj-h1">Doing</h3>
+      <ul class="sj-cards">
+        <li class="sj-card" tabindex="0" data-id="401">
+          <p class="sj-title">Dark mode for settings</p>
+          <p class="sj-meta">#401 · Dev</p>
+          <span class="sj-moves">
+            <button type="button" class="sj-move" data-dir="-1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+            <button type="button" class="sj-move" data-dir="1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+          </span>
+        </li>
+        <li class="sj-card" tabindex="0" data-id="409">
+          <p class="sj-title">Rate limit the API</p>
+          <p class="sj-meta">#409 · Eli</p>
+          <span class="sj-moves">
+            <button type="button" class="sj-move" data-dir="-1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+            <button type="button" class="sj-move" data-dir="1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+          </span>
+        </li>
+      </ul>
+    </section>
+    <section class="sj-lane" aria-labelledby="sj-h2">
+      <h3 id="sj-h2">Review</h3>
+      <ul class="sj-cards">
+        <li class="sj-card" tabindex="0" data-id="397">
+          <p class="sj-title">Refund flow</p>
+          <p class="sj-meta">#397 · Fay</p>
+          <span class="sj-moves">
+            <button type="button" class="sj-move" data-dir="-1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+            <button type="button" class="sj-move" data-dir="1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+          </span>
+        </li>
+        <li class="sj-card" tabindex="0" data-id="403">
+          <p class="sj-title">Search index rebuild</p>
+          <p class="sj-meta">#403 · Gus</p>
+          <span class="sj-moves">
+            <button type="button" class="sj-move" data-dir="-1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+            <button type="button" class="sj-move" data-dir="1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+          </span>
+        </li>
+      </ul>
+    </section>
+    <section class="sj-lane" aria-labelledby="sj-h3">
+      <h3 id="sj-h3">Done</h3>
+      <ul class="sj-cards">
+        <li class="sj-card" tabindex="0" data-id="388">
+          <p class="sj-title">Upgrade dependencies</p>
+          <p class="sj-meta">#388 · Hana</p>
+          <span class="sj-moves">
+            <button type="button" class="sj-move" data-dir="-1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+            <button type="button" class="sj-move" data-dir="1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+          </span>
+        </li>
+        <li class="sj-card" tabindex="0" data-id="391">
+          <p class="sj-title">Remove old banner</p>
+          <p class="sj-meta">#391 · Ivo</p>
+          <span class="sj-moves">
+            <button type="button" class="sj-move" data-dir="-1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+            <button type="button" class="sj-move" data-dir="1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+          </span>
+        </li>
+      </ul>
+    </section>
+  </div>
+  <p class="sr-only" role="status"></p>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Surface and ink */
+  --sj-surface: light-dark(#ffffff, #161616);     /* Page behind the board */
+  --sj-lane: light-dark(#f3f4f6, #222326);        /* Lane background; lanes have no border */
+  --sj-card: light-dark(#ffffff, #2d2f33);        /* Card background */
+  --sj-ink: light-dark(#191919, #efefef);         /* Card titles, lane names. 15:1 light, 12:1 dark on the lane */
+  --sj-muted: light-dark(#626262, #a6a6a6);       /* Card meta, lane count, move buttons. 5.6:1 light, 6.6:1 dark on the card */
+  --sj-rule: light-dark(#dcdee2, #3b3d42);        /* Hairline around a card */
+  --sj-focus: light-dark(#0b5fc0, #7cb7ff);       /* Focus ring */
+
+  /* @group Drag */
+  --sj-drop: light-dark(#0b5fc0, #5aa2ff);        /* The line that shows where the card will land, and the outline of the lane it is over */
+  --sj-warn: light-dark(#a12b00, #ff9a7a);        /* Over the work-in-progress limit; the words “over limit” say it as well. 6.6:1 light, 7.6:1 dark */
+
+  /* @group Size */
+  --sj-lane-w: 232px;                             /* Lane width; one lane plus a peek of the next when the board is narrow */
+  --sj-gap: 12px;                                 /* Gap between lanes */
+  --sj-card-gap: 8px;                             /* Gap between cards, and the room the drop line sits in */
+  --sj-radius: 10px;                              /* Lane corner radius; cards use 8px */
+  --sj-height: 340px;                             /* Board height; a lane with many cards scrolls inside itself */
+}
+/* ---- Component ---- */
+/* The board is a size container: lanes narrow to one at a time by the board's own width, not the window's */
+.sj { container-type: inline-size; color: var(--sj-ink); font: 14px / 1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.sj-lanes { display: grid; grid-auto-flow: column; grid-auto-columns: var(--sj-lane-w); gap: var(--sj-gap); height: var(--sj-height); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; }
+@container (max-width: 480px) { .sj-lanes { grid-auto-columns: 82%; } }
+
+.sj-lane { display: flex; flex-direction: column; gap: var(--sj-card-gap); min-height: 0; padding: 10px; border-radius: var(--sj-radius); background: var(--sj-lane); scroll-snap-align: start; }
+.sj-lane h3 { margin: 2px 4px 4px; font-size: 13px; font-weight: 600; }
+.sj-lane[data-over] { outline: 2px solid var(--sj-drop); outline-offset: -2px; }
+
+/* Work-in-progress limit, with no script: a lane that declares a limit and holds a card past it says so.
+   :nth-child() cannot read a custom property, so there is one rule per limit (3 here). */
+.sj-lane[data-limit="3"]:has(.sj-cards > :nth-child(4)) h3::after { content: " · over limit (3)"; color: var(--sj-warn); font-weight: 400; }
+
+/* The cards. The list scrolls; its ::after is the lane's footer, and CSS counters count the cards. */
+.sj-cards { display: flex; flex-direction: column; gap: var(--sj-card-gap); flex: 1; min-height: 40px; margin: 0; padding: 0; list-style: none; overflow-y: auto; scrollbar-width: thin; counter-reset: cards; }
+.sj-card { counter-increment: cards; position: relative; display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--sj-rule); border-radius: 8px; background: var(--sj-card); cursor: grab; }
+.sj-cards::after { content: counter(cards) " cards"; margin: auto 4px 0; padding-top: 4px; color: var(--sj-muted); font-size: 12px; }
+.sj-cards:has(> :only-child)::after { content: "1 card"; }
+.sj-cards:not(:has(> li))::after { content: "No cards"; }
+.sj-card:focus-visible, .sj-move:focus-visible { outline: 2px solid var(--sj-focus); outline-offset: 1px; }
+.sj-title { margin: 0; font-weight: 600; padding-inline-end: 40px; }
+.sj-meta { margin: 0; color: var(--sj-muted); font-size: 12px; }
+
+/* Move buttons: the way to move a card without dragging (WCAG 2.5.7). They appear on hover and focus, and always on touch. */
+.sj-moves { position: absolute; inset-block-start: 6px; inset-inline-end: 6px; display: flex; gap: 2px; opacity: 0; transition: opacity 120ms; }
+.sj-card:is(:hover, :focus-within) .sj-moves { opacity: 1; }
+@media (hover: none) { .sj-moves { opacity: 1; } }
+.sj-move:not([hidden]) { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--sj-muted); cursor: pointer; }
+.sj-move:hover { background: var(--sj-lane); color: var(--sj-ink); }
+.sj-move .icon { width: 16px; height: 16px; }
+
+/* View transitions: a moved card glides to its place. The page itself must not cross-fade, so the root is left out. */
+.sj-card { view-transition-class: card; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+::view-transition-group(.card) { animation-duration: 180ms; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*) { animation: none; } }
+/* SortableJS leaves a ghost in the list while a card is held. It is the drop indicator: the gap shows where the
+   card lands. The lane that holds the ghost is the lane the card is over, so :has() outlines it with no script. */
+.sj-ghost { opacity: .4; }
+.sj-lane:has(.sj-ghost) { outline: 2px solid var(--sj-drop); outline-offset: -2px; }
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; padding: 24px 20px; background: var(--sj-surface); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+
+<script type="text/plain" data-demo="js">
+const board = document.querySelector('.sj');
+const status = board.querySelector('[role="status"]');
+const lanes = () => [...board.querySelectorAll('.sj-lane')];
+const laneName = (lane) => lane.querySelector('h3').textContent;
+const cardsOf = (lane) => lane.querySelector('.sj-cards');
+
+// A card's move buttons name the lane they go to, and a card in the first or last lane has only one.
+function refresh() {
+  const all = lanes();
+  all.forEach((lane, i) => lane.querySelectorAll('.sj-move').forEach((b) => {
+    const to = all[i + Number(b.dataset.dir)];
+    b.hidden = !to;
+    if (to) b.setAttribute('aria-label', `Move to ${laneName(to)}`);
+  }));
+}
+
+// Say where a card landed. A drag is silent to a screen reader, so every kind of move ends here.
+function announce(card) {
+  const list = card.parentElement, n = list.children.length;
+  status.textContent = `${card.querySelector('.sj-title').textContent} moved to ${laneName(list.closest('.sj-lane'))}, position ${[...list.children].indexOf(card) + 1} of ${n}`;
+}
+
+// Keyboard and buttons. Alt+arrows move a focused card; Alt+Left/Right change lane and keep the row, Alt+Up/Down reorder.
+// Each move runs as a view transition where the browser has them, so the card glides instead of jumping.
+function moveCard(card, list, before) {
+  const focused = document.activeElement, had = card.contains(focused);
+  const run = () => {
+    list.insertBefore(card, before ?? null);
+    refresh();
+    announce(card);
+    if (had) (focused.hidden ? card : focused).focus({ preventScroll: true });   // moving a node drops focus; put it back
+  };
+  document.startViewTransition ? document.startViewTransition(run) : run();
+}
+
+function stepLane(card, dir) {
+  const all = lanes(), at = all.indexOf(card.closest('.sj-lane')), to = all[at + dir];
+  if (!to) return;
+  const row = [...card.parentElement.children].indexOf(card);
+  moveCard(card, cardsOf(to), cardsOf(to).children[row]);
+}
+
+board.addEventListener('click', (e) => {
+  const b = e.target.closest('.sj-move');
+  if (b) stepLane(b.closest('.sj-card'), Number(b.dataset.dir));
+});
+
+board.addEventListener('keydown', (e) => {
+  const card = e.target.closest('.sj-card');
+  if (!e.altKey || e.target !== card) return;
+  const items = [...card.parentElement.children], i = items.indexOf(card);
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') stepLane(card, e.key === 'ArrowLeft' ? -1 : 1);
+  else if (e.key === 'ArrowUp' && i > 0) moveCard(card, card.parentElement, items[i - 1]);
+  else if (e.key === 'ArrowDown' && i < items.length - 1) moveCard(card, card.parentElement, items[i + 2]);
+  else return;
+  e.preventDefault();
+});
+
+// Each card gets its own view-transition name, so each one is animated on its own
+board.querySelectorAll('.sj-card').forEach((c) => { c.style.viewTransitionName = 'c' + c.dataset.id; });
+refresh();
+
+// The mouse and touch path: SortableJS. One call per lane; lanes that share a `group` trade cards.
+// Sortable moves the elements itself, animates the neighbours and leaves a ghost in the gap.
+for (const list of board.querySelectorAll('.sj-cards')) {
+  Sortable.create(list, {
+    group: 'cards',                  // lists with the same group accept each other's cards
+    animation: 150,                  // ms; Sortable's own animation of the cards that make room
+    ghostClass: 'sj-ghost',         // class on the placeholder that stays in the list while a card is held
+    filter: '.sj-move',             // a press on a move button is not the start of a drag...
+    preventOnFilter: false,          // ...and its click still goes through
+    onEnd: (e) => {                  // also fires for a plain click, so only a real move is announced
+      if (e.from === e.to && e.oldIndex === e.newIndex) return;
+      refresh();
+      announce(e.item);
+    },
+  });
+}
+</script>
+
+<script type="text/plain" data-demo="pin">
+// Nothing to pin: SortableJS did not start a drag from scripted mouse and drag events in Chrome 156,
+// so the board stays at rest. A real pointer drag works.
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="470" data-hint="Drag a card, or hover it and use the arrows, or focus it and press Alt with an arrow key."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv"><tbody>
+        <tr><th>Board, lane, card</th><td>The same markup as the native board: a group of named sections, each with a list of <code>li</code> cards. Sortable needs no attribute on the cards; it works on a list’s children.</td></tr>
+        <tr><th>Ghost</th><td>The card that stays in the list while the real one is held, at half opacity. Where it sits is where the card will land.</td></tr>
+        <tr><th>Lane outline</th><td>The lane that contains the ghost gets a 2px outline, from <code>:has()</code>.</td></tr>
+        <tr><th>Move buttons</th><td>Two per card, the same as the native board. Sortable ignores presses on them through <code>filter</code>.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv"><tbody>
+        <tr><th>Dragging</th><td>Sortable does the whole drag: it picks the place, moves the card’s element there as the pointer moves, and animates the neighbours. The page only listens to <code>onEnd</code>.</td></tr>
+        <tr><th>Mechanism</th><td>By its README, Sortable is built on the native HTML5 drag and drop API and supports touch devices; <code>forceFallback</code> skips the native API and drags a clone instead.</td></tr>
+        <tr><th>Shared group</th><td><code>group: 'cards'</code> on every lane lets them pass cards to each other. Without it each list could only reorder itself.</td></tr>
+        <tr><th>Filter</th><td>A press on <code>.sj-move</code> is not a drag start, so the button’s click works. <code>preventOnFilter: false</code> lets that click through; the default would cancel it.</td></tr>
+        <tr><th>Without dragging</th><td>Move buttons and Alt+arrow keys, as on the native board. These are the page’s own and run through the same <code>moveCard()</code>.</td></tr>
+        <tr><th>Count and limit</th><td>CSS only, as on the native board: counters, <code>:only-child</code> and <code>:has()</code>. They keep working because Sortable only moves elements.</td></tr>
+        <tr><th>Cost</th><td>45 KB (15 KB gzipped) for the library, and about a dozen lines to wire it up. The native board needs about 45 lines for the drag and no library.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Part</th><th>Does</th></tr></thead>
+        <tbody>
+        <tr><th>Library</th><td>Sortable’s own README does not describe keyboard or screen reader support; see the category page for what each library says.</td></tr>
+        <tr><th>Move without dragging</th><td>Buttons named “Move to Doing” and Alt+arrow keys, as on the native board: they are what meets WCAG 2.5.7.</td></tr>
+        <tr><th>Announcement</th><td>A <code>role="status"</code> line says where a card landed, for drags too, from <code>onEnd</code>.</td></tr>
+        <tr><th>Focus</th><td>A 2px ring in both themes. After a keyboard move focus is put back on the card.</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li>Without our additions this board could be used with a pointer only. The library gives the drag; the rest is on the page.</li>
+        <li>This page was tested with a pointer and the keyboard. Touch dragging, which Sortable lists as supported, was not tested.</li>
+      </ul>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

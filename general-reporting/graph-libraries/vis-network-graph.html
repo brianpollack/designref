@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>vis-network Graph</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="general-reporting/graph-libraries/vis-network-graph">
+
+<!-- ======================================================================
+     DEMO SOURCE. vis-network: a canvas network view with a physics engine and a hierarchical layout built in. Nodes and edges go in data sets; options configure the rest.
+     ====================================================================== -->
+<script type="text/plain" data-demo="html">
+<figure class="vn" aria-labelledby="vn-title">
+  <header class="vn-head">
+    <div>
+      <h3 class="vn-title" id="vn-title">Service dependencies</h3>
+      <p class="vn-sub">Which service calls which, in a small web product</p>
+    </div>
+    <fieldset class="vn-switch">
+      <legend class="sr-only">Layout</legend>
+      <label><input type="radio" name="variant" value="force" checked><span>Force</span></label>
+      <label><input type="radio" name="variant" value="circle"><span>Circle</span></label>
+      <label><input type="radio" name="variant" value="layers"><span>Layers</span></label>
+    </fieldset>
+  </header>
+
+  <div class="vn-bar">
+    <ul class="vn-legend" id="vn-legend"></ul>
+    <label class="vn-pick">Show connections of
+      <select id="vn-pick"></select>
+    </label>
+  </div>
+
+  <div class="vn-plot" id="vn-plot" role="img"></div>
+  <p class="vn-status" id="vn-status" role="status" aria-live="polite">Pick a service to see what it calls and what calls it.</p>
+
+  <details class="vn-table">
+    <summary>View as table</summary>
+    <table id="vn-data"></table>
+  </details>
+  <span id="vn-probe" hidden></span>
+</figure>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Surface and ink */
+  --vn-surface: light-dark(#ffffff, #191919);     /* Graph surface; also the 2px ring around each node */
+  --vn-ink: light-dark(#191919, #efefef);         /* Title, node labels. 17:1 light, 15:1 dark */
+  --vn-muted: light-dark(#666666, #9c9c9c);       /* Subtitle, legend, status. 5.7:1 light, 6.4:1 dark */
+  --vn-grid: light-dark(#e7e7e7, #303030);        /* Hairline rules inside the table view */
+  --vn-focus: light-dark(#0b5fc0, #7cb7ff);       /* Focus ring */
+
+  /* @group Node kinds (categorical slots 1 to 3, validated for color-blind separation; each kind also has its own shape) */
+  --vn-client: light-dark(#257de0, #338ced);      /* Blue circle: apps people use */
+  --vn-service: light-dark(#f47230, #e76624);     /* Orange square: services we run or call */
+  --vn-data: light-dark(#00b894, #00a888);        /* Aqua diamond: places data lives */
+
+  /* @group Marks */
+  --vn-edge: light-dark(#8c8c8c, #7a7a7a);        /* Edges. 3.4:1 on white, 4.1:1 on the dark surface */
+  --vn-node: 18px;                                /* Node size across */
+  --vn-edge-width: 1.5px;                         /* Edge line width */
+  --vn-dim: .22;                                  /* Opacity of everything not connected to the chosen service */
+}
+
+/* ---- Component ---- */
+.vn { max-width: 680px; margin: 0 auto; font: 14px / 1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--vn-ink); }
+.vn-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px; }
+.vn-title { margin: 0; font-size: 16px; font-weight: 600; }
+.vn-sub { margin: 2px 0 0; font-size: 13px; color: var(--vn-muted); }
+
+/* The layout switch: plain radios, the chosen one underlined */
+.vn-switch { display: flex; gap: 2px; margin: 0; padding: 0; border: 0; font-size: 13px; }
+.vn-switch label { cursor: pointer; }
+.vn-switch input { position: absolute; opacity: 0; pointer-events: none; }
+.vn-switch span { display: block; padding: 3px 8px; border-radius: 6px; color: var(--vn-muted); }
+.vn-switch label:hover span { color: var(--vn-ink); }
+.vn-switch input:checked + span { color: var(--vn-ink); text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+.vn-switch input:focus-visible + span { outline: 2px solid var(--vn-focus); }
+
+/* Legend: the swatch repeats the node's shape, so kind is never told by color alone */
+.vn-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 12px; font-size: 13px; color: var(--vn-muted); }
+.vn-legend { display: flex; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.vn-legend li { display: flex; align-items: center; gap: 6px; }
+.vn-legend i { width: 10px; height: 10px; background: var(--swatch); }
+.vn-legend i[data-shape="circle"] { border-radius: 50%; }
+.vn-legend i[data-shape="square"] { border-radius: 2px; }
+.vn-legend i[data-shape="diamond"] { transform: rotate(45deg) scale(.85); }
+.vn-pick select { margin-left: 6px; padding: 3px 6px; font: inherit; color: var(--vn-ink); background: var(--vn-surface); border: 1px solid var(--vn-grid); border-radius: 6px; }
+.vn-pick select:focus-visible { outline: 2px solid var(--vn-focus); outline-offset: 1px; }
+
+.vn-plot { position: relative; height: 340px; margin-top: 8px; }
+.vn-status { min-height: 2.8em; margin: 4px 0 0; font-size: 13px; color: var(--vn-muted); }
+
+.vn-table { margin-top: 4px; font-size: 13px; color: var(--vn-muted); }
+.vn-table summary { width: fit-content; cursor: pointer; border-radius: 4px; }
+.vn-table summary:focus-visible { outline: 2px solid var(--vn-focus); outline-offset: 2px; }
+.vn-table table { margin-top: 8px; border-collapse: collapse; }
+.vn-table th, .vn-table td { padding: 3px 16px 3px 0; text-align: left; font-weight: 400; vertical-align: top; }
+.vn-table td { color: var(--vn-ink); }
+.vn-table thead th { color: var(--vn-muted); border-bottom: 1px solid var(--vn-grid); }
+.vn-plot canvas { outline: none; }
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; padding: 24px 20px; background: var(--vn-surface); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+
+<script type="text/plain" data-demo="js">
+// ---- Data and helpers: the same on every Graph page, so the libraries compare like for like ----
+const KINDS = {
+  client:  { label: 'Client',  shape: 'circle' },
+  service: { label: 'Service', shape: 'square' },
+  data:    { label: 'Data',    shape: 'diamond' },
+};
+const NODES = [
+  { id: 'Web', kind: 'client' }, { id: 'Mobile', kind: 'client' },
+  { id: 'API', kind: 'service' }, { id: 'Auth', kind: 'service' }, { id: 'Billing', kind: 'service' },
+  { id: 'Search', kind: 'service' }, { id: 'Worker', kind: 'service' }, { id: 'Email', kind: 'service' },
+  { id: 'Database', kind: 'data' }, { id: 'Cache', kind: 'data' }, { id: 'Queue', kind: 'data' }, { id: 'Storage', kind: 'data' },
+];
+const EDGES = [   // [from, to]: "from calls to"
+  ['Web', 'API'], ['Mobile', 'API'], ['API', 'Auth'], ['API', 'Billing'], ['API', 'Search'], ['API', 'Queue'], ['API', 'Cache'],
+  ['Auth', 'Database'], ['Billing', 'Database'], ['Billing', 'Email'], ['Search', 'Database'],
+  ['Queue', 'Worker'], ['Worker', 'Email'], ['Worker', 'Storage'], ['Worker', 'Database'],
+];
+
+const $ = (id) => document.getElementById(id);
+const kindVar = (k) => `var(--vn-${k})`;
+const probe = $('vn-probe');
+const pixel = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+pixel.canvas.width = pixel.canvas.height = 1;
+/** Resolve a CSS color expression (var(), light-dark()) to an rgba() string, for libraries that cannot read CSS. */
+function color(expr) {
+  probe.style.color = expr;
+  pixel.clearRect(0, 0, 1, 1);
+  pixel.fillStyle = getComputedStyle(probe).color;
+  pixel.fillRect(0, 0, 1, 1);
+  const [r, g, b, a] = pixel.getImageData(0, 0, 1, 1).data;
+  return `rgba(${r}, ${g}, ${b}, ${+(a / 255).toFixed(3)})`;
+}
+const tokens = () => ({
+  surface: color('var(--vn-surface)'), ink: color('var(--vn-ink)'), muted: color('var(--vn-muted)'),
+  edge: color('var(--vn-edge)'), dim: +getComputedStyle(probe).getPropertyValue('--vn-dim') || 0.22,
+  kind: Object.fromEntries(Object.keys(KINDS).map((k) => [k, color(kindVar(k))])),
+});
+const withAlpha = (rgba, a) => rgba.replace(/[\d.]+\)$/, a + ')');
+
+// Who calls whom, both ways, computed once
+const OUT = Object.fromEntries(NODES.map((n) => [n.id, EDGES.filter((e) => e[0] === n.id).map((e) => e[1])]));
+const IN  = Object.fromEntries(NODES.map((n) => [n.id, EDGES.filter((e) => e[1] === n.id).map((e) => e[0])]));
+const list = (a) => a.length ? a.join(', ') : 'nothing';
+
+function renderLegend() {
+  $('vn-legend').replaceChildren(...Object.values(KINDS).map((k) => {
+    const li = document.createElement('li'), i = document.createElement('i');
+    i.dataset.shape = k.shape; i.style.setProperty('--swatch', kindVar(Object.keys(KINDS).find((x) => KINDS[x] === k)));
+    li.append(i, k.label);
+    return li;
+  }));
+}
+
+/** Table view: every node and every edge, readable without the picture. */
+function renderTable() {
+  const cell = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+  const row = (tag, cells) => { const tr = document.createElement('tr'); tr.append(...cells.map((c, j) => cell(j === 0 ? 'th' : tag, c))); return tr; };
+  const thead = document.createElement('thead'), tbody = document.createElement('tbody');
+  thead.append(row('th', ['Service', 'Kind', 'Calls', 'Called by']));
+  tbody.append(...NODES.map((n) => row('td', [n.id, KINDS[n.kind].label, list(OUT[n.id]).replace('nothing', '–'), list(IN[n.id]).replace('nothing', '–')])));
+  $('vn-data').replaceChildren(thead, tbody);
+}
+
+/** Chosen service: the status line says it in words, the picture dims the rest. `pick(id)` is the one entry point
+ *  for the select, a click on a node and the pin, so all three stay in step. */
+let chosen = '';
+function pick(id) {
+  chosen = id || '';
+  $('vn-pick').value = chosen;
+  $('vn-status').textContent = chosen
+    ? `${chosen} calls ${list(OUT[chosen])}. It is called by ${list(IN[chosen])}.`
+    : 'Pick a service to see what it calls and what calls it.';
+  highlight(chosen);
+}
+
+const NAME = 'Directed graph of twelve services: Web and Mobile call API; API calls Auth, Billing, Search, Queue and Cache; Queue feeds Worker. The same connections are in the table below.';
+
+/** Wire the page once: legend, select, table, layout switch. `draw(layout)` builds the graph; `highlight(id)` dims the rest. */
+function start(draw) {
+  renderLegend(); renderTable();
+  $('vn-plot').setAttribute('aria-label', NAME);
+  const sel = $('vn-pick');
+  sel.replaceChildren(new Option('Nothing', ''), ...NODES.map((n) => new Option(n.id, n.id)));
+  sel.addEventListener('change', () => pick(sel.value));
+  for (const radio of document.querySelectorAll('input[name=variant]')) radio.addEventListener('change', () => { draw(radio.value); pick(chosen); });
+  draw('force');
+}
+
+// ---- The library part ----
+let net = null, nodes = null, edges = null;
+const SHAPE = { client: 'dot', service: 'square', data: 'diamond' };
+
+/** Circle layout: vis-network has no circle layout, so the page sets fixed positions on a ring. */
+function ring(i, total, r) { const a = (i / total) * 2 * Math.PI - Math.PI / 2; return { x: Math.cos(a) * r, y: Math.sin(a) * r }; }
+
+function draw(layout) {
+  const c = tokens();
+  net?.destroy();
+  nodes = new vis.DataSet(NODES.map((n, i) => ({
+    id: n.id, label: n.id, shape: SHAPE[n.kind], size: 9, borderWidth: 2,
+    color: { background: c.kind[n.kind], border: c.surface, highlight: { background: c.kind[n.kind], border: c.ink }, hover: { background: c.kind[n.kind], border: c.ink } },
+    font: { color: c.ink, size: 12, face: 'system-ui, sans-serif' },
+    ...(layout === 'circle' ? ring(i, NODES.length, 130) : {}),
+  })));
+  edges = new vis.DataSet(EDGES.map(([from, to]) => ({
+    id: `${from}>${to}`, from, to, width: 1.5, smooth: false, arrows: { to: { enabled: true, scaleFactor: 0.6 } },
+    color: { color: c.edge, highlight: c.edge, hover: c.edge },
+  })));
+  net = new vis.Network($('vn-plot'), { nodes, edges }, {
+    layout: layout === 'layers' ? { hierarchical: { enabled: true, direction: 'UD', sortMethod: 'directed', levelSeparation: 70, nodeSpacing: 60 } } : {},
+    physics: layout === 'force' ? { barnesHut: { springLength: 60, gravitationalConstant: -1800, centralGravity: 0.4 }, stabilization: { iterations: 250 } } : false,
+    interaction: { zoomView: false, dragView: false, hover: true, selectConnectedEdges: false, keyboard: false },
+  });
+  net.once('stabilizationIterationsDone', () => { net.setOptions({ physics: false }); net.fit({ animation: false }); });   // settle, then stay put
+  net.on('click', (p) => pick(p.nodes[0] || ''));
+}
+
+/** Dim by rewriting colors: nodes outside the chosen one's neighborhood get a translucent fill and label. */
+function highlight(id) {
+  if (!nodes) return;
+  const c = tokens();
+  const near = new Set(id ? [id, ...OUT[id], ...IN[id]] : NODES.map((n) => n.id));
+  nodes.update(NODES.map((n) => ({
+    id: n.id, opacity: near.has(n.id) ? 1 : c.dim,
+    font: { color: near.has(n.id) ? c.ink : withAlpha(c.ink, c.dim), size: 12, face: 'system-ui, sans-serif' },
+  })));
+  edges.update(EDGES.map(([from, to]) => {
+    const on = !id || from === id || to === id, col = on ? c.edge : withAlpha(c.edge, c.dim);
+    return { id: `${from}>${to}`, color: { color: col, highlight: col, hover: col } };
+  }));
+}
+
+start(draw);
+pick('');
+new ResizeObserver(() => { net?.redraw(); net?.fit({ animation: false }); }).observe($('vn-plot'));
+</script>
+
+<script type="text/plain" data-demo="pin">
+{
+  // Choose API in the picker, the way a keyboard user would
+  const sel = document.getElementById('vn-pick');
+  sel.value = 'API';
+  sel.dispatchEvent(new Event('change', { bubbles: true }));
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="640" data-hint="Click a service to dim everything it is not connected to. Switch the layout, then open “View as table”."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv"><tbody>
+        <tr><th>Data sets</th><td>Nodes and edges live in <code>DataSet</code> objects. Updating one redraws the network, which is how the dimming works.</td></tr>
+        <tr><th>Options</th><td>One nested object: <code>layout</code>, <code>physics</code>, <code>interaction</code>, and defaults for <code>nodes</code> and <code>edges</code>.</td></tr>
+        <tr><th>Shapes</th><td>A built-in set. This page uses <code>dot</code>, <code>square</code> and <code>diamond</code>, which draw their label below the shape.</td></tr>
+        <tr><th>Physics</th><td>A simulation that moves nodes until they settle. It runs for the force layout, then the page turns it off.</td></tr>
+        <tr><th>Events</th><td><code>network.on('click', …)</code> reports the nodes and edges under the pointer.</td></tr>
+        <tr><th>Legend</th><td>Page markup. The swatch repeats each kind’s shape, so color is never the only signal.</td></tr>
+        <tr><th>Service picker</th><td>A native <code>&lt;select&gt;</code>. It is the keyboard and screen reader route to what a click on a node does.</td></tr>
+        <tr><th>Status line</th><td>A polite live region that says in words what the chosen service calls and what calls it.</td></tr>
+        <tr><th>Table view</th><td>A <code>&lt;details&gt;</code> with every service, its kind, and its connections both ways.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv"><tbody>
+        <tr><th>Layouts</th><td>Force is the physics engine. Layers are the hierarchical layout, top to bottom, ordered by the edge direction. Circle has no built-in layout, so the page sets fixed positions on a ring and turns physics off.</td></tr>
+        <tr><th>Interaction</th><td>Zoom and drag-to-pan are off so the graph stays put; nodes can still be dragged.</td></tr>
+        <tr><th>Dimming</th><td>The page updates each node’s opacity and label color, and each edge’s color, so everything outside the chosen service’s neighborhood is translucent.</td></tr>
+        <tr><th>Colors</th><td>Options take color strings, not CSS variables, so the page resolves each token before drawing.</td></tr>
+        <tr><th>Resize</th><td>A <code>ResizeObserver</code> calls <code>redraw()</code> and <code>fit()</code>.</td></tr>
+        <tr><th>Weight</th><td>654 KB (155 KB gzipped) for the standalone build.</td></tr>
+        <tr><th>Choosing a service</th><td>Click a node or use the select. Everything not connected to it fades to 22% and the status line names its connections. Choosing “Nothing” or clicking the background clears it.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Part</th><th>Does</th></tr></thead>
+        <tbody>
+        <tr><th>Name</th><td>The canvas is a bitmap, so the container is <code>role="img"</code> with a label that describes the graph. Nodes are not elements and take no focus; the page turns off the library’s keyboard option.</td></tr>
+        <tr><th>Picker and status</th><td>Native select, with the result spoken through a polite live region.</td></tr>
+        <tr><th>Table view</th><td>The real alternative: every node and every connection, in plain text.</td></tr>
+        <tr><th>Layout switch</th><td>Radios in a fieldset with a legend. Arrow keys move between options.</td></tr>
+      </tbody>
+      </table>
+      <ul>
+        <li>Orange and aqua are below 3:1 against white. Each kind is also a shape, named in the legend and in the table, so no meaning rests on color alone.</li>
+        <li>As with any canvas, the picker, the status line and the table are the accessible interface.</li>
+      </ul>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

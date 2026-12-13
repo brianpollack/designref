@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Miller Columns</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+</head>
+<!-- Category page. Title, summary and the concept list come from assets/catalog.js. -->
+<body data-page="miller-board/miller-columns">
+  <main>
+    <div class="page">
+      <header class="page-header" data-auto></header>
+
+      <section data-concepts></section>
+
+      <section class="ruled">
+        <h2>Choosing one</h2>
+        <table class="kv long-keys">
+          <thead><tr><th>When the tree is…</th><th>Reach for</th></tr></thead>
+          <tbody>
+            <tr><th>Small enough to put in the page, and browsed by pointer and keys</th><td><a href="css-miller-columns.html">CSS Miller Columns</a></td></tr>
+            <tr><th>Loaded a folder at a time, or must fold to one column on a phone</th><td><a href="scripted-miller-columns.html">Scripted Miller Columns</a></td></tr>
+            <tr><th>Choosing a value in a form, not browsing</th><td>A cascader from a component library, below</td></tr>
+            <tr><th>Moving things between its levels</th><td><a href="../kanban-boards/index.html">Kanban Boards</a></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="ruled prose">
+        <h2>One tree, two ways</h2>
+        <p>Both pages browse the same small file tree: four folders, a few levels deep, files with a preview. The CSS page holds the whole tree as markup and has no script to browse it. The scripted page draws columns from data, pretends each folder takes a moment to load, and adds a path bar and type-ahead.</p>
+        <p>A Miller column view keeps several levels of a hierarchy open side by side, so the path to the current item stays in view. Apple’s guidance for it: a column per level, a triangle on each parent, a preview for a chosen file, and columns the person can resize. The page says column views are not supported on iOS, iPadOS, tvOS, visionOS or watchOS, and suggests a split view on iPadOS and visionOS. The same fold is what the scripted page does with a container query.</p>
+      </section>
+
+      <section class="ruled">
+        <h2>Ways to build</h2>
+        <p>Each row repeats only what the project’s own pages say. Versions and dates were read from npm in December 2026. The sources are on <a href="../../sources.html">sources.html</a>.</p>
+        <h3>Column browsers</h3>
+        <table class="kv long-keys wrap-cells">
+          <thead><tr><th>Library</th><th>Stack</th><th>What it is, and what it costs</th></tr></thead>
+          <tbody>
+            <tr><th><a href="https://github.com/brettz9/miller-columns">miller-columns</a></th><td>Vanilla JavaScript, ES modules</td><td>Enhances nested <code>ul</code> or <code>ol</code> lists, with a breadcrumb, animation and callbacks. Its README lists arrow keys, Escape to reset and type-ahead, and does not document ARIA roles. Version 0.18.1, so pre-1.0. MIT.</td></tr>
+            <tr><th><a href="https://github.com/alphagov/miller-columns-element">miller-columns-element</a></th><td>Custom element, on govuk-frontend CSS</td><td>Turns nested checkbox lists into Miller columns for choosing topics. Archived on GitHub and marked retired. MIT.</td></tr>
+            <tr><th><a href="https://developer.apple.com/documentation/appkit/nsbrowser">NSBrowser</a></th><td>AppKit, macOS only</td><td>The native control Finder’s column view comes from. Part of Apple’s SDK.</td></tr>
+          </tbody>
+        </table>
+        <h3>Cascaders in component libraries</h3>
+        <p>A cascader is a Miller view in a popup: a form field that opens columns to pick a path. Several libraries have one.</p>
+        <table class="kv long-keys wrap-cells">
+          <thead><tr><th>Library</th><th>Stack</th><th>What it is, and what it costs</th></tr></thead>
+          <tbody>
+            <tr><th><a href="https://ant.design/components/cascader">Ant Design Cascader</a></th><td>React</td><td>A cascading select in a floating layer, with an inline Panel example. MIT. The page has no keyboard or ARIA section.</td></tr>
+            <tr><th><a href="https://element-plus.org/en-US/component/cascader">Element Plus Cascader</a></th><td>Vue 3</td><td>Click or hover expansion, lazy loading and filtering; CascaderPanel is its standalone core. MIT.</td></tr>
+            <tr><th><a href="https://mantine.dev/core/cascader">Mantine Cascader</a></th><td>React</td><td>Children open in a new column to the right. Its docs list the keys (Up and Down, Right into the next column, Left back, Enter, Esc) and say the columns are nested listboxes. MIT.</td></tr>
+            <tr><th><a href="https://primevue.dev/cascadeselect/">PrimeVue CascadeSelect</a></th><td>Vue; PrimeReact and PrimeNG too</td><td>A popup of nested groups. Documented as a combobox opening a tree of treeitems, with Right and Left to open and close a group. Version 5 of PrimeVue is under the PrimeUI License, free for small organizations and paid above that; version 4.5.5 was MIT.</td></tr>
+            <tr><th><a href="https://vuetifyjs.com">Vuetify, MUI, Carbon</a></th><td>Vue; React</td><td>Searching each published package found no cascader or Miller control; they have tree views. MUI X’s tree view was not checked.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="ruled">
+        <h2>Which ARIA pattern</h2>
+        <p>The APG pages read for this site (listbox, tree view, treegrid and radio group) have no Miller column pattern, so each library picks one.</p>
+        <table class="kv long-keys wrap-cells">
+          <thead><tr><th>Model</th><th>Used by</th><th>Fits when</th></tr></thead>
+          <tbody>
+            <tr><th>Nested listboxes</th><td><a href="scripted-miller-columns.html">Scripted Miller Columns</a>, Mantine</td><td>Each column is a flat list with one selection. Up, Down, Home, End and type-ahead come from the listbox pattern; Left and Right between columns are added.</td></tr>
+            <tr><th>Radio groups</th><td><a href="css-miller-columns.html">CSS Miller Columns</a></td><td>The browser supplies the keys and states. The cost is that arrows select as they move.</td></tr>
+            <tr><th>A tree</th><td>PrimeVue</td><td>Right opens a parent or moves to its first child, Left closes it or moves to the parent, as in the tree view pattern. Fits when the columns are really a tree whose levels can also be shown in one.</td></tr>
+            <tr><th>A treegrid</th><td>No library read</td><td>Only if each row holds more than a name: cells that are themselves controls.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="ruled prose">
+        <h2>The modern stack</h2>
+        <p>What the platform now does for columns, with the support the MDN and Chrome pages state.</p>
+        <ul>
+          <li><strong>:has()</strong> shows a column when a row inside it is checked, and finds the active column. Baseline widely available; Chrome 105.</li>
+          <li><strong>Anchor positioning</strong> places a column beside its parent row, and <code>anchor-scope</code> gives every row its own anchor. MDN lists Chrome 125 for <code>anchor-name</code> and 131 for <code>anchor-scope</code>, and Firefox 147 and Safari 26 for both. <code>position-anchor</code>, which these pages use too, is listed from Chrome 151, Firefox 151 and Safari 27. Chrome 156 refused an anchor inside a scrolling list when the positioned box was that scroller; splitting a column into a plain pane and a scrolling list fixed it.</li>
+          <li><strong>Container queries</strong> fold the columns into one by the browser’s own width. Baseline widely available; Chrome 105.</li>
+          <li><strong>Scroll snap</strong> settles each column on an edge. Baseline widely available; Chrome 69.</li>
+          <li><strong>interpolate-size</strong> and <strong>scroll-state queries</strong> could animate a column’s width and style a snapped one. Both are Chromium only so far (Chrome 129 and 133), so neither is used here.</li>
+          <li><strong>focusgroup</strong> would declare one tab stop and arrow keys in HTML. It is experimental: Chrome’s own post calls it a proposal whose shape may change, so the pages here use a key handler.</li>
+        </ul>
+      </section>
+
+      <section class="ruled prose" data-sources>
+        <h2>Sources</h2>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

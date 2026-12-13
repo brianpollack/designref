@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plotly.js Chart</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="general-reporting/charting-libraries/plotly-chart">
+
+<!-- ======================================================================
+     DEMO SOURCE. Plotly.js from its basic bundle: traces described as objects, an SVG chart with a unified hover label, and no legend or tooltip code of ours.
+     ====================================================================== -->
+<script type="text/plain" data-demo="html">
+<figure class="pl" aria-labelledby="pl-title">
+  <header class="pl-head">
+    <div>
+      <h3 class="pl-title" id="pl-title">Tickets closed per month</h3>
+      <p class="pl-sub">Support team by channel, January to December</p>
+    </div>
+    <fieldset class="pl-switch">
+      <legend class="sr-only">Chart type</legend>
+      <label><input type="radio" name="variant" value="line" checked><span>Line</span></label>
+      <label><input type="radio" name="variant" value="area"><span>Area</span></label>
+      <label><input type="radio" name="variant" value="points"><span>Points</span></label>
+    </fieldset>
+  </header>
+
+  <ul class="pl-legend" id="pl-legend"></ul>
+
+  <div class="pl-plot" id="pl-plot" role="img"></div>
+
+  <details class="pl-table">
+    <summary>View as table</summary>
+    <table id="pl-data"></table>
+  </details>
+  <span id="pl-probe" hidden></span>
+</figure>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Surface and ink */
+  --pl-surface: light-dark(#ffffff, #191919);     /* Chart surface; also the 2px ring around dots and the gap between stacked areas */
+  --pl-ink: light-dark(#191919, #efefef);         /* Title, values. 17:1 light, 15:1 dark */
+  --pl-muted: light-dark(#666666, #9c9c9c);       /* Axis ticks, legend, subtitle. 5.7:1 light, 6.4:1 dark */
+  --pl-grid: light-dark(#e7e7e7, #303030);        /* Gridlines and baseline, hairline 1px, solid */
+  --pl-focus: light-dark(#0b5fc0, #7cb7ff);       /* Focus ring */
+
+  /* @group Series (categorical slots 1 to 3, validated for color-blind separation) */
+  --pl-series-1: light-dark(#257de0, #338ced);    /* Blue: Email */
+  --pl-series-2: light-dark(#f47230, #e76624);    /* Orange: Chat. Under 3:1 on white, so every value is also in the tooltip and table */
+  --pl-series-3: light-dark(#00b894, #00a888);    /* Aqua: Phone. Same relief as orange */
+
+  /* @group Marks */
+  --pl-line: 2px;                                 /* Line width, also the stroke between stacked areas */
+  --pl-dot: 8px;                                  /* Marker diameter; a 2px ring in the surface color separates overlapping dots */
+
+  /* @group Tooltip */
+  --pl-tip-bg: light-dark(#ffffff, #262626);      /* Tooltip surface */
+  --pl-tip-ring: light-dark(rgb(11 11 11 / .10), rgb(255 255 255 / .12)); /* Hairline around the tooltip */
+}
+
+/* ---- Component ---- */
+.pl { max-width: 680px; margin: 0 auto; font: 14px / 1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--pl-ink); }
+.pl-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px; }
+.pl-title { margin: 0; font-size: 16px; font-weight: 600; }
+.pl-sub { margin: 2px 0 0; font-size: 13px; color: var(--pl-muted); }
+
+/* The type switch: plain radios, the chosen one underlined */
+.pl-switch { display: flex; gap: 2px; margin: 0; padding: 0; border: 0; font-size: 13px; }
+.pl-switch label { cursor: pointer; }
+.pl-switch input { position: absolute; opacity: 0; pointer-events: none; }
+.pl-switch span { display: block; padding: 3px 8px; border-radius: 6px; color: var(--pl-muted); }
+.pl-switch label:hover span { color: var(--pl-ink); }
+.pl-switch input:checked + span { color: var(--pl-ink); text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+.pl-switch input:focus-visible + span { outline: 2px solid var(--pl-focus); }
+
+/* Three series always, so the legend is always there; the swatch is a short line, like the mark */
+.pl-legend { display: flex; gap: 16px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--pl-muted); }
+.pl-legend li { display: flex; align-items: center; gap: 6px; }
+.pl-legend i { width: 12px; height: 3px; border-radius: 2px; background: var(--swatch); }
+
+.pl-plot { position: relative; height: 300px; margin-top: 12px; }
+
+.pl-table { margin-top: 8px; font-size: 13px; color: var(--pl-muted); }
+.pl-table summary { width: fit-content; cursor: pointer; border-radius: 4px; }
+.pl-table summary:focus-visible { outline: 2px solid var(--pl-focus); outline-offset: 2px; }
+.pl-table table { margin-top: 8px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.pl-table th, .pl-table td { padding: 3px 16px 3px 0; text-align: left; font-weight: 400; }
+.pl-table td { color: var(--pl-ink); }
+.pl-table thead th { color: var(--pl-muted); border-bottom: 1px solid var(--pl-grid); }
+
+/* Plotly's own SVG: fill the box, and let hover marks show past the plot area */
+.pl-plot .js-plotly-plot, .pl-plot .plot-container { height: 100%; }
+.pl-plot .main-svg { overflow: visible; }
+/* Plotly draws each spike line twice: a 3px white halo, then the line. The halo is wrong on a dark surface, so hide it */
+.pl-plot .hoverlayer .spikeline:nth-child(odd) { stroke-opacity: 0; }
+
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; padding: 24px 20px; background: var(--pl-surface); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+
+<script type="text/plain" data-demo="js">
+// ---- Data and helpers: the same on every Charting Libraries page, so the libraries compare like for like ----
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const CHANNELS = [
+  { name: 'Email', values: [42, 38, 51, 47, 60, 55, 58, 62, 57, 64, 68, 72] },
+  { name: 'Chat',  values: [28, 35, 40, 52, 58, 66, 70, 74, 81, 85, 92, 98] },
+  { name: 'Phone', values: [18, 16, 14, 15, 12, 10, 11,  9, 10,  8,  9,  7] },
+];
+
+// One entry per chart type. `stacked` areas add up; the others are drawn from zero.
+const VARIANTS = {
+  line:   { label: 'Line chart' },
+  area:   { label: 'Area chart', stacked: true },
+  points: { label: 'Scatter plot' },
+};
+
+const $ = (id) => document.getElementById(id);
+const seriesVar = (i) => `var(--pl-series-${i + 1})`;
+const probe = $('pl-probe');
+const pixel = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+pixel.canvas.width = pixel.canvas.height = 1;
+/** Resolve a CSS color expression (var(), light-dark(), color-mix()) to an rgba() string: the way to hand a
+ *  design token to a library that cannot read CSS. A 1px canvas does the conversion. */
+function color(expr) {
+  probe.style.color = expr;
+  pixel.clearRect(0, 0, 1, 1);
+  pixel.fillStyle = getComputedStyle(probe).color;
+  pixel.fillRect(0, 0, 1, 1);
+  const [r, g, b, a] = pixel.getImageData(0, 0, 1, 1).data;
+  return `rgba(${r}, ${g}, ${b}, ${+(a / 255).toFixed(3)})`;
+}
+/** Every token the chart needs, resolved for the current theme. */
+const tokens = () => ({
+  surface: color('var(--pl-surface)'), ink: color('var(--pl-ink)'), muted: color('var(--pl-muted)'),
+  grid: color('var(--pl-grid)'), tipBg: color('var(--pl-tip-bg)'), tipRing: color('var(--pl-tip-ring)'),
+  series: CHANNELS.map((_, i) => color(seriesVar(i))),
+});
+
+/** Legend: names are data, so textContent, never markup. */
+function renderLegend() {
+  $('pl-legend').replaceChildren(...CHANNELS.map((s, i) => {
+    const li = document.createElement('li'), swatch = document.createElement('i');
+    swatch.style.setProperty('--swatch', seriesVar(i));
+    li.append(swatch, s.name);
+    return li;
+  }));
+}
+
+/** Table view: every number in the chart, readable without hovering. A stacked area adds a Total column. */
+function renderTable(v) {
+  const head = ['Month', ...CHANNELS.map((s) => s.name), ...(v.stacked ? ['Total'] : [])];
+  const rows = MONTHS.map((m, i) => {
+    const cells = CHANNELS.map((s) => s.values[i]);
+    return [m, ...cells, ...(v.stacked ? [cells.reduce((a, b) => a + b, 0)] : [])];
+  });
+  const cell = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+  const tr = (tag, cells) => { const row = document.createElement('tr'); row.append(...cells.map((c, j) => cell(j === 0 ? 'th' : tag, c))); return row; };
+  const thead = document.createElement('thead'), tbody = document.createElement('tbody');
+  thead.append(tr('th', head));
+  tbody.append(...rows.map((r) => tr('td', r)));
+  $('pl-data').replaceChildren(thead, tbody);
+}
+
+/** The chart's accessible name, kept in step with the chosen type. */
+const chartName = (v) => `${v.label}: ${$('pl-title').textContent}, by channel. The same numbers are in the table below.`;
+
+/** Draw the first type now and a new one whenever the switch changes: draw(key, variant). */
+function onVariant(draw) {
+  renderLegend();
+  const go = (key) => { const v = VARIANTS[key]; renderTable(v); $('pl-plot').setAttribute('aria-label', chartName(v)); draw(key, v); };
+  for (const radio of document.querySelectorAll('input[name=variant]')) radio.addEventListener('change', () => go(radio.value));
+  go('line');
+}
+
+// ---- The library part ----
+/** One trace per channel. The type decides only mode and fill; a stacked area uses one stackgroup. */
+function traces(key, v, c) {
+  return CHANNELS.map((s, i) => ({
+    name: s.name, x: MONTHS, y: s.values, type: 'scatter',
+    mode: key === 'area' ? 'lines' : key === 'points' ? 'markers' : 'lines+markers',
+    ...(v.stacked ? { stackgroup: 'one', fillcolor: c.series[i] } : {}),
+    line: { color: key === 'area' ? c.surface : c.series[i], width: 2, shape: 'linear' },   // the surface-colored edge is the 2px gap
+    marker: { color: c.series[i], size: 8, line: { color: c.surface, width: 2 } },
+  }));
+}
+
+function draw(key, v) {
+  const c = tokens();
+  const axis = { automargin: true, tickfont: { color: c.muted, size: 12 }, linecolor: c.grid, gridcolor: c.grid, zeroline: false, fixedrange: true };
+  Plotly.react($('pl-plot'), traces(key, v, c), {
+    margin: { l: 8, r: 8, t: 8, b: 8 },
+    paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
+    font: { family: 'system-ui, -apple-system, sans-serif', color: c.ink },
+    showlegend: false, hovermode: 'x unified',
+    hoverlabel: { bgcolor: c.tipBg, bordercolor: c.tipRing, font: { color: c.ink, size: 13 } },
+    xaxis: { ...axis, type: 'category', categoryorder: 'array', categoryarray: MONTHS, showgrid: false,
+             showspikes: true, spikemode: 'across', spikedash: 'solid', spikethickness: 1, spikecolor: c.muted },
+    yaxis: { ...axis, showgrid: true, showline: false, rangemode: 'tozero' },
+  }, { displayModeBar: false, responsive: true });
+}
+
+onVariant(draw);
+</script>
+
+<script type="text/plain" data-demo="pin">
+{
+  // Move the pointer over August (the eighth of twelve categories), the way a pointer would
+  const drag = document.querySelector('.pl-plot .nsewdrag');
+  if (drag) { const r = drag.getBoundingClientRect(); drag.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: r.left + r.width * 7.5 / 12, clientY: r.top + r.height * 0.4 })); }
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="520" data-hint="Hover a month for all three values. Switch the chart type, then open “View as table”."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv"><tbody>
+        <tr><th>Traces</th><td>One object per channel: <code>x</code>, <code>y</code>, a <code>type</code> and a <code>mode</code> (<code>lines</code>, <code>markers</code> or both). A line, an area and a scatter plot are all the <code>scatter</code> trace.</td></tr>
+        <tr><th>Layout</th><td>A second object for everything around the traces: margins, fonts, axes, the hover label.</td></tr>
+        <tr><th>Config</th><td>A third, for behavior: <code>responsive</code> and the mode bar, which this page turns off.</td></tr>
+        <tr><th>Axes</th><td>The month axis is a category axis with an explicit order. The value axis starts at zero.</td></tr>
+        <tr><th>Hover label</th><td>One label per month listing every trace with its value, from <code>hovermode: "x unified"</code>. The page sets only its colors and font.</td></tr>
+        <tr><th>Legend</th><td>Page markup, not the library’s: three series, so a legend is always shown. The swatch is a short line, like the mark.</td></tr>
+        <tr><th>Table view</th><td>A <code>&lt;details&gt;</code> with a real table of the same data.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv"><tbody>
+        <tr><th>Chart types</th><td>Line is <code>lines+markers</code>. Area adds a <code>stackgroup</code> so the traces add up and fill to the one below. Points is <code>markers</code> alone.</td></tr>
+        <tr><th>Bundle</th><td>The basic bundle has the bar, pie and scatter traces, by its README, which is why it is smaller than the full library. It is still the heaviest file in this category.</td></tr>
+        <tr><th>Colors</th><td>Plotly takes color strings, so the page resolves each token before drawing.</td></tr>
+        <tr><th>Redraw</th><td><code>Plotly.react</code> updates the existing plot from new traces and layout; it is the call meant for repeated redraws.</td></tr>
+        <tr><th>Zoom</th><td>Off: both axes are <code>fixedrange</code>, since a report chart should not be panned by accident.</td></tr>
+        <tr><th>Resize</th><td><code>responsive: true</code> redraws on window resizes.</td></tr>
+        <tr><th>Weight</th><td>1.19 MB (400 KB gzipped) for the basic bundle.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Part</th><th>Does</th></tr></thead>
+        <tbody>
+        <tr><th>Name</th><td>The plot box has <code>role="img"</code> and a label the page writes for each type; the page gives Plotly no description of its own.</td></tr>
+        <tr><th>Hover</th><td>Pointer only. The unified label gives every value for a month at once, so the table is the keyboard route to the same numbers.</td></tr>
+        <tr><th>Table view</th><td>The real alternative: every value, in plain text.</td></tr>
+        <tr><th>Switch</th><td>Radios in a fieldset with a legend. Arrow keys move between options.</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li>Orange and aqua are below 3:1 against white. Each series is named in the legend and every value is in the tooltip and the table, so no meaning rests on color alone.</li>
+        <li>The hover label sits over the chart and follows the pointer; it is not a live region, so nothing is announced.</li>
+      </ul>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

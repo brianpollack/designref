@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scripted Miller Columns</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="miller-board/miller-columns/scripted-miller-columns">
+
+<!-- ======================================================================
+     DEMO SOURCE. Miller columns drawn by script from data, so each folder can load on demand. One column is one listbox; the browser also folds to a single column when its own box is narrow.
+     ====================================================================== -->
+<script type="text/plain" data-demo="html">
+<div class="ms" role="group" aria-label="File browser">
+  <nav class="ms-path" aria-label="Path"><ol></ol></nav>
+  <div class="ms-cols"></div>
+  <p class="sr-only" role="status" id="ms-status"></p>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Surface and ink */
+  --ms-surface: light-dark(#ffffff, #191919);      /* Browser surface */
+  --ms-ink: light-dark(#191919, #efefef);          /* Item names. 17:1 light, 15:1 dark */
+  --ms-muted: light-dark(#666666, #9c9c9c);        /* Path, chevrons, loading text, preview labels. 5.7:1 light, 6.4:1 dark */
+  --ms-rule: light-dark(#e2e2e2, #2e2e2e);         /* Hairline between columns and around the browser */
+  --ms-focus: light-dark(#0b5fc0, #7cb7ff);        /* Focus ring */
+
+  /* @group Rows */
+  --ms-hover: light-dark(#f1f2f4, #25282c);        /* Row under the pointer */
+  --ms-selected: light-dark(#dde1e6, #3a3f45);     /* Selected row in an earlier column: the path so far */
+  --ms-active: light-dark(#0b5fc0, #2b6cd1);       /* Selected row in the deepest column that has one */
+  --ms-active-ink: light-dark(#ffffff, #ffffff);   /* Text on it. 6.9:1 light, 4.9:1 dark */
+  --ms-row: 30px;                                  /* Row height: over the 24px minimum target of WCAG 2.2 */
+  --ms-radius: 6px;                                /* Row corner radius */
+
+  /* @group Columns */
+  --ms-col: 168px;                                 /* Width of a folder column */
+  --ms-preview: 232px;                             /* Width of the file preview */
+  --ms-height: 280px;                              /* Height of the columns; a longer list scrolls inside its column */
+  --ms-narrow: 420px;                              /* Container width under which each column fills the browser, one at a time */
+  --ms-enter: 160ms;                               /* A new column fades and slides in; none with reduced motion */
+}
+
+/* ---- Component ---- */
+/* The browser is a size container: it reacts to its own width, not the window's, so it works in a pane or a dialog */
+.ms { container-type: inline-size; color: var(--ms-ink); background: var(--ms-surface); border: 1px solid var(--ms-rule); border-radius: 8px; font: 14px / 1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+
+/* Path bar: one button per level, the way back when columns fill the width */
+.ms-path { padding: 6px 8px; border-block-end: 1px solid var(--ms-rule); }
+.ms-path ol { display: flex; flex-wrap: wrap; align-items: center; margin: 0; padding: 0; list-style: none; }
+.ms-path li + li::before { content: "/"; color: var(--ms-muted); }
+.ms-path button { font: inherit; color: var(--ms-muted); background: none; border: 0; border-radius: var(--ms-radius); min-height: 24px; padding: 0 6px; cursor: pointer; }
+.ms-path button:hover { background: var(--ms-hover); }
+.ms-path [aria-current] { color: var(--ms-ink); font-weight: 600; }
+.ms-path button:focus-visible { outline: 2px solid var(--ms-focus); }
+
+/* The columns scroll sideways and settle on a column edge */
+.ms-cols { display: flex; height: var(--ms-height); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.ms-col, .ms-preview { flex: 0 0 var(--ms-col); box-sizing: border-box; height: 100%; scroll-snap-align: start; border-inline-end: 1px solid var(--ms-rule); }
+.ms-col { margin: 0; padding: 4px; list-style: none; overflow-y: auto; scrollbar-width: thin; }
+.ms-preview { flex-basis: var(--ms-preview); padding: 20px 16px; border-inline-end: 0; }
+@container (max-width: 420px) { .ms-col, .ms-preview { flex-basis: 100%; } }
+
+/* A new column eases in. @starting-style gives the first frame, so no script toggles a class. */
+@media (prefers-reduced-motion: no-preference) {
+  .ms-col, .ms-preview { transition: opacity var(--ms-enter), translate var(--ms-enter); @starting-style { opacity: 0; translate: -8px 0; } }
+}
+
+/* Rows */
+.ms-col [role="option"] { display: flex; align-items: center; gap: 8px; min-height: var(--ms-row); padding: 0 8px; border-radius: var(--ms-radius); cursor: pointer; }
+.ms-col [role="option"]:hover { background: var(--ms-hover); }
+.ms-col [aria-selected="true"] { background: var(--ms-selected); }
+/* The deepest column holding a selection is the active one: a column with a later sibling that has a selection is not */
+.ms-col:has([aria-selected="true"]):not(:has(~ .ms-col [aria-selected="true"])) [aria-selected="true"] { background: var(--ms-active); color: var(--ms-active-ink); }
+.ms-col [role="option"]:focus-visible { outline: 2px solid var(--ms-focus); outline-offset: -2px; }
+.ms-col [data-folder]::after { content: ""; margin-inline-start: auto; width: 6px; height: 6px; border: solid currentColor; border-width: 2px 2px 0 0; rotate: 45deg; opacity: .6; }
+.ms-col .ms-loading { padding: 6px 8px; color: var(--ms-muted); }
+@media (forced-colors: active) { .ms-col [aria-selected="true"] { outline: 2px solid Highlight; } }
+
+/* The preview of a file */
+.ms-glyph { width: 56px; height: 72px; margin-bottom: 12px; border: 2px solid var(--ms-muted); border-radius: 4px; background: linear-gradient(var(--ms-rule), var(--ms-rule)) 8px 16px / 24px 2px no-repeat, linear-gradient(var(--ms-rule), var(--ms-rule)) 8px 28px / 36px 2px no-repeat, linear-gradient(var(--ms-rule), var(--ms-rule)) 8px 40px / 30px 2px no-repeat; }
+.ms-file { margin: 0 0 12px; font-weight: 600; overflow-wrap: anywhere; }
+.ms-preview dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: 13px; }
+.ms-preview dt { color: var(--ms-muted); }
+.ms-preview dd { margin: 0; }
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; padding: 24px 20px; background: var(--ms-surface); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+
+<script type="text/plain" data-demo="js">
+// Data. In an app this is a request per folder; here it is one object, and a delay stands in for the network.
+const DATA = [{"name":"Documents","children":[{"name":"Reports","children":[{"name":"Q1 summary.pdf","kind":"PDF document","size":"212 KB","modified":"3 Apr 2026"},{"name":"Q2 summary.pdf","kind":"PDF document","size":"198 KB","modified":"4 Jul 2026"},{"name":"Annual review.pdf","kind":"PDF document","size":"1.4 MB","modified":"12 Dec 2026"}]},{"name":"Contracts","children":[{"name":"Lease.pdf","kind":"PDF document","size":"640 KB","modified":"1 Feb 2026"},{"name":"NDA.pdf","kind":"PDF document","size":"88 KB","modified":"19 Mar 2026"}]},{"name":"Notes.txt","kind":"Plain text","size":"2 KB","modified":"8 Dec 2026"}]},{"name":"Pictures","children":[{"name":"Iceland","children":[{"name":"Glacier.jpg","kind":"JPEG image","size":"3.2 MB","modified":"14 Aug 2026"},{"name":"Waterfall.jpg","kind":"JPEG image","size":"2.8 MB","modified":"14 Aug 2026"},{"name":"Black beach.jpg","kind":"JPEG image","size":"3.6 MB","modified":"15 Aug 2026"}]},{"name":"Portugal","children":[{"name":"Lisbon tram.jpg","kind":"JPEG image","size":"2.1 MB","modified":"2 Oct 2026"},{"name":"Porto bridge.jpg","kind":"JPEG image","size":"2.9 MB","modified":"4 Oct 2026"}]}]},{"name":"Projects","children":[{"name":"Website","children":[{"name":"src","children":[{"name":"index.html","kind":"HTML document","size":"4 KB","modified":"9 Dec 2026"},{"name":"style.css","kind":"Style sheet","size":"11 KB","modified":"9 Dec 2026"},{"name":"app.js","kind":"JavaScript","size":"7 KB","modified":"10 Dec 2026"}]},{"name":"README.md","kind":"Markdown","size":"3 KB","modified":"1 Dec 2026"}]},{"name":"Mobile app","children":[{"name":"Design.fig","kind":"Figma file","size":"18 MB","modified":"20 Nov 2026"},{"name":"Roadmap.md","kind":"Markdown","size":"5 KB","modified":"2 Dec 2026"}]}]},{"name":"Music","children":[{"name":"Jazz","children":[{"name":"Blue in Green.flac","kind":"FLAC audio","size":"31 MB","modified":"3 Mar 2026"},{"name":"So What.flac","kind":"FLAC audio","size":"44 MB","modified":"3 Mar 2026"}]}]}];
+let loadMs = 280;              // how long a folder takes to "load". The pin sets it to 0 so the page opens ready.
+
+const cols = document.querySelector('.ms-cols');
+const crumbs = document.querySelector('.ms-path ol');
+const status = document.getElementById('ms-status');
+const path = [];               // path[i] is the node chosen in column i
+let latest = 0;                // counts choices, so a slow folder that was passed over never draws late
+
+// Build one column. `nodes` is null while it loads.
+function addColumn(label, nodes) {
+  const ul = document.createElement('ul');
+  ul.className = 'ms-col';
+  ul.setAttribute('role', 'listbox');
+  ul.setAttribute('aria-label', label);
+  cols.append(ul);
+  nodes ? fill(ul, nodes) : (ul.setAttribute('aria-busy', 'true'), ul.innerHTML = '<li class="ms-loading" aria-hidden="true">Loading…</li>');
+  ul.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'auto' });   // columns open off the right edge
+  return ul;
+}
+
+function fill(ul, nodes) {
+  ul.removeAttribute('aria-busy');
+  ul.replaceChildren(...nodes.map((node, i) => {
+    const li = document.createElement('li');
+    li.setAttribute('role', 'option');
+    li.setAttribute('aria-selected', 'false');
+    li.tabIndex = i === 0 ? 0 : -1;                       // roving tab stop: one per column
+    li.node = node;
+    if (node.children) li.dataset.folder = '';
+    li.append(node.name);
+    const kind = Object.assign(document.createElement('span'), { className: 'sr-only', textContent: node.children ? ', folder' : ', ' + node.kind });
+    li.append(kind);
+    return li;
+  }));
+}
+
+// Choose `node` in column `level`: mark it, drop every deeper column, then open its folder or preview.
+function choose(level, node) {
+  const id = ++latest;
+  path.length = level; path[level] = node;
+  [...cols.children].slice(level + 1).forEach((c) => c.remove());
+  for (const li of cols.children[level].children) {
+    const on = li.node === node;
+    li.setAttribute('aria-selected', on);
+    li.tabIndex = on ? 0 : -1;
+  }
+  if (node.children) {
+    const ul = addColumn(node.name, loadMs ? null : node.children);
+    if (loadMs) setTimeout(() => { if (id === latest) fill(ul, node.children), say(`${node.name}, ${node.children.length} items`); }, loadMs);
+    else say(`${node.name}, ${node.children.length} items`);
+  } else {
+    const p = document.createElement('div');
+    p.className = 'ms-preview';
+    p.setAttribute('role', 'region');
+    p.setAttribute('aria-label', 'Preview');
+    p.innerHTML = `<div class="ms-glyph" aria-hidden="true"></div><p class="ms-file"></p><dl><dt>Kind</dt><dd>${node.kind}</dd><dt>Size</dt><dd>${node.size}</dd><dt>Modified</dt><dd>${node.modified}</dd></dl>`;
+    p.querySelector('.ms-file').textContent = node.name;
+    cols.append(p);
+    p.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'auto' });
+    say(`${node.name}, ${node.kind}, ${node.size}`);
+  }
+  drawPath();
+}
+
+const say = (text) => { status.textContent = text; };    // a live region: a screen reader hears what the picture shows
+
+// Path bar: Home plus one button per chosen node. A button goes back to that level.
+function drawPath() {
+  crumbs.replaceChildren(...['Home', ...path.map((n) => n.name)].map((name, i, all) => {
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = name; b.dataset.level = i - 1;
+    if (i === all.length - 1) b.setAttribute('aria-current', 'location');
+    li.append(b);
+    return li;
+  }));
+}
+crumbs.addEventListener('click', (e) => {
+  const level = Number(e.target.dataset.level);
+  if (Number.isNaN(level)) return;
+  if (level < 0) { [...cols.children].slice(1).forEach((c) => c.remove()); path.length = 0; [...cols.children[0].children].forEach((li) => li.setAttribute('aria-selected', 'false')); drawPath(); }
+  else choose(level, path[level]);
+  cols.children[Math.max(level, 0)].querySelector('[tabindex="0"]').focus({ preventScroll: true });
+});
+
+cols.addEventListener('click', (e) => {
+  const li = e.target.closest('[role="option"]');
+  if (li) choose([...cols.children].indexOf(li.parentElement), li.node);
+});
+
+// Keys, as in Finder. Selection follows focus, so one key press opens a folder.
+let typed = '', typedAt = 0;
+cols.addEventListener('keydown', (e) => {
+  const li = e.target.closest('[role="option"]');
+  if (!li) return;
+  const col = li.parentElement, level = [...cols.children].indexOf(col);
+  const items = [...col.children];
+  const go = (target) => { if (target) { target.focus({ preventScroll: true }); target.scrollIntoView({ block: 'nearest' }); choose(level, target.node); } };
+  let handled = true;
+  switch (e.key) {
+    case 'ArrowDown': go(items[items.indexOf(li) + 1]); break;
+    case 'ArrowUp': go(items[items.indexOf(li) - 1]); break;
+    case 'Home': go(items[0]); break;
+    case 'End': go(items.at(-1)); break;
+    case 'ArrowRight': {                                   // into the opened folder: its first row, chosen
+      const next = col.nextElementSibling;
+      if (next?.matches('.ms-col') && !next.hasAttribute('aria-busy')) { const first = next.firstElementChild; first.focus({ preventScroll: true }); choose(level + 1, first.node); }
+      break;
+    }
+    case 'ArrowLeft': if (level > 0) cols.children[level - 1].querySelector('[aria-selected="true"]').focus({ preventScroll: true }); break;
+    default: {                                              // type-ahead: letters typed within 700ms make a prefix
+      if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey) { handled = false; break; }
+      const now = performance.now();
+      typed = now - typedAt > 700 ? e.key.toLowerCase() : typed + e.key.toLowerCase();
+      typedAt = now;
+      go(items.find((i) => i.node.name.toLowerCase().startsWith(typed)));
+    }
+  }
+  if (handled) e.preventDefault();
+});
+
+addColumn('Home', DATA);
+drawPath();
+</script>
+
+<script type="text/plain" data-demo="pin">
+{
+  // Open Documents, then Reports, then a file, with no load delay so the page opens ready
+  const wait = loadMs; loadMs = 0;
+  for (const name of ['Documents', 'Reports', 'Q1 summary.pdf']) {
+    [...document.querySelectorAll('.ms-col [role="option"]')].find((o) => o.textContent.startsWith(name))?.click();
+  }
+  loadMs = wait;
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="440" data-hint="Click or use the arrow keys. Type a letter to jump."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv"><tbody>
+        <tr><th>Path bar</th><td>A <code>nav</code> with one button per level: Home, then each chosen folder. The last is <code>aria-current</code>. It is the way back when one column fills the width.</td></tr>
+        <tr><th>Column</th><td>A <code>&lt;ul role="listbox"&gt;</code> named for its folder. While a folder loads it is <code>aria-busy</code> and shows “Loading…”.</td></tr>
+        <tr><th>Row</th><td><code>role="option"</code> with <code>aria-selected</code>. A folder gets a chevron from CSS and a hidden “, folder” in its name; a file gets “, PDF document” and so on.</td></tr>
+        <tr><th>Preview</th><td>A <code>region</code> named Preview, in place of a column when a file is chosen.</td></tr>
+        <tr><th>Status</th><td>A visually hidden <code>role="status"</code> line: “Reports, 3 items”.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv"><tbody>
+        <tr><th>Choosing</th><td>Clicking, or moving with Up and Down, chooses a row: every deeper column is removed and the row’s folder or preview is drawn after it. A stale load never draws: each choice is numbered, and a late answer for an older number is dropped.</td></tr>
+        <tr><th>Keys</th><td>Up and Down move and choose. Right enters the opened folder; Left goes back to the parent row without closing the column. Home and End jump. Letters typed within 700ms jump to the first name that starts with them.</td></tr>
+        <tr><th>Tab stops</th><td>One per column: the chosen row, or the first. Tab moves between columns; arrows move inside one.</td></tr>
+        <tr><th>Narrow</th><td>A container query on the browser itself, not the window. Under 420px wide each column fills the browser, scroll-snap settles on it and the path bar goes back. The same markup serves a wide pane and a phone.</td></tr>
+        <tr><th>Active column</th><td><code>.ms-col:has([aria-selected]):not(:has(~ .ms-col [aria-selected]))</code>: the deepest column with a selection is blue; earlier ones are grey. No script tracks it.</td></tr>
+        <tr><th>Entry</th><td>A new column eases in with <code>@starting-style</code>, and not at all when the user prefers reduced motion.</td></tr>
+        <tr><th>Cost</th><td>About 100 lines of script. It buys lazy loading, type-ahead and a path bar; the CSS version above has none of these.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Part</th><th>Does</th></tr></thead>
+        <tbody>
+        <tr><th>Structure</th><td>Each column is a <code>listbox</code> with a name, and each row an <code>option</code> in it. A listbox in the APG allows one selected option here; the next column is a separate listbox.</td></tr>
+        <tr><th>Keys</th><td>Up, Down, Home, End and type-ahead as in the APG listbox; Left and Right between columns as in Finder.</td></tr>
+        <tr><th>Loading</th><td><code>aria-busy</code> on the column, and the status line says when it has arrived.</td></tr>
+        <tr><th>Focus</th><td>A 2px ring in both themes. Roving tab stop: one per column.</td></tr>
+        <tr><th>Forced colors</th><td>The selected row gets a <code>Highlight</code> outline, since background colors are removed.</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li>Selection follows focus, so arrowing through a long column loads every folder it passes. Real folders may need a short wait before a choice counts.</li>
+        <li>Active and path rows are told apart by color; the path bar and the status line say the same in words.</li>
+        <li>This page did not test a screen reader. How the separate listboxes are announced is unverified.</li>
+      </ul>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

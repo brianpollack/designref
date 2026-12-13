@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Native Drag and Drop Board</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="miller-board/kanban-boards/native-drag-board">
+
+<!-- ======================================================================
+     DEMO SOURCE. A Kanban board with no library: the HTML drag and drop API for the mouse, move buttons and Alt+arrow keys for everyone else, CSS counters and :has() for the lane counts and work-in-progress limit, and view transitions for the glide.
+     ====================================================================== -->
+<script type="text/plain" data-demo="html">
+<div class="kb" role="group" aria-label="Support board">
+  <div class="kb-lanes">
+    <section class="kb-lane" aria-labelledby="kb-h0">
+      <h3 id="kb-h0">To do</h3>
+      <ul class="kb-cards">
+        <li class="kb-card" tabindex="0" draggable="true" data-id="412">
+          <p class="kb-title">Fix login redirect</p>
+          <p class="kb-meta">#412 · Ana</p>
+          <span class="kb-moves">
+            <button type="button" class="kb-move" data-dir="-1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+            <button type="button" class="kb-move" data-dir="1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+          </span>
+        </li>
+        <li class="kb-card" tabindex="0" draggable="true" data-id="415">
+          <p class="kb-title">Export report as CSV</p>
+          <p class="kb-meta">#415 · Ben</p>
+          <span class="kb-moves">
+            <button type="button" class="kb-move" data-dir="-1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+            <button type="button" class="kb-move" data-dir="1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+          </span>
+        </li>
+        <li class="kb-card" tabindex="0" draggable="true" data-id="418">
+          <p class="kb-title">Update onboarding copy</p>
+          <p class="kb-meta">#418 · Cleo</p>
+          <span class="kb-moves">
+            <button type="button" class="kb-move" data-dir="-1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+            <button type="button" class="kb-move" data-dir="1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+          </span>
+        </li>
+      </ul>
+    </section>
+    <section class="kb-lane" aria-labelledby="kb-h1" data-limit="3">
+      <h3 id="kb-h1">Doing</h3>
+      <ul class="kb-cards">
+        <li class="kb-card" tabindex="0" draggable="true" data-id="401">
+          <p class="kb-title">Dark mode for settings</p>
+          <p class="kb-meta">#401 · Dev</p>
+          <span class="kb-moves">
+            <button type="button" class="kb-move" data-dir="-1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+            <button type="button" class="kb-move" data-dir="1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+          </span>
+        </li>
+        <li class="kb-card" tabindex="0" draggable="true" data-id="409">
+          <p class="kb-title">Rate limit the API</p>
+          <p class="kb-meta">#409 · Eli</p>
+          <span class="kb-moves">
+            <button type="button" class="kb-move" data-dir="-1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+            <button type="button" class="kb-move" data-dir="1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+          </span>
+        </li>
+      </ul>
+    </section>
+    <section class="kb-lane" aria-labelledby="kb-h2">
+      <h3 id="kb-h2">Review</h3>
+      <ul class="kb-cards">
+        <li class="kb-card" tabindex="0" draggable="true" data-id="397">
+          <p class="kb-title">Refund flow</p>
+          <p class="kb-meta">#397 · Fay</p>
+          <span class="kb-moves">
+            <button type="button" class="kb-move" data-dir="-1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+            <button type="button" class="kb-move" data-dir="1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+          </span>
+        </li>
+        <li class="kb-card" tabindex="0" draggable="true" data-id="403">
+          <p class="kb-title">Search index rebuild</p>
+          <p class="kb-meta">#403 · Gus</p>
+          <span class="kb-moves">
+            <button type="button" class="kb-move" data-dir="-1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+            <button type="button" class="kb-move" data-dir="1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+          </span>
+        </li>
+      </ul>
+    </section>
+    <section class="kb-lane" aria-labelledby="kb-h3">
+      <h3 id="kb-h3">Done</h3>
+      <ul class="kb-cards">
+        <li class="kb-card" tabindex="0" draggable="true" data-id="388">
+          <p class="kb-title">Upgrade dependencies</p>
+          <p class="kb-meta">#388 · Hana</p>
+          <span class="kb-moves">
+            <button type="button" class="kb-move" data-dir="-1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+            <button type="button" class="kb-move" data-dir="1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+          </span>
+        </li>
+        <li class="kb-card" tabindex="0" draggable="true" data-id="391">
+          <p class="kb-title">Remove old banner</p>
+          <p class="kb-meta">#391 · Ivo</p>
+          <span class="kb-moves">
+            <button type="button" class="kb-move" data-dir="-1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+            <button type="button" class="kb-move" data-dir="1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+          </span>
+        </li>
+      </ul>
+    </section>
+  </div>
+  <p class="sr-only" role="status"></p>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Surface and ink */
+  --kb-surface: light-dark(#ffffff, #161616);     /* Page behind the board */
+  --kb-lane: light-dark(#f3f4f6, #222326);        /* Lane background; lanes have no border */
+  --kb-card: light-dark(#ffffff, #2d2f33);        /* Card background */
+  --kb-ink: light-dark(#191919, #efefef);         /* Card titles, lane names. 15:1 light, 12:1 dark on the lane */
+  --kb-muted: light-dark(#626262, #a6a6a6);       /* Card meta, lane count, move buttons. 5.6:1 light, 6.6:1 dark on the card */
+  --kb-rule: light-dark(#dcdee2, #3b3d42);        /* Hairline around a card */
+  --kb-focus: light-dark(#0b5fc0, #7cb7ff);       /* Focus ring */
+
+  /* @group Drag */
+  --kb-drop: light-dark(#0b5fc0, #5aa2ff);        /* The line that shows where the card will land, and the outline of the lane it is over */
+  --kb-warn: light-dark(#a12b00, #ff9a7a);        /* Over the work-in-progress limit; the words “over limit” say it as well. 6.6:1 light, 7.6:1 dark */
+
+  /* @group Size */
+  --kb-lane-w: 232px;                             /* Lane width; one lane plus a peek of the next when the board is narrow */
+  --kb-gap: 12px;                                 /* Gap between lanes */
+  --kb-card-gap: 8px;                             /* Gap between cards, and the room the drop line sits in */
+  --kb-radius: 10px;                              /* Lane corner radius; cards use 8px */
+  --kb-height: 340px;                             /* Board height; a lane with many cards scrolls inside itself */
+}
+/* ---- Component ---- */
+/* The board is a size container: lanes narrow to one at a time by the board's own width, not the window's */
+.kb { container-type: inline-size; color: var(--kb-ink); font: 14px / 1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.kb-lanes { display: grid; grid-auto-flow: column; grid-auto-columns: var(--kb-lane-w); gap: var(--kb-gap); height: var(--kb-height); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; }
+@container (max-width: 480px) { .kb-lanes { grid-auto-columns: 82%; } }
+
+.kb-lane { display: flex; flex-direction: column; gap: var(--kb-card-gap); min-height: 0; padding: 10px; border-radius: var(--kb-radius); background: var(--kb-lane); scroll-snap-align: start; }
+.kb-lane h3 { margin: 2px 4px 4px; font-size: 13px; font-weight: 600; }
+.kb-lane[data-over] { outline: 2px solid var(--kb-drop); outline-offset: -2px; }
+
+/* Work-in-progress limit, with no script: a lane that declares a limit and holds a card past it says so.
+   :nth-child() cannot read a custom property, so there is one rule per limit (3 here). */
+.kb-lane[data-limit="3"]:has(.kb-cards > :nth-child(4)) h3::after { content: " · over limit (3)"; color: var(--kb-warn); font-weight: 400; }
+
+/* The cards. The list scrolls; its ::after is the lane's footer, and CSS counters count the cards. */
+.kb-cards { display: flex; flex-direction: column; gap: var(--kb-card-gap); flex: 1; min-height: 40px; margin: 0; padding: 0; list-style: none; overflow-y: auto; scrollbar-width: thin; counter-reset: cards; }
+.kb-card { counter-increment: cards; position: relative; display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--kb-rule); border-radius: 8px; background: var(--kb-card); cursor: grab; }
+.kb-cards::after { content: counter(cards) " cards"; margin: auto 4px 0; padding-top: 4px; color: var(--kb-muted); font-size: 12px; }
+.kb-cards:has(> :only-child)::after { content: "1 card"; }
+.kb-cards:not(:has(> li))::after { content: "No cards"; }
+.kb-card:focus-visible, .kb-move:focus-visible { outline: 2px solid var(--kb-focus); outline-offset: 1px; }
+.kb-title { margin: 0; font-weight: 600; padding-inline-end: 40px; }
+.kb-meta { margin: 0; color: var(--kb-muted); font-size: 12px; }
+
+/* Move buttons: the way to move a card without dragging (WCAG 2.5.7). They appear on hover and focus, and always on touch. */
+.kb-moves { position: absolute; inset-block-start: 6px; inset-inline-end: 6px; display: flex; gap: 2px; opacity: 0; transition: opacity 120ms; }
+.kb-card:is(:hover, :focus-within) .kb-moves { opacity: 1; }
+@media (hover: none) { .kb-moves { opacity: 1; } }
+.kb-move:not([hidden]) { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--kb-muted); cursor: pointer; }
+.kb-move:hover { background: var(--kb-lane); color: var(--kb-ink); }
+.kb-move .icon { width: 16px; height: 16px; }
+
+/* View transitions: a moved card glides to its place. The page itself must not cross-fade, so the root is left out. */
+.kb-card { view-transition-class: card; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+::view-transition-group(.card) { animation-duration: 180ms; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*) { animation: none; } }
+/* The drop line: drawn on the card the pointer is over, above or below it, from a data attribute the script sets */
+.kb-card[data-dragging] { opacity: .4; }
+.kb-card[data-drop]::before { content: ""; position: absolute; inset-inline: 0; height: 2px; border-radius: 1px; background: var(--kb-drop); }
+.kb-card[data-drop="before"]::before { inset-block-start: calc(var(--kb-card-gap) / -2 - 1px); }
+.kb-card[data-drop="after"]::before { inset-block-end: calc(var(--kb-card-gap) / -2 - 1px); }
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; padding: 24px 20px; background: var(--kb-surface); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+
+<script type="text/plain" data-demo="js">
+const board = document.querySelector('.kb');
+const status = board.querySelector('[role="status"]');
+const lanes = () => [...board.querySelectorAll('.kb-lane')];
+const laneName = (lane) => lane.querySelector('h3').textContent;
+const cardsOf = (lane) => lane.querySelector('.kb-cards');
+
+// A card's move buttons name the lane they go to, and a card in the first or last lane has only one.
+function refresh() {
+  const all = lanes();
+  all.forEach((lane, i) => lane.querySelectorAll('.kb-move').forEach((b) => {
+    const to = all[i + Number(b.dataset.dir)];
+    b.hidden = !to;
+    if (to) b.setAttribute('aria-label', `Move to ${laneName(to)}`);
+  }));
+}
+
+// Say where a card landed. A drag is silent to a screen reader, so every kind of move ends here.
+function announce(card) {
+  const list = card.parentElement, n = list.children.length;
+  status.textContent = `${card.querySelector('.kb-title').textContent} moved to ${laneName(list.closest('.kb-lane'))}, position ${[...list.children].indexOf(card) + 1} of ${n}`;
+}
+
+// Keyboard and buttons. Alt+arrows move a focused card; Alt+Left/Right change lane and keep the row, Alt+Up/Down reorder.
+// Each move runs as a view transition where the browser has them, so the card glides instead of jumping.
+function moveCard(card, list, before) {
+  const focused = document.activeElement, had = card.contains(focused);
+  const run = () => {
+    list.insertBefore(card, before ?? null);
+    refresh();
+    announce(card);
+    if (had) (focused.hidden ? card : focused).focus({ preventScroll: true });   // moving a node drops focus; put it back
+  };
+  document.startViewTransition ? document.startViewTransition(run) : run();
+}
+
+function stepLane(card, dir) {
+  const all = lanes(), at = all.indexOf(card.closest('.kb-lane')), to = all[at + dir];
+  if (!to) return;
+  const row = [...card.parentElement.children].indexOf(card);
+  moveCard(card, cardsOf(to), cardsOf(to).children[row]);
+}
+
+board.addEventListener('click', (e) => {
+  const b = e.target.closest('.kb-move');
+  if (b) stepLane(b.closest('.kb-card'), Number(b.dataset.dir));
+});
+
+board.addEventListener('keydown', (e) => {
+  const card = e.target.closest('.kb-card');
+  if (!e.altKey || e.target !== card) return;
+  const items = [...card.parentElement.children], i = items.indexOf(card);
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') stepLane(card, e.key === 'ArrowLeft' ? -1 : 1);
+  else if (e.key === 'ArrowUp' && i > 0) moveCard(card, card.parentElement, items[i - 1]);
+  else if (e.key === 'ArrowDown' && i < items.length - 1) moveCard(card, card.parentElement, items[i + 2]);
+  else return;
+  e.preventDefault();
+});
+
+// Each card gets its own view-transition name, so each one is animated on its own
+board.querySelectorAll('.kb-card').forEach((c) => { c.style.viewTransitionName = 'c' + c.dataset.id; });
+refresh();
+
+// The mouse path: the HTML drag and drop API. The browser makes the ghost, scrolls the lane near an edge and
+// fires these events; the script decides where the card goes and shows it.
+let dragged = null;
+
+// Where would a drop at this pointer land? The first card whose middle is below the pointer; none means the end.
+function slot(e) {
+  const lane = e.target.closest('.kb-lane');
+  if (!lane) return null;
+  const list = cardsOf(lane);
+  const others = [...list.children].filter((c) => c !== dragged);
+  const before = others.find((c) => { const r = c.getBoundingClientRect(); return e.clientY < r.top + r.height / 2; }) ?? null;
+  return { lane, list, before, last: others.at(-1) };
+}
+
+function clearMarks() {
+  board.querySelectorAll('[data-drop], [data-over]').forEach((el) => { delete el.dataset.drop; delete el.dataset.over; });
+}
+
+board.addEventListener('dragstart', (e) => {
+  dragged = e.target.closest('.kb-card');
+  if (!dragged) return;
+  board.querySelectorAll('[data-dragging]').forEach((c) => delete c.dataset.dragging);   // a drag that never sent dragend leaves its card dimmed
+  e.dataTransfer.effectAllowed = 'move';
+  e.dataTransfer.setData('text/plain', dragged.dataset.id);   // Firefox starts no drag without data
+  requestAnimationFrame(() => { dragged.dataset.dragging = ''; });   // after the browser has taken the ghost's picture
+});
+
+board.addEventListener('dragover', (e) => {
+  const s = dragged && slot(e);
+  if (!s) return;
+  e.preventDefault();                 // a drop is allowed only where dragover is cancelled
+  e.dataTransfer.dropEffect = 'move';
+  clearMarks();
+  s.lane.dataset.over = '';
+  const mark = s.before ?? s.last;
+  if (mark) mark.dataset.drop = s.before ? 'before' : 'after';
+});
+
+board.addEventListener('dragleave', (e) => { if (!board.contains(e.relatedTarget)) clearMarks(); });
+
+board.addEventListener('drop', (e) => {
+  const s = dragged && slot(e);
+  if (!s) return;
+  e.preventDefault();
+  clearMarks();
+  moveCard(dragged, s.list, s.before);
+});
+
+board.addEventListener('dragend', () => {
+  clearMarks();
+  if (dragged) delete dragged.dataset.dragging;
+  dragged = null;
+});
+</script>
+
+<script type="text/plain" data-demo="pin">
+{
+  // Pick up "Rate limit the API" and hold it just under the first card of To do, as a pointer would
+  const card = [...document.querySelectorAll('.kb-card')].find((c) => c.dataset.id === '409');
+  const target = document.querySelector('.kb-lane .kb-card');
+  const dataTransfer = new DataTransfer();
+  card.dispatchEvent(new DragEvent('dragstart', { bubbles: true, cancelable: true, dataTransfer }));
+  const r = target.getBoundingClientRect();
+  target.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer, clientX: r.left + 20, clientY: r.bottom + 2 }));
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="470" data-hint="Drag a card, or hover it and use the arrows, or focus it and press Alt with an arrow key."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv"><tbody>
+        <tr><th>Board</th><td>A <code>group</code> named for what it holds. A grid of lanes that scrolls sideways and settles on a lane edge.</td></tr>
+        <tr><th>Lane</th><td>A <code>section</code> named by its heading, on a flat tinted background, with no border. Holds a list of cards and, from CSS, a footer.</td></tr>
+        <tr><th>Footer</th><td>“3 cards”, “1 card” or “No cards”, written by <code>::after</code> from a CSS counter. A lane over its limit says so in its heading.</td></tr>
+        <tr><th>Card</th><td>An <code>li</code> with <code>draggable</code> and one tab stop: a title, a line of meta, and two move buttons in the corner.</td></tr>
+        <tr><th>Drop line</th><td>A 2px line above or below the card the pointer is over, in the gap between cards. The lane under it gets a 2px outline.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv"><tbody>
+        <tr><th>Dragging</th><td><code>dragstart</code> names the card; <code>dragover</code> is cancelled wherever a drop is allowed and chooses a place; <code>drop</code> moves the card. The place is the first card whose middle is below the pointer, or the end of the lane.</td></tr>
+        <tr><th>Scrolling</th><td>The browser scrolls a lane or the board when a drag nears its edge.</td></tr>
+        <tr><th>Without dragging</th><td>Two buttons on each card move it to the next lane left or right, keeping its row. Alt+Left and Right do the same from the keyboard; Alt+Up and Down reorder in the lane. WCAG 2.5.7 asks for exactly this: every drag has a single-pointer alternative.</td></tr>
+        <tr><th>Count</th><td><code>counter-increment</code> on each card and <code>counter(cards)</code> in the list’s <code>::after</code>. <code>:only-child</code> and <code>:not(:has(&gt; li))</code> choose “1 card” and “No cards”.</td></tr>
+        <tr><th>Limit</th><td><code>[data-limit="3"]:has(.cards &gt; :nth-child(4))</code> adds “· over limit (3)” to the heading. Nothing blocks the drop; the board only says it. <code>:nth-child()</code> cannot read a custom property, so each limit needs its own rule.</td></tr>
+        <tr><th>Glide</th><td>Each move runs inside <code>document.startViewTransition()</code>. Each card has its own <code>view-transition-name</code>, so each is animated on its own, and the root’s cross-fade is switched off. Reduced motion turns the glide off.</td></tr>
+        <tr><th>Narrow</th><td>A container query: under 480px a lane is 82% of the board, so one lane and a peek of the next.</td></tr>
+        <tr><th>Cost</th><td>About 100 lines of script. There is no library, and no touch drag: this page was tested with a pointer and the keyboard only.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Part</th><th>Does</th></tr></thead>
+        <tbody>
+        <tr><th>Structure</th><td>The board is a group, each lane a named section with a list of cards. A screen reader meets lanes and lists, not a drawing.</td></tr>
+        <tr><th>Move without dragging</th><td>Buttons named “Move to Doing”, and Alt+arrow keys on a focused card. Both work with the keyboard, a switch or voice control.</td></tr>
+        <tr><th>Announcement</th><td>Every move, however made, ends with a <code>role="status"</code> line: “Rate limit the API moved to Review, position 2 of 3”.</td></tr>
+        <tr><th>Focus</th><td>Kept on the card or button that was used, after the move. A 2px ring in both themes.</td></tr>
+        <tr><th>Limit and count</th><td>Said in words in the page text, not by color alone.</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li>The keys are this page’s own choice. The APG has no Kanban pattern; Alt+arrows were picked because bare arrows scroll and Tab already moves between cards.</li>
+        <li>The pseudo-element footer and the “over limit” text come from CSS <code>content</code>. Whether a screen reader reads them was not tested.</li>
+        <li>A card’s move buttons show on hover and focus, always on touch screens. Hover alone never hides the only way to move a card from a keyboard, because focus shows them.</li>
+      </ul>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

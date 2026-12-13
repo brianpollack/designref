@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kanban Boards</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+</head>
+<!-- Category page. Title, summary and the concept list come from assets/catalog.js. -->
+<body data-page="miller-board/kanban-boards">
+  <main>
+    <div class="page">
+      <header class="page-header" data-auto></header>
+
+      <section data-concepts></section>
+
+      <section class="ruled">
+        <h2>Choosing one</h2>
+        <table class="kv long-keys">
+          <thead><tr><th>When the board is…</th><th>Reach for</th></tr></thead>
+          <tbody>
+            <tr><th>A few lanes, no dependencies, and the drag is simple</th><td><a href="native-drag-board.html">Native Drag and Drop Board</a></td></tr>
+            <tr><th>Many lists, touch screens, and a library that does the sorting</th><td><a href="sortablejs-board.html">SortableJS Board</a></td></tr>
+            <tr><th>Headless, in any framework, with the look entirely yours</th><td><a href="pragmatic-dnd-board.html">Pragmatic Drag and Drop Board</a></td></tr>
+            <tr><th>In React, with keyboard and screen reader support built in</th><td><a href="https://dnd.hellopangea.com/">@hello-pangea/dnd</a>, below</td></tr>
+            <tr><th>An application, not a component</th><td>A ready-made board, below</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="ruled prose">
+        <h2>A board is Miller columns with moves</h2>
+        <p>Both are rows of lists that scroll sideways, and in both the lists to the right depend on what is chosen to the left. In Miller columns a column is a level of a tree and the choice opens the next one. On a board a column is a state, every column is open at once, and the thing chosen travels between them. So a board needs what a column view does not: a way to move an item, which is also the main accessibility cost.</p>
+        <p>Every board here is the same: four lanes, nine support cards, a work-in-progress limit of three on Doing. Only the drag engine changes. Counting cards, the over-limit note, the drop line, the narrow layout and the glide come from CSS and are shared.</p>
+      </section>
+
+      <section class="ruled">
+        <h2>Ways to build</h2>
+        <p>Each row repeats only what the project’s own pages say. Versions and dates were read from npm and GitHub in December 2026. The sources are on <a href="../../sources.html">sources.html</a>.</p>
+        <h3>Drag and drop libraries</h3>
+        <table class="kv long-keys wrap-cells">
+          <thead><tr><th>Library</th><th>Stack</th><th>What it is, and what it costs</th></tr></thead>
+          <tbody>
+            <tr><th><a href="https://sortablejs.github.io/Sortable/">SortableJS</a></th><td>Vanilla JavaScript</td><td>Reorderable lists for modern browsers and touch devices, with groups to move items between lists. Its README lists no keyboard or screen reader support. 1.15.7, February 2026. MIT.</td></tr>
+            <tr><th><a href="https://atlassian.design/components/pragmatic-drag-and-drop/">Pragmatic drag and drop</a></th><td>Any framework</td><td>Headless, over the native drag and drop API, with optional packages for drop indicators, auto-scroll, hitboxes and assistive technology flows. Core about 4.7 KB by its README. 4.0.1, December 2026. Apache-2.0.</td></tr>
+            <tr><th><a href="https://dndkit.com/">dnd kit</a></th><td>Framework-agnostic core; React and other adapters</td><td>A layered toolkit; its README claims keyboard support, ARIA attributes and live regions. The current rewrite is pre-1.0 (0.5.4); the older @dnd-kit/core is 6.3.1. MIT.</td></tr>
+            <tr><th><a href="https://drag-and-drop.formkit.com/">FormKit Drag and Drop</a></th><td>Vanilla; hooks for React, Vue and Solid</td><td>A small sort and transfer library. No accessibility mention in its README or front page. 0.9.0, so pre-1.0. MIT.</td></tr>
+            <tr><th><a href="https://dnd.hellopangea.com/">@hello-pangea/dnd</a></th><td>React 18 or 19</td><td>The community fork of react-beautiful-dnd for lists and boards. Its README claims keyboard and screen reader support, with English messages that can be customized. 18.0.1. Apache-2.0.</td></tr>
+            <tr><th><a href="https://github.com/atlassian/react-beautiful-dnd">react-beautiful-dnd</a></th><td>React</td><td>Archived on GitHub and deprecated on npm; its README points to Pragmatic drag and drop. Apache-2.0.</td></tr>
+            <tr><th><a href="https://shopify.github.io/draggable/">Shopify Draggable</a></th><td>Vanilla JavaScript</td><td>Draggable, Sortable, Droppable and Swappable modules. The repository is archived; its README says it is no longer maintained. MIT.</td></tr>
+            <tr><th><a href="https://bevacqua.github.io/dragula/">dragula</a></th><td>Vanilla JavaScript</td><td>Minimal drag and drop between containers. Last release 3.7.3 in September 2020. MIT.</td></tr>
+            <tr><th><a href="https://muuri.dev/">Muuri</a></th><td>Vanilla JavaScript</td><td>A layout engine for sortable, filterable, draggable grids, usable for several grids as a board. Last release 0.9.5 in July 2021. MIT.</td></tr>
+            <tr><th><a href="https://interactjs.io/">interact.js</a></th><td>Vanilla JavaScript</td><td>Drag, resize and multi-touch gestures with inertia and snapping. A low-level library, not a sortable list. MIT.</td></tr>
+          </tbody>
+        </table>
+        <h3>Ready-made boards</h3>
+        <table class="kv long-keys wrap-cells">
+          <thead><tr><th>Product</th><th>Stack</th><th>What it is, and what it costs</th></tr></thead>
+          <tbody>
+            <tr><th><a href="https://www.riccardotartaglia.it/jkanban/">jKanban</a></th><td>Vanilla JavaScript</td><td>A plugin that renders draggable Kanban boards. Last release 1.3.1 in December 2020. Apache-2.0.</td></tr>
+            <tr><th><a href="https://dhtmlx.com/docs/products/dhtmlxKanban/">DHTMLX Kanban</a></th><td>JavaScript, with React, Angular, Vue and Svelte examples</td><td>Cards, columns, swimlanes, a card editor and undo. GPL-2.0 for GPL-compatible use without support, and paid licenses for proprietary apps.</td></tr>
+            <tr><th><a href="https://wekan.fi/">WeKan</a></th><td>Meteor</td><td>Open-source collaborative kanban with a large feature set. MIT.</td></tr>
+            <tr><th><a href="https://kanboard.org/">Kanboard</a></th><td>PHP server and JavaScript</td><td>Kanban project management, in maintenance mode by its README. MIT.</td></tr>
+            <tr><th><a href="https://planka.app/">Planka</a></th><td>Node server and web client</td><td>A self-hosted tracker under a fair-code license that restricts some business use; it is not an OSI open source license.</td></tr>
+            <tr><th><a href="https://github.com/mattermost-community/focalboard">Focalboard</a></th><td>Go server, TypeScript web app</td><td>Boards, tables and galleries. Source under AGPL v3 or a Mattermost commercial license. Its README says it is not maintained.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="ruled prose">
+        <h2>The modern stack</h2>
+        <p>The pieces that do the work around any drag library, with the support the MDN and Chrome pages state.</p>
+        <ul>
+          <li><strong>WCAG 2.2 criterion 2.5.7</strong>, at level AA, requires that anything done by dragging can also be done with a single pointer without dragging. A move button or key on every card is the answer. Of the libraries below, dnd kit and @hello-pangea/dnd claim keyboard support and Pragmatic drag and drop offers optional assistive controls; for the rest it is left to the page.</li>
+          <li><strong>The HTML drag and drop API</strong> needs <code>draggable</code>, a <code>dragover</code> that is cancelled, and a <code>drop</code> handler. The <code>draggable</code> attribute is Baseline widely available. The MDN pages read do not describe touch behavior, so test it on a phone before relying on it.</li>
+          <li><strong>View transitions</strong> glide a card to its new place. <code>startViewTransition</code> is Baseline newly available since October 2025 (Chrome 111); <code>view-transition-class</code> needs Chrome 125.</li>
+          <li><strong>CSS counters and :has()</strong> count cards and flag a lane over its limit, with no script and nothing to keep in step with the DOM. Both are Baseline widely available.</li>
+          <li><strong>Container queries and scroll snap</strong> turn the board into one lane at a time on a narrow box. Both are Baseline widely available.</li>
+          <li><strong>content-visibility: auto</strong> skips the work for off-screen cards in a long lane. Baseline newly available since September 2024.</li>
+          <li><strong>reading-flow</strong> makes focus order follow the visual order of a grid or flex board when the DOM order differs. Chromium only so far (Chrome 137).</li>
+        </ul>
+      </section>
+
+      <section class="ruled prose" data-sources>
+        <h2>Sources</h2>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

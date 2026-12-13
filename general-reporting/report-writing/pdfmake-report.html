@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>pdfmake Report</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="general-reporting/report-writing/pdfmake-report">
+
+<!-- ======================================================================
+     DEMO SOURCE. pdfmake: the report is a JSON-like document definition, and the library lays it out and writes the PDF in the browser. A header, a footer with page numbers, a table and vector bars, with no HTML involved.
+     ====================================================================== -->
+<script type="text/plain" data-demo="html">
+<figure class="pm">
+  <header class="pm-head">
+    <div>
+      <h3 class="pm-title">Support report, June</h3>
+      <p class="pm-sub">Built in the browser from a document definition</p>
+    </div>
+    <fieldset class="pm-switch">
+      <legend class="sr-only">Paper size</legend>
+      <label><input type="radio" name="paper" value="a4" checked><span>A4</span></label>
+      <label><input type="radio" name="paper" value="letter"><span>Letter</span></label>
+    </fieldset>
+  </header>
+
+  <div class="pm-bar">
+    <button type="button" class="pm-button" id="pm-go">Download PDF</button>
+    <span class="pm-status" id="pm-status" role="status" aria-live="polite"></span>
+  </div>
+
+  <iframe class="pm-pdf" id="pm-pdf" title="PDF preview of the support report"></iframe>
+</figure>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Surface and ink */
+  --pm-surface: light-dark(#ffffff, #191919);     /* Page surface around the report */
+  --pm-ink: light-dark(#191919, #efefef);         /* Title, button label. 17:1 light, 15:1 dark */
+  --pm-muted: light-dark(#666666, #9c9c9c);       /* Subtitle, status, switch. 5.7:1 light, 6.4:1 dark */
+  --pm-rule: light-dark(#d9d9d9, #3a3a3a);        /* Hairline around the preview */
+  --pm-focus: light-dark(#0b5fc0, #7cb7ff);       /* Focus ring */
+
+  /* @group Button */
+  --pm-button-bg: light-dark(#191919, #efefef);   /* Filled button: the ink color, so it reads in both themes */
+  --pm-button-ink: light-dark(#ffffff, #191919);  /* Label on it. 17:1 light, 15:1 dark */
+  --pm-button-radius: 6px;                        /* Corner radius */
+
+  /* @group Preview */
+  --pm-preview-height: 400px;                     /* Height of the report preview; the viewer fits one whole page into it */
+}
+
+/* ---- Component ---- */
+.pm { max-width: 680px; margin: 0 auto; font: 14px / 1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--pm-ink); }
+.pm-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px; }
+.pm-title { margin: 0; font-size: 16px; font-weight: 600; }
+.pm-sub { margin: 2px 0 0; font-size: 13px; color: var(--pm-muted); }
+
+/* The paper switch: plain radios, the chosen one underlined */
+.pm-switch { display: flex; gap: 2px; margin: 0; padding: 0; border: 0; font-size: 13px; }
+.pm-switch label { cursor: pointer; }
+.pm-switch input { position: absolute; opacity: 0; pointer-events: none; }
+.pm-switch span { display: block; padding: 3px 8px; border-radius: 6px; color: var(--pm-muted); }
+.pm-switch label:hover span { color: var(--pm-ink); }
+.pm-switch input:checked + span { color: var(--pm-ink); text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+.pm-switch input:focus-visible + span { outline: 2px solid var(--pm-focus); }
+
+.pm-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 12px 0; }
+.pm-button { padding: 6px 14px; border: 0; border-radius: var(--pm-button-radius); background: var(--pm-button-bg); color: var(--pm-button-ink); font: inherit; font-weight: 600; cursor: pointer; }
+.pm-button:focus-visible { outline: 2px solid var(--pm-focus); outline-offset: 2px; }
+.pm-button:disabled { opacity: .5; cursor: progress; }
+.pm-status { font-size: 13px; color: var(--pm-muted); font-variant-numeric: tabular-nums; }
+
+.pm-pdf { display: block; width: 100%; height: var(--pm-preview-height); border: 1px solid var(--pm-rule); border-radius: 6px; background: var(--pm-surface); }
+
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; padding: 24px 20px; background: var(--pm-surface); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+
+<script type="text/plain" data-demo="js">
+// ---- The report: the same on every Report Writing page, so the tools compare like for like ----
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+const CHANNELS = [
+  { name: 'Email', values: [42, 38, 51, 47, 60, 55] },
+  { name: 'Chat',  values: [28, 35, 40, 52, 58, 66] },
+  { name: 'Phone', values: [18, 16, 14, 15, 12, 10] },
+];
+const sum = (a) => a.reduce((x, y) => x + y, 0);
+const TOTALS = MONTHS.map((_, i) => sum(CHANNELS.map((c) => c.values[i])));            // 88, 89, 105, 114, 130, 131
+const JUNE = TOTALS.at(-1), MAY = TOTALS.at(-2);
+const KPIS = [
+  ['Tickets closed', String(JUNE)],
+  ['Change on May', `${JUNE >= MAY ? '+' : ''}${(((JUNE - MAY) / MAY) * 100).toFixed(1)}%`],
+  ['Chat share', `${Math.round((CHANNELS[1].values.at(-1) / JUNE) * 100)}%`],
+];
+const NOTES = [
+  `Tickets closed rose from ${TOTALS[0]} in January to ${JUNE} in June.`,
+  `Chat closed ${CHANNELS[1].values.at(-1)} in June, ahead of Email at ${CHANNELS[0].values.at(-1)}.`,
+  `Phone fell from ${CHANNELS[2].values[0]} in January to ${CHANNELS[2].values.at(-1)} in June.`,
+];
+// Print colors: a PDF is paper, so the light tokens only, never light-dark().
+const INK = '#191919', MUTED = '#666666', RULE = '#d9d9d9', BLUE = '#257de0', ORANGE = '#f47230', AQUA = '#00b894';
+
+const $ = (id) => document.getElementById(id);
+const status = (text) => { $('pm-status').textContent = text; };
+const kb = (bytes) => `${Math.max(1, Math.round(bytes / 1024))} KB`;
+
+// pdfmake builds the file in the browser from a document definition. The 24 KB Helvetica metrics file replaces the 855 KB Roboto font.
+pdfMake.addFontContainer(fontContainer);
+
+let pages = 0, url = null, blob = null;
+const paper = () => document.querySelector('input[name=paper]:checked').value.toUpperCase();   // 'A4' or 'LETTER'
+
+/** Bars drawn as vector rectangles: a canvas holds the shapes, and a row of columns holds the labels under them. */
+function barChart() {
+  const width = 460, height = 120, gap = 14, bar = (width - gap * (MONTHS.length - 1)) / MONTHS.length, top = 140;
+  const shapes = [{ type: 'line', x1: 0, y1: height, x2: width, y2: height, lineWidth: 0.75, lineColor: RULE }];
+  TOTALS.forEach((value, i) => {
+    const h = (value / top) * height;
+    shapes.push({ type: 'rect', x: i * (bar + gap), y: height - h, w: bar, h, color: BLUE });
+  });
+  return [
+    { canvas: shapes, margin: [0, 8, 0, 4] },
+    { columnGap: gap, columns: MONTHS.map((m, i) => ({ width: bar, alignment: 'center', text: [{ text: `${TOTALS[i]}\n`, bold: true }, { text: m, color: MUTED }] })) },
+  ];
+}
+
+/** The document definition: plain data. Page size, margins, a header and footer that know the page number, and the content. */
+function definition(size) {
+  const head = ['Channel', ...MONTHS, 'Total'].map((t, i) => ({ text: t, bold: true, color: MUTED, alignment: i ? 'right' : 'left' }));
+  const body = CHANNELS.map((c) => [c.name, ...c.values, sum(c.values)].map((t, i) => ({ text: String(t), alignment: i ? 'right' : 'left' })));
+  const total = ['Total', ...TOTALS, sum(TOTALS)].map((t, i) => ({ text: String(t), bold: true, alignment: i ? 'right' : 'left' }));
+  return {
+    pageSize: size, pageMargins: [48, 64, 48, 64], tagged: true,
+    info: { title: 'Support report, June' },
+    defaultStyle: { font: 'Helvetica', fontSize: 10, color: INK, lineHeight: 1.25 },
+    header: { margin: [48, 28, 48, 0], columns: [{ text: 'Support report', color: MUTED, fontSize: 8 }, { text: 'June', alignment: 'right', color: MUTED, fontSize: 8 }] },
+    footer: (page, count) => { pages = count; return { text: `Page ${page} of ${count}`, alignment: 'center', color: MUTED, fontSize: 8, margin: [0, 24, 0, 0] }; },
+    content: [
+      { text: 'Support report', fontSize: 22, bold: true },
+      { text: 'June. Prepared 1 July by Support operations.', color: MUTED, margin: [0, 2, 0, 20] },
+      { columns: KPIS.map(([label, value]) => ({ stack: [{ text: value, fontSize: 24, bold: true }, { text: label, color: MUTED, fontSize: 9 }] })), margin: [0, 0, 0, 28] },
+      { text: 'Tickets closed per month', bold: true, fontSize: 12 },
+      ...barChart(),
+      { text: 'Closed by channel', bold: true, fontSize: 12, pageBreak: 'before', margin: [0, 0, 0, 8] },
+      { table: { headerRows: 1, widths: ['*', ...MONTHS.map(() => 'auto'), 'auto'], body: [head, ...body, total] },
+        layout: { vLineWidth: () => 0, hLineWidth: (i, node) => (i === 1 || i === node.table.body.length - 1 || i === node.table.body.length ? 0.5 : 0), hLineColor: () => RULE, paddingTop: () => 5, paddingBottom: () => 5 } },
+      { text: 'Notes', bold: true, fontSize: 12, margin: [0, 24, 0, 6] },
+      { ul: NOTES },
+    ],
+  };
+}
+
+async function build() {
+  const t0 = performance.now(), go = $('pm-go');
+  go.disabled = true; status('Building the PDF…');
+  try {
+    blob = await pdfMake.createPdf(definition(paper())).getBlob();
+    if (url) URL.revokeObjectURL(url);                           // free the last file
+    url = URL.createObjectURL(blob);
+    $('pm-pdf').src = `${url}#toolbar=0&navpanes=0&view=Fit`;   // the browser's own PDF viewer is the preview
+    status(`${pages} pages · ${kb(blob.size)} · built in ${Math.round(performance.now() - t0)} ms`);
+  } catch (err) {
+    status(`Could not build the PDF: ${err.message}`);
+  } finally {
+    go.disabled = false;
+  }
+}
+
+/** Download the file just built; building again is a click on the paper switch. */
+$('pm-go').addEventListener('click', () => {
+  if (!blob) return;
+  const a = Object.assign(document.createElement('a'), { href: url, download: 'support-report-june.pdf' });
+  a.click();
+  status(`Saved support-report-june.pdf (${kb(blob.size)})`);
+});
+for (const radio of document.querySelectorAll('input[name=paper]')) radio.addEventListener('change', build);
+build();
+</script>
+
+<script type="text/plain" data-demo="pin">
+// The report builds when the page loads, so it is already at rest.
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="620" data-hint="The PDF is built when the page loads. Switch the paper size to build it again, or download it."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv"><tbody>
+        <tr><th>Definition</th><td>One object: <code>pageSize</code>, <code>pageMargins</code>, <code>defaultStyle</code>, a <code>header</code> and <code>footer</code>, and <code>content</code>, an array of blocks.</td></tr>
+        <tr><th>Blocks</th><td>Text, <code>columns</code>, <code>stack</code>, <code>table</code>, <code>ul</code> and <code>canvas</code>. A block carries its own style, margin and alignment.</td></tr>
+        <tr><th>Header and footer</th><td>A function of the page number and the page count. The footer here prints “Page 1 of 2”.</td></tr>
+        <tr><th>Table</th><td><code>headerRows</code> repeats the header on a page break; <code>widths</code> sets each column; a <code>layout</code> object draws only the horizontal hairlines.</td></tr>
+        <tr><th>Chart</th><td>A <code>canvas</code> block of rectangles and a line, with the labels in a row of <code>columns</code> beneath. There is no chart type: the bars are arithmetic.</td></tr>
+        <tr><th>Preview</th><td>The browser’s own PDF viewer, in an <code>&lt;iframe&gt;</code>, showing a blob URL. The page builds nothing else.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv"><tbody>
+        <tr><th>Build</th><td><code>createPdf(definition).getBlob()</code> returns a promise of the file. The button is disabled while it runs, and the status line reports the pages, the size and the time.</td></tr>
+        <tr><th>Paper</th><td>The switch changes <code>pageSize</code> and builds again. Margins are in points, not millimeters.</td></tr>
+        <tr><th>Fonts</th><td>The standard Helvetica comes from a 24 KB metrics file in the package, with no font embedded. A custom font means a font file, which is what the larger Roboto file is.</td></tr>
+        <tr><th>Colors</th><td>Hex strings. A PDF is paper, so the report uses the light tokens only and does not follow the page’s theme.</td></tr>
+        <tr><th>Page breaks</th><td><code>pageBreak: 'before'</code> starts the table on page two. Without it, the content flows and breaks where it must.</td></tr>
+        <tr><th>Memory</th><td>The page revokes the previous blob URL each time it builds.</td></tr>
+        <tr><th>Weight</th><td>920 KB (322 KB gzipped): the library, 896 KB, and the font metrics, 24 KB.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Part</th><th>Does</th></tr></thead>
+        <tbody>
+        <tr><th>Preview</th><td>An <code>&lt;iframe&gt;</code> with a title. What is inside is the browser’s PDF viewer, so the reading experience is the viewer’s.</td></tr>
+        <tr><th>Tagged PDF</th><td>The definition sets <code>tagged: true</code>, an option the library reads that is off by default. This page did not run a PDF accessibility checker on the output, so treat the tags as unverified.</td></tr>
+        <tr><th>Title</th><td><code>info.title</code> is the document title the viewer shows.</td></tr>
+        <tr><th>Paper switch</th><td>Radios in a fieldset with a legend. Arrow keys move between options.</td></tr>
+        <tr><th>Status</th><td>A polite live region says when the report is built, or why it was not.</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li>The fixed hex colors on white are all above 4.5:1 for text: ink 17:1, grey 5.7:1. The bars are blue, 3.9:1 against white, and every bar’s value is printed beneath it.</li>
+        <li>A PDF is a second copy of the data. When the numbers matter, keep the HTML version as the one that is accessible, and link the PDF as a download.</li>
+      </ul>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

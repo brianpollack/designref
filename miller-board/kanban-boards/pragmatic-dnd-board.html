@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pragmatic Drag and Drop Board</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="miller-board/kanban-boards/pragmatic-dnd-board">
+
+<!-- ======================================================================
+     DEMO SOURCE. The same board with Atlassian’s Pragmatic drag and drop: a headless library that reports the drag and leaves the look to the page. Closest-edge hitboxes give the drop line; the move buttons and keys stay ours.
+     ====================================================================== -->
+<script type="text/plain" data-demo="html">
+<div class="pd" role="group" aria-label="Support board">
+  <div class="pd-lanes">
+    <section class="pd-lane" aria-labelledby="pd-h0">
+      <h3 id="pd-h0">To do</h3>
+      <ul class="pd-cards">
+        <li class="pd-card" tabindex="0" data-id="412">
+          <p class="pd-title">Fix login redirect</p>
+          <p class="pd-meta">#412 · Ana</p>
+          <span class="pd-moves">
+            <button type="button" class="pd-move" data-dir="-1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+            <button type="button" class="pd-move" data-dir="1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+          </span>
+        </li>
+        <li class="pd-card" tabindex="0" data-id="415">
+          <p class="pd-title">Export report as CSV</p>
+          <p class="pd-meta">#415 · Ben</p>
+          <span class="pd-moves">
+            <button type="button" class="pd-move" data-dir="-1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+            <button type="button" class="pd-move" data-dir="1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+          </span>
+        </li>
+        <li class="pd-card" tabindex="0" data-id="418">
+          <p class="pd-title">Update onboarding copy</p>
+          <p class="pd-meta">#418 · Cleo</p>
+          <span class="pd-moves">
+            <button type="button" class="pd-move" data-dir="-1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+            <button type="button" class="pd-move" data-dir="1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+          </span>
+        </li>
+      </ul>
+    </section>
+    <section class="pd-lane" aria-labelledby="pd-h1" data-limit="3">
+      <h3 id="pd-h1">Doing</h3>
+      <ul class="pd-cards">
+        <li class="pd-card" tabindex="0" data-id="401">
+          <p class="pd-title">Dark mode for settings</p>
+          <p class="pd-meta">#401 · Dev</p>
+          <span class="pd-moves">
+            <button type="button" class="pd-move" data-dir="-1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+            <button type="button" class="pd-move" data-dir="1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+          </span>
+        </li>
+        <li class="pd-card" tabindex="0" data-id="409">
+          <p class="pd-title">Rate limit the API</p>
+          <p class="pd-meta">#409 · Eli</p>
+          <span class="pd-moves">
+            <button type="button" class="pd-move" data-dir="-1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+            <button type="button" class="pd-move" data-dir="1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+          </span>
+        </li>
+      </ul>
+    </section>
+    <section class="pd-lane" aria-labelledby="pd-h2">
+      <h3 id="pd-h2">Review</h3>
+      <ul class="pd-cards">
+        <li class="pd-card" tabindex="0" data-id="397">
+          <p class="pd-title">Refund flow</p>
+          <p class="pd-meta">#397 · Fay</p>
+          <span class="pd-moves">
+            <button type="button" class="pd-move" data-dir="-1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+            <button type="button" class="pd-move" data-dir="1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+          </span>
+        </li>
+        <li class="pd-card" tabindex="0" data-id="403">
+          <p class="pd-title">Search index rebuild</p>
+          <p class="pd-meta">#403 · Gus</p>
+          <span class="pd-moves">
+            <button type="button" class="pd-move" data-dir="-1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+            <button type="button" class="pd-move" data-dir="1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+          </span>
+        </li>
+      </ul>
+    </section>
+    <section class="pd-lane" aria-labelledby="pd-h3">
+      <h3 id="pd-h3">Done</h3>
+      <ul class="pd-cards">
+        <li class="pd-card" tabindex="0" data-id="388">
+          <p class="pd-title">Upgrade dependencies</p>
+          <p class="pd-meta">#388 · Hana</p>
+          <span class="pd-moves">
+            <button type="button" class="pd-move" data-dir="-1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+            <button type="button" class="pd-move" data-dir="1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+          </span>
+        </li>
+        <li class="pd-card" tabindex="0" data-id="391">
+          <p class="pd-title">Remove old banner</p>
+          <p class="pd-meta">#391 · Ivo</p>
+          <span class="pd-moves">
+            <button type="button" class="pd-move" data-dir="-1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+            <button type="button" class="pd-move" data-dir="1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+          </span>
+        </li>
+      </ul>
+    </section>
+  </div>
+  <p class="sr-only" role="status"></p>
+</div>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Surface and ink */
+  --pd-surface: light-dark(#ffffff, #161616);     /* Page behind the board */
+  --pd-lane: light-dark(#f3f4f6, #222326);        /* Lane background; lanes have no border */
+  --pd-card: light-dark(#ffffff, #2d2f33);        /* Card background */
+  --pd-ink: light-dark(#191919, #efefef);         /* Card titles, lane names. 15:1 light, 12:1 dark on the lane */
+  --pd-muted: light-dark(#626262, #a6a6a6);       /* Card meta, lane count, move buttons. 5.6:1 light, 6.6:1 dark on the card */
+  --pd-rule: light-dark(#dcdee2, #3b3d42);        /* Hairline around a card */
+  --pd-focus: light-dark(#0b5fc0, #7cb7ff);       /* Focus ring */
+
+  /* @group Drag */
+  --pd-drop: light-dark(#0b5fc0, #5aa2ff);        /* The line that shows where the card will land, and the outline of the lane it is over */
+  --pd-warn: light-dark(#a12b00, #ff9a7a);        /* Over the work-in-progress limit; the words “over limit” say it as well. 6.6:1 light, 7.6:1 dark */
+
+  /* @group Size */
+  --pd-lane-w: 232px;                             /* Lane width; one lane plus a peek of the next when the board is narrow */
+  --pd-gap: 12px;                                 /* Gap between lanes */
+  --pd-card-gap: 8px;                             /* Gap between cards, and the room the drop line sits in */
+  --pd-radius: 10px;                              /* Lane corner radius; cards use 8px */
+  --pd-height: 340px;                             /* Board height; a lane with many cards scrolls inside itself */
+}
+/* ---- Component ---- */
+/* The board is a size container: lanes narrow to one at a time by the board's own width, not the window's */
+.pd { container-type: inline-size; color: var(--pd-ink); font: 14px / 1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.pd-lanes { display: grid; grid-auto-flow: column; grid-auto-columns: var(--pd-lane-w); gap: var(--pd-gap); height: var(--pd-height); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; }
+@container (max-width: 480px) { .pd-lanes { grid-auto-columns: 82%; } }
+
+.pd-lane { display: flex; flex-direction: column; gap: var(--pd-card-gap); min-height: 0; padding: 10px; border-radius: var(--pd-radius); background: var(--pd-lane); scroll-snap-align: start; }
+.pd-lane h3 { margin: 2px 4px 4px; font-size: 13px; font-weight: 600; }
+.pd-lane[data-over] { outline: 2px solid var(--pd-drop); outline-offset: -2px; }
+
+/* Work-in-progress limit, with no script: a lane that declares a limit and holds a card past it says so.
+   :nth-child() cannot read a custom property, so there is one rule per limit (3 here). */
+.pd-lane[data-limit="3"]:has(.pd-cards > :nth-child(4)) h3::after { content: " · over limit (3)"; color: var(--pd-warn); font-weight: 400; }
+
+/* The cards. The list scrolls; its ::after is the lane's footer, and CSS counters count the cards. */
+.pd-cards { display: flex; flex-direction: column; gap: var(--pd-card-gap); flex: 1; min-height: 40px; margin: 0; padding: 0; list-style: none; overflow-y: auto; scrollbar-width: thin; counter-reset: cards; }
+.pd-card { counter-increment: cards; position: relative; display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--pd-rule); border-radius: 8px; background: var(--pd-card); cursor: grab; }
+.pd-cards::after { content: counter(cards) " cards"; margin: auto 4px 0; padding-top: 4px; color: var(--pd-muted); font-size: 12px; }
+.pd-cards:has(> :only-child)::after { content: "1 card"; }
+.pd-cards:not(:has(> li))::after { content: "No cards"; }
+.pd-card:focus-visible, .pd-move:focus-visible { outline: 2px solid var(--pd-focus); outline-offset: 1px; }
+.pd-title { margin: 0; font-weight: 600; padding-inline-end: 40px; }
+.pd-meta { margin: 0; color: var(--pd-muted); font-size: 12px; }
+
+/* Move buttons: the way to move a card without dragging (WCAG 2.5.7). They appear on hover and focus, and always on touch. */
+.pd-moves { position: absolute; inset-block-start: 6px; inset-inline-end: 6px; display: flex; gap: 2px; opacity: 0; transition: opacity 120ms; }
+.pd-card:is(:hover, :focus-within) .pd-moves { opacity: 1; }
+@media (hover: none) { .pd-moves { opacity: 1; } }
+.pd-move:not([hidden]) { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--pd-muted); cursor: pointer; }
+.pd-move:hover { background: var(--pd-lane); color: var(--pd-ink); }
+.pd-move .icon { width: 16px; height: 16px; }
+
+/* View transitions: a moved card glides to its place. The page itself must not cross-fade, so the root is left out. */
+.pd-card { view-transition-class: card; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+::view-transition-group(.card) { animation-duration: 180ms; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*) { animation: none; } }
+/* The drop line: drawn on the card the pointer is over, above or below it, from a data attribute the script sets */
+.pd-card[data-dragging] { opacity: .4; }
+.pd-card[data-drop]::before { content: ""; position: absolute; inset-inline: 0; height: 2px; border-radius: 1px; background: var(--pd-drop); }
+.pd-card[data-drop="before"]::before { inset-block-start: calc(var(--pd-card-gap) / -2 - 1px); }
+.pd-card[data-drop="after"]::before { inset-block-end: calc(var(--pd-card-gap) / -2 - 1px); }
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; padding: 24px 20px; background: var(--pd-surface); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+
+<script type="text/plain" data-demo="js">
+const board = document.querySelector('.pd');
+const status = board.querySelector('[role="status"]');
+const lanes = () => [...board.querySelectorAll('.pd-lane')];
+const laneName = (lane) => lane.querySelector('h3').textContent;
+const cardsOf = (lane) => lane.querySelector('.pd-cards');
+
+// A card's move buttons name the lane they go to, and a card in the first or last lane has only one.
+function refresh() {
+  const all = lanes();
+  all.forEach((lane, i) => lane.querySelectorAll('.pd-move').forEach((b) => {
+    const to = all[i + Number(b.dataset.dir)];
+    b.hidden = !to;
+    if (to) b.setAttribute('aria-label', `Move to ${laneName(to)}`);
+  }));
+}
+
+// Say where a card landed. A drag is silent to a screen reader, so every kind of move ends here.
+function announce(card) {
+  const list = card.parentElement, n = list.children.length;
+  status.textContent = `${card.querySelector('.pd-title').textContent} moved to ${laneName(list.closest('.pd-lane'))}, position ${[...list.children].indexOf(card) + 1} of ${n}`;
+}
+
+// Keyboard and buttons. Alt+arrows move a focused card; Alt+Left/Right change lane and keep the row, Alt+Up/Down reorder.
+// Each move runs as a view transition where the browser has them, so the card glides instead of jumping.
+function moveCard(card, list, before) {
+  const focused = document.activeElement, had = card.contains(focused);
+  const run = () => {
+    list.insertBefore(card, before ?? null);
+    refresh();
+    announce(card);
+    if (had) (focused.hidden ? card : focused).focus({ preventScroll: true });   // moving a node drops focus; put it back
+  };
+  document.startViewTransition ? document.startViewTransition(run) : run();
+}
+
+function stepLane(card, dir) {
+  const all = lanes(), at = all.indexOf(card.closest('.pd-lane')), to = all[at + dir];
+  if (!to) return;
+  const row = [...card.parentElement.children].indexOf(card);
+  moveCard(card, cardsOf(to), cardsOf(to).children[row]);
+}
+
+board.addEventListener('click', (e) => {
+  const b = e.target.closest('.pd-move');
+  if (b) stepLane(b.closest('.pd-card'), Number(b.dataset.dir));
+});
+
+board.addEventListener('keydown', (e) => {
+  const card = e.target.closest('.pd-card');
+  if (!e.altKey || e.target !== card) return;
+  const items = [...card.parentElement.children], i = items.indexOf(card);
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') stepLane(card, e.key === 'ArrowLeft' ? -1 : 1);
+  else if (e.key === 'ArrowUp' && i > 0) moveCard(card, card.parentElement, items[i - 1]);
+  else if (e.key === 'ArrowDown' && i < items.length - 1) moveCard(card, card.parentElement, items[i + 2]);
+  else return;
+  e.preventDefault();
+});
+
+// Each card gets its own view-transition name, so each one is animated on its own
+board.querySelectorAll('.pd-card').forEach((c) => { c.style.viewTransitionName = 'c' + c.dataset.id; });
+refresh();
+
+// The mouse and touch path: Pragmatic drag and drop. It is headless: it reports what is being dragged and over
+// what, and the page decides everything else. PDND is the bundle's one global.
+const { draggable, dropTargetForElements, monitorForElements, combine, attachClosestEdge, extractClosestEdge } = PDND;
+const isCard = ({ source }) => source.data.type === 'card';
+
+for (const card of board.querySelectorAll('.pd-card')) {
+  // A card is both something to pick up and a target that knows which half the pointer is over
+  combine(
+    draggable({
+      element: card,
+      getInitialData: () => ({ type: 'card', id: card.dataset.id }),
+      onDragStart: () => { card.dataset.dragging = ''; },
+      onDrop: () => { delete card.dataset.dragging; },
+    }),
+    dropTargetForElements({
+      element: card,
+      canDrop: (args) => isCard(args) && args.source.element !== card,
+      getData: ({ input, element }) => attachClosestEdge({}, { input, element, allowedEdges: ['top', 'bottom'] }),
+      onDrag: ({ self }) => { card.dataset.drop = extractClosestEdge(self.data) === 'top' ? 'before' : 'after'; },
+      onDragLeave: () => { delete card.dataset.drop; },
+      onDrop: () => { delete card.dataset.drop; },
+    }),
+  );
+}
+
+// A lane is a target too, so a card can be dropped into an empty lane or the space under the last card
+for (const lane of lanes()) {
+  dropTargetForElements({
+    element: lane,
+    canDrop: isCard,
+    onDragEnter: () => { lane.dataset.over = ''; },
+    onDragLeave: () => { delete lane.dataset.over; },
+    onDrop: () => { delete lane.dataset.over; },
+  });
+}
+
+// One monitor sees every drop. dropTargets is innermost first: a card if the pointer was on one, else the lane.
+monitorForElements({
+  canMonitor: isCard,
+  onDrop: ({ source, location }) => {
+    const [inner] = location.current.dropTargets;
+    if (!inner) return;
+    const el = inner.element;
+    if (el.matches('.pd-card')) {
+      const top = extractClosestEdge(inner.data) === 'top';
+      moveCard(source.element, el.parentElement, top ? el : el.nextElementSibling);
+    } else {
+      moveCard(source.element, cardsOf(el), null);   // a lane: the end
+    }
+  },
+});
+</script>
+
+<script type="text/plain" data-demo="pin">
+{
+  // Pick up "Rate limit the API" and hold it over the lower half of the first card of To do
+  const card = [...document.querySelectorAll('.pd-card')].find((c) => c.dataset.id === '409');
+  const target = document.querySelector('.pd-lane .pd-card');
+  const dataTransfer = new DataTransfer();
+  const at = (el, dy) => { const r = el.getBoundingClientRect(); return { clientX: r.left + 20, clientY: r.top + dy }; };
+  card.dispatchEvent(new DragEvent('dragstart', { bubbles: true, cancelable: true, dataTransfer, ...at(card, 10) }));
+  for (const type of ['dragenter', 'dragover']) {
+    target.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer, ...at(target, 40) }));
+  }
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="470" data-hint="Drag a card, or hover it and use the arrows, or focus it and press Alt with an arrow key."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv"><tbody>
+        <tr><th>Board, lane, card</th><td>The same markup as the other boards. The library sets <code>draggable</code> on each card itself.</td></tr>
+        <tr><th>Draggable</th><td>Each card, with <code>getInitialData</code> naming what it is.</td></tr>
+        <tr><th>Drop targets</th><td>Every card, which also reports the nearest edge, top or bottom, from the hitbox package; and every lane, for empty lanes and the space below the last card.</td></tr>
+        <tr><th>Monitor</th><td>One listener for the whole board that sees every drop and moves the card.</td></tr>
+        <tr><th>Drop line</th><td>The same 2px line as the native board, from <code>data-drop</code> on the card the pointer is over.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv"><tbody>
+        <tr><th>Dragging</th><td>Nothing moves until the drop. During the drag the library calls <code>onDrag</code> on the card under the pointer with its closest edge, and the page sets <code>data-drop</code> to draw the line.</td></tr>
+        <tr><th>Drop</th><td>The monitor’s <code>onDrop</code> gets <code>location.current.dropTargets</code>, innermost first. A card target with the top edge means insert before it, bottom means after; a lane target means the end.</td></tr>
+        <tr><th>Headless</th><td>The library draws no indicator, ghost or outline. Its README calls the pieces unopinionated about visual language and accessibility, and the page here supplies both.</td></tr>
+        <tr><th>Not included</th><td>Auto-scrolling a lane or the board near an edge is a separate optional package, <code>@atlaskit/pragmatic-drag-and-drop-auto-scroll</code>, and is not in this page’s bundle. The assistive controls the README mentions are also separate; this page uses its own buttons and keys instead.</td></tr>
+        <tr><th>Without dragging</th><td>Move buttons and Alt+arrow keys, through the same <code>moveCard()</code> as the other boards.</td></tr>
+        <tr><th>Cost</th><td>23 KB (7 KB gzipped) for the three pieces bundled here, and about 45 lines of page code. The code is Apache-2.0.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Part</th><th>Does</th></tr></thead>
+        <tbody>
+        <tr><th>Library</th><td>Its README says the core is unopinionated about accessibility and offers separate, optional assistive controls. This page does not use them.</td></tr>
+        <tr><th>Move without dragging</th><td>Buttons named “Move to Doing” and Alt+arrow keys: what meets WCAG 2.5.7 here.</td></tr>
+        <tr><th>Announcement</th><td>A <code>role="status"</code> line says where a card landed, after drags as well as keys.</td></tr>
+        <tr><th>Focus</th><td>A 2px ring in both themes. After a keyboard move focus is put back on the card.</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li>The README lists Chrome, Firefox, Safari, iOS and Android as fully supported. This page was tested in Chrome with a pointer and the keyboard only.</li>
+        <li>The README says the controls it ships for assistive technology are based on the Atlassian Design System. Using them was not tried here.</li>
+      </ul>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

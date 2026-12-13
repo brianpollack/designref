@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vega-Lite Chart</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="general-reporting/charting-libraries/vega-lite-chart">
+
+<!-- ======================================================================
+     DEMO SOURCE. A chart written as a JSON spec: data, a mark, and which field goes to which channel. Vega-Lite compiles it to Vega and draws SVG.
+     ====================================================================== -->
+<script type="text/plain" data-demo="html">
+<figure class="vl" aria-labelledby="vl-title">
+  <header class="vl-head">
+    <div>
+      <h3 class="vl-title" id="vl-title">Tickets closed per month</h3>
+      <p class="vl-sub">Support team by channel, January to December</p>
+    </div>
+    <fieldset class="vl-switch">
+      <legend class="sr-only">Chart type</legend>
+      <label><input type="radio" name="variant" value="line" checked><span>Line</span></label>
+      <label><input type="radio" name="variant" value="area"><span>Area</span></label>
+      <label><input type="radio" name="variant" value="points"><span>Points</span></label>
+    </fieldset>
+  </header>
+
+  <ul class="vl-legend" id="vl-legend"></ul>
+
+  <div class="vl-plot" id="vl-plot" role="group"></div>
+
+  <details class="vl-table">
+    <summary>View as table</summary>
+    <table id="vl-data"></table>
+  </details>
+  <span id="vl-probe" hidden></span>
+</figure>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Surface and ink */
+  --vl-surface: light-dark(#ffffff, #191919);     /* Chart surface; also the 2px ring around dots and the gap between stacked areas */
+  --vl-ink: light-dark(#191919, #efefef);         /* Title, values. 17:1 light, 15:1 dark */
+  --vl-muted: light-dark(#666666, #9c9c9c);       /* Axis ticks, legend, subtitle. 5.7:1 light, 6.4:1 dark */
+  --vl-grid: light-dark(#e7e7e7, #303030);        /* Gridlines and baseline, hairline 1px, solid */
+  --vl-focus: light-dark(#0b5fc0, #7cb7ff);       /* Focus ring */
+
+  /* @group Series (categorical slots 1 to 3, validated for color-blind separation) */
+  --vl-series-1: light-dark(#257de0, #338ced);    /* Blue: Email */
+  --vl-series-2: light-dark(#f47230, #e76624);    /* Orange: Chat. Under 3:1 on white, so every value is also in the tooltip and table */
+  --vl-series-3: light-dark(#00b894, #00a888);    /* Aqua: Phone. Same relief as orange */
+
+  /* @group Marks */
+  --vl-line: 2px;                                 /* Line width, also the stroke between stacked areas */
+  --vl-dot: 8px;                                  /* Marker diameter; a 2px ring in the surface color separates overlapping dots */
+
+  /* @group Tooltip */
+  --vl-tip-bg: light-dark(#ffffff, #262626);      /* Tooltip surface */
+  --vl-tip-ring: light-dark(rgb(11 11 11 / .10), rgb(255 255 255 / .12)); /* Hairline around the tooltip */
+}
+
+/* ---- Component ---- */
+.vl { max-width: 680px; margin: 0 auto; font: 14px / 1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--vl-ink); }
+.vl-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px; }
+.vl-title { margin: 0; font-size: 16px; font-weight: 600; }
+.vl-sub { margin: 2px 0 0; font-size: 13px; color: var(--vl-muted); }
+
+/* The type switch: plain radios, the chosen one underlined */
+.vl-switch { display: flex; gap: 2px; margin: 0; padding: 0; border: 0; font-size: 13px; }
+.vl-switch label { cursor: pointer; }
+.vl-switch input { position: absolute; opacity: 0; pointer-events: none; }
+.vl-switch span { display: block; padding: 3px 8px; border-radius: 6px; color: var(--vl-muted); }
+.vl-switch label:hover span { color: var(--vl-ink); }
+.vl-switch input:checked + span { color: var(--vl-ink); text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+.vl-switch input:focus-visible + span { outline: 2px solid var(--vl-focus); }
+
+/* Three series always, so the legend is always there; the swatch is a short line, like the mark */
+.vl-legend { display: flex; gap: 16px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--vl-muted); }
+.vl-legend li { display: flex; align-items: center; gap: 6px; }
+.vl-legend i { width: 12px; height: 3px; border-radius: 2px; background: var(--swatch); }
+
+.vl-plot { position: relative; height: 300px; margin-top: 12px; }
+
+.vl-table { margin-top: 8px; font-size: 13px; color: var(--vl-muted); }
+.vl-table summary { width: fit-content; cursor: pointer; border-radius: 4px; }
+.vl-table summary:focus-visible { outline: 2px solid var(--vl-focus); outline-offset: 2px; }
+.vl-table table { margin-top: 8px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.vl-table th, .vl-table td { padding: 3px 16px 3px 0; text-align: left; font-weight: 400; }
+.vl-table td { color: var(--vl-ink); }
+.vl-table thead th { color: var(--vl-muted); border-bottom: 1px solid var(--vl-grid); }
+
+/* Vega Tooltip appends its own box to the document; these rules restyle it with our tokens */
+#vg-tooltip-element.vg-tooltip { background: var(--vl-tip-bg); border: 1px solid var(--vl-tip-ring); border-radius: 6px; box-shadow: none; color: var(--vl-ink); font: 13px / 1.4 system-ui, sans-serif; padding: 8px 10px; }
+#vg-tooltip-element.vg-tooltip table tr td.key { color: var(--vl-muted); }
+#vg-tooltip-element.vg-tooltip table tr td.value { color: var(--vl-ink); }
+.vl-plot svg { display: block; }
+
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; padding: 24px 20px; background: var(--vl-surface); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+
+<script type="text/plain" data-demo="js">
+// ---- Data and helpers: the same on every Charting Libraries page, so the libraries compare like for like ----
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const CHANNELS = [
+  { name: 'Email', values: [42, 38, 51, 47, 60, 55, 58, 62, 57, 64, 68, 72] },
+  { name: 'Chat',  values: [28, 35, 40, 52, 58, 66, 70, 74, 81, 85, 92, 98] },
+  { name: 'Phone', values: [18, 16, 14, 15, 12, 10, 11,  9, 10,  8,  9,  7] },
+];
+
+// One entry per chart type. `stacked` areas add up; the others are drawn from zero.
+const VARIANTS = {
+  line:   { label: 'Line chart' },
+  area:   { label: 'Area chart', stacked: true },
+  points: { label: 'Scatter plot' },
+};
+
+const $ = (id) => document.getElementById(id);
+const seriesVar = (i) => `var(--vl-series-${i + 1})`;
+const probe = $('vl-probe');
+const pixel = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+pixel.canvas.width = pixel.canvas.height = 1;
+/** Resolve a CSS color expression (var(), light-dark(), color-mix()) to an rgba() string: the way to hand a
+ *  design token to a library that cannot read CSS. A 1px canvas does the conversion. */
+function color(expr) {
+  probe.style.color = expr;
+  pixel.clearRect(0, 0, 1, 1);
+  pixel.fillStyle = getComputedStyle(probe).color;
+  pixel.fillRect(0, 0, 1, 1);
+  const [r, g, b, a] = pixel.getImageData(0, 0, 1, 1).data;
+  return `rgba(${r}, ${g}, ${b}, ${+(a / 255).toFixed(3)})`;
+}
+/** Every token the chart needs, resolved for the current theme. */
+const tokens = () => ({
+  surface: color('var(--vl-surface)'), ink: color('var(--vl-ink)'), muted: color('var(--vl-muted)'),
+  grid: color('var(--vl-grid)'), tipBg: color('var(--vl-tip-bg)'), tipRing: color('var(--vl-tip-ring)'),
+  series: CHANNELS.map((_, i) => color(seriesVar(i))),
+});
+
+/** Legend: names are data, so textContent, never markup. */
+function renderLegend() {
+  $('vl-legend').replaceChildren(...CHANNELS.map((s, i) => {
+    const li = document.createElement('li'), swatch = document.createElement('i');
+    swatch.style.setProperty('--swatch', seriesVar(i));
+    li.append(swatch, s.name);
+    return li;
+  }));
+}
+
+/** Table view: every number in the chart, readable without hovering. A stacked area adds a Total column. */
+function renderTable(v) {
+  const head = ['Month', ...CHANNELS.map((s) => s.name), ...(v.stacked ? ['Total'] : [])];
+  const rows = MONTHS.map((m, i) => {
+    const cells = CHANNELS.map((s) => s.values[i]);
+    return [m, ...cells, ...(v.stacked ? [cells.reduce((a, b) => a + b, 0)] : [])];
+  });
+  const cell = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+  const tr = (tag, cells) => { const row = document.createElement('tr'); row.append(...cells.map((c, j) => cell(j === 0 ? 'th' : tag, c))); return row; };
+  const thead = document.createElement('thead'), tbody = document.createElement('tbody');
+  thead.append(tr('th', head));
+  tbody.append(...rows.map((r) => tr('td', r)));
+  $('vl-data').replaceChildren(thead, tbody);
+}
+
+/** The chart's accessible name, kept in step with the chosen type. */
+const chartName = (v) => `${v.label}: ${$('vl-title').textContent}, by channel. The same numbers are in the table below.`;
+
+/** Draw the first type now and a new one whenever the switch changes: draw(key, variant). */
+function onVariant(draw) {
+  renderLegend();
+  const go = (key) => { const v = VARIANTS[key]; renderTable(v); $('vl-plot').setAttribute('aria-label', chartName(v)); draw(key, v); };
+  for (const radio of document.querySelectorAll('input[name=variant]')) radio.addEventListener('change', () => go(radio.value));
+  go('line');
+}
+
+// ---- The library part ----
+let view = null;
+
+/** One Vega-Lite spec per chart type. The data is "long": one row per month and channel, which is the shape the grammar expects. */
+const rows = CHANNELS.flatMap((s, rank) => MONTHS.map((month, i) => ({ month, channel: s.name, rank, value: s.values[i] })));
+
+async function draw(key, v) {
+  const c = tokens();
+  const mark = {
+    line:   { type: 'line', strokeWidth: 2, point: { filled: true, size: 64, stroke: c.surface, strokeWidth: 2 } },
+    area:   { type: 'area', opacity: 1, line: { color: c.surface, strokeWidth: 2 } },   // the surface-colored edge is the 2px gap
+    points: { type: 'point', filled: true, size: 64, opacity: 1, stroke: c.surface, strokeWidth: 2 },
+  }[key];
+
+  const spec = {
+    $schema: 'https://vega.github.io/schema/vega-lite/v6.json',
+    description: chartName(v),                      // travels with the spec, so any host that reads it has the name
+    width: 'container', height: 280, background: 'transparent',
+    data: { values: rows },
+    mark,
+    encoding: {
+      x: { field: 'month', type: 'ordinal', sort: MONTHS, axis: { title: null, labelAngle: 0 } },
+      y: { field: 'value', type: 'quantitative', stack: v.stacked ? 'zero' : null, axis: { title: null, tickCount: 5 } },
+      color: { field: 'channel', type: 'nominal', sort: CHANNELS.map((s) => s.name), scale: { domain: CHANNELS.map((s) => s.name), range: c.series }, legend: null },
+      order: v.stacked ? { field: 'rank', type: 'quantitative', sort: 'ascending' } : undefined,   // stack order: Email on the bottom, as in the legend
+      tooltip: [{ field: 'channel', title: 'Channel' }, { field: 'month', title: 'Month' }, { field: 'value', title: 'Closed' }],
+    },
+    config: {
+      font: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+      view: { stroke: null },
+      axis: { labelColor: c.muted, labelFontSize: 12, domainColor: c.grid, gridColor: c.grid, tickColor: c.grid, labelPadding: 6 },
+      axisY: { domain: false, ticks: false, grid: true },
+      axisX: { grid: false },
+    },
+  };
+
+  view?.finalize();                                  // free the old view before the next one
+  ({ view } = await vegaEmbed($('vl-plot'), spec, { actions: false, renderer: 'svg' }));
+}
+
+onVariant(draw);
+</script>
+
+<script type="text/plain" data-demo="pin">
+{
+  // Vega-Embed draws asynchronously, so wait for the points, then hover one the way a pointer would
+  let tries = 0;
+  const hover = () => {
+    const pt = document.querySelectorAll('.vl-plot svg .mark-symbol path')[19];   // Chat, August
+    if (!pt) { if (tries++ < 120) requestAnimationFrame(hover); return; }
+    const r = pt.getBoundingClientRect(), at = { bubbles: true, pointerId: 1, pointerType: 'mouse', clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 };
+    for (const type of ['pointerover', 'pointermove']) pt.dispatchEvent(new PointerEvent(type, at));   // Vega listens for pointer events
+  };
+  hover();
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="520" data-hint="Hover a point for its values. Switch the chart type, then open “View as table”."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv"><tbody>
+        <tr><th>Spec</th><td>One object: <code>data</code>, a <code>mark</code>, and <code>encoding</code>, which maps a field to a channel such as <code>x</code>, <code>y</code> or <code>color</code>. Changing the chart type changes only the mark.</td></tr>
+        <tr><th>Data</th><td>Long form: one row per month and channel. The grammar groups by the color field, so three lines come from one mark.</td></tr>
+        <tr><th>Axes and scales</th><td>Derived from the encoding, then restyled by <code>config</code>. The color scale gets an explicit domain and range so each channel keeps its token.</td></tr>
+        <tr><th>Marks</th><td>A line with filled points, a stacked area with a surface-colored edge, or points alone. Points are 8px across, with a 2px ring.</td></tr>
+        <tr><th>Tooltip</th><td>Vega-Embed includes Vega Tooltip. The <code>tooltip</code> channel lists the fields; the page restyles the box with its tokens.</td></tr>
+        <tr><th>Legend</th><td>Page markup, not the library’s: three series, so a legend is always shown. The swatch is a short line, like the mark.</td></tr>
+        <tr><th>Table view</th><td>A <code>&lt;details&gt;</code> with a real table of the same data.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv"><tbody>
+        <tr><th>Chart types</th><td>Line, area and points are the <code>line</code>, <code>area</code> and <code>point</code> marks. The area stacks by default on a quantitative y; <code>stack: null</code> turns that off for the others.</td></tr>
+        <tr><th>Loading</th><td>Three files, in order: Vega, Vega-Lite, Vega-Embed. Vega-Embed compiles the spec and draws it in the container.</td></tr>
+        <tr><th>Renderer</th><td>SVG, which is Vega-Embed’s default, so the marks are real elements the page can style and inspect.</td></tr>
+        <tr><th>Colors</th><td>Vega-Lite takes color strings, not CSS variables, so the page resolves each token once per draw. Both theme frames draw on their own.</td></tr>
+        <tr><th>Redraw</th><td>A new type is a new spec. The page finalizes the old view first so it releases its listeners.</td></tr>
+        <tr><th>Resize</th><td><code>width: "container"</code> fits the plot to its box; Vega-Embed follows window resizes.</td></tr>
+        <tr><th>Actions menu</th><td>Off here (<code>actions: false</code>). Vega-Embed’s default menu exports SVG and PNG and shows the source.</td></tr>
+        <tr><th>Weight</th><td>845 KB together (284 KB gzipped): Vega 521 KB, Vega-Lite 258 KB, Vega-Embed 67 KB.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Part</th><th>Does</th></tr></thead>
+        <tbody>
+        <tr><th>Name</th><td>The page labels the plot box with the chart type and title, as <code>role="group"</code>. It is not an <code>img</code>, because that would hide what Vega writes inside.</td></tr>
+        <tr><th>Axes and marks</th><td>Vega adds its own ARIA to the SVG: each axis has a label that states its scale and values, and each line, point or area has a label made from its fields, such as month, value and channel.</td></tr>
+        <tr><th>Marks, by keyboard</th><td>None take focus. A screen reader can still browse the labelled marks, and Vega Tooltip is a pointer feature, so the table is the keyboard route to the numbers.</td></tr>
+        <tr><th>Table view</th><td>The real alternative: every value, in plain text.</td></tr>
+        <tr><th>Switch</th><td>Radios in a fieldset with a legend. Arrow keys move between options.</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li>Orange and aqua are below 3:1 against white. Each series is named in the legend and every value is in the tooltip and the table, so no meaning rests on color alone.</li>
+        <li>Labelled marks are a start, not a finish: 36 points in a row is a long list to browse. The table is still the better way to read the data.</li>
+      </ul>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>

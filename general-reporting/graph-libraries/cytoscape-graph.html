@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cytoscape.js Graph</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/catalog.js"></script>
+  <script src="../../assets/sources.js"></script>
+  <script src="../../assets/icons.js"></script>
+  <script src="../../assets/icon-libraries.js"></script>
+  <script src="../../assets/icon-sets.js"></script>
+  <script src="../../assets/site.js"></script>
+  <script src="../../assets/concept.js"></script>
+</head>
+<body data-page="general-reporting/graph-libraries/cytoscape-graph">
+
+<!-- ======================================================================
+     DEMO SOURCE. Cytoscape.js: a graph library first, a renderer second. Elements are plain objects, a stylesheet styles them by selector, and layouts come by name.
+     ====================================================================== -->
+<script type="text/plain" data-demo="html">
+<figure class="cy" aria-labelledby="cy-title">
+  <header class="cy-head">
+    <div>
+      <h3 class="cy-title" id="cy-title">Service dependencies</h3>
+      <p class="cy-sub">Which service calls which, in a small web product</p>
+    </div>
+    <fieldset class="cy-switch">
+      <legend class="sr-only">Layout</legend>
+      <label><input type="radio" name="variant" value="force" checked><span>Force</span></label>
+      <label><input type="radio" name="variant" value="circle"><span>Circle</span></label>
+      <label><input type="radio" name="variant" value="layers"><span>Layers</span></label>
+    </fieldset>
+  </header>
+
+  <div class="cy-bar">
+    <ul class="cy-legend" id="cy-legend"></ul>
+    <label class="cy-pick">Show connections of
+      <select id="cy-pick"></select>
+    </label>
+  </div>
+
+  <div class="cy-plot" id="cy-plot" role="img"></div>
+  <p class="cy-status" id="cy-status" role="status" aria-live="polite">Pick a service to see what it calls and what calls it.</p>
+
+  <details class="cy-table">
+    <summary>View as table</summary>
+    <table id="cy-data"></table>
+  </details>
+  <span id="cy-probe" hidden></span>
+</figure>
+</script>
+
+<style data-demo="css" media="not all">
+/* ---- Tokens ---- */
+:root {
+  color-scheme: light dark;
+
+  /* @group Surface and ink */
+  --cy-surface: light-dark(#ffffff, #191919);     /* Graph surface; also the 2px ring around each node */
+  --cy-ink: light-dark(#191919, #efefef);         /* Title, node labels. 17:1 light, 15:1 dark */
+  --cy-muted: light-dark(#666666, #9c9c9c);       /* Subtitle, legend, status. 5.7:1 light, 6.4:1 dark */
+  --cy-grid: light-dark(#e7e7e7, #303030);        /* Hairline rules inside the table view */
+  --cy-focus: light-dark(#0b5fc0, #7cb7ff);       /* Focus ring */
+
+  /* @group Node kinds (categorical slots 1 to 3, validated for color-blind separation; each kind also has its own shape) */
+  --cy-client: light-dark(#257de0, #338ced);      /* Blue circle: apps people use */
+  --cy-service: light-dark(#f47230, #e76624);     /* Orange square: services we run or call */
+  --cy-data: light-dark(#00b894, #00a888);        /* Aqua diamond: places data lives */
+
+  /* @group Marks */
+  --cy-edge: light-dark(#8c8c8c, #7a7a7a);        /* Edges. 3.4:1 on white, 4.1:1 on the dark surface */
+  --cy-node: 18px;                                /* Node size across */
+  --cy-edge-width: 1.5px;                         /* Edge line width */
+  --cy-dim: .22;                                  /* Opacity of everything not connected to the chosen service */
+}
+
+/* ---- Component ---- */
+.cy { max-width: 680px; margin: 0 auto; font: 14px / 1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--cy-ink); }
+.cy-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px; }
+.cy-title { margin: 0; font-size: 16px; font-weight: 600; }
+.cy-sub { margin: 2px 0 0; font-size: 13px; color: var(--cy-muted); }
+
+/* The layout switch: plain radios, the chosen one underlined */
+.cy-switch { display: flex; gap: 2px; margin: 0; padding: 0; border: 0; font-size: 13px; }
+.cy-switch label { cursor: pointer; }
+.cy-switch input { position: absolute; opacity: 0; pointer-events: none; }
+.cy-switch span { display: block; padding: 3px 8px; border-radius: 6px; color: var(--cy-muted); }
+.cy-switch label:hover span { color: var(--cy-ink); }
+.cy-switch input:checked + span { color: var(--cy-ink); text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+.cy-switch input:focus-visible + span { outline: 2px solid var(--cy-focus); }
+
+/* Legend: the swatch repeats the node's shape, so kind is never told by color alone */
+.cy-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 12px; font-size: 13px; color: var(--cy-muted); }
+.cy-legend { display: flex; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.cy-legend li { display: flex; align-items: center; gap: 6px; }
+.cy-legend i { width: 10px; height: 10px; background: var(--swatch); }
+.cy-legend i[data-shape="circle"] { border-radius: 50%; }
+.cy-legend i[data-shape="square"] { border-radius: 2px; }
+.cy-legend i[data-shape="diamond"] { transform: rotate(45deg) scale(.85); }
+.cy-pick select { margin-left: 6px; padding: 3px 6px; font: inherit; color: var(--cy-ink); background: var(--cy-surface); border: 1px solid var(--cy-grid); border-radius: 6px; }
+.cy-pick select:focus-visible { outline: 2px solid var(--cy-focus); outline-offset: 1px; }
+
+.cy-plot { position: relative; height: 340px; margin-top: 8px; }
+.cy-status { min-height: 2.8em; margin: 4px 0 0; font-size: 13px; color: var(--cy-muted); }
+
+.cy-table { margin-top: 4px; font-size: 13px; color: var(--cy-muted); }
+.cy-table summary { width: fit-content; cursor: pointer; border-radius: 4px; }
+.cy-table summary:focus-visible { outline: 2px solid var(--cy-focus); outline-offset: 2px; }
+.cy-table table { margin-top: 8px; border-collapse: collapse; }
+.cy-table th, .cy-table td { padding: 3px 16px 3px 0; text-align: left; font-weight: 400; vertical-align: top; }
+.cy-table td { color: var(--cy-ink); }
+.cy-table thead th { color: var(--cy-muted); border-bottom: 1px solid var(--cy-grid); }
+.cy-plot canvas { outline: none; }
+/* ---- Demo surface (not part of the component) ---- */
+body { margin: 0; padding: 24px 20px; background: var(--cy-surface); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+
+<script type="text/plain" data-demo="js">
+// ---- Data and helpers: the same on every Graph page, so the libraries compare like for like ----
+const KINDS = {
+  client:  { label: 'Client',  shape: 'circle' },
+  service: { label: 'Service', shape: 'square' },
+  data:    { label: 'Data',    shape: 'diamond' },
+};
+const NODES = [
+  { id: 'Web', kind: 'client' }, { id: 'Mobile', kind: 'client' },
+  { id: 'API', kind: 'service' }, { id: 'Auth', kind: 'service' }, { id: 'Billing', kind: 'service' },
+  { id: 'Search', kind: 'service' }, { id: 'Worker', kind: 'service' }, { id: 'Email', kind: 'service' },
+  { id: 'Database', kind: 'data' }, { id: 'Cache', kind: 'data' }, { id: 'Queue', kind: 'data' }, { id: 'Storage', kind: 'data' },
+];
+const EDGES = [   // [from, to]: "from calls to"
+  ['Web', 'API'], ['Mobile', 'API'], ['API', 'Auth'], ['API', 'Billing'], ['API', 'Search'], ['API', 'Queue'], ['API', 'Cache'],
+  ['Auth', 'Database'], ['Billing', 'Database'], ['Billing', 'Email'], ['Search', 'Database'],
+  ['Queue', 'Worker'], ['Worker', 'Email'], ['Worker', 'Storage'], ['Worker', 'Database'],
+];
+
+const $ = (id) => document.getElementById(id);
+const kindVar = (k) => `var(--cy-${k})`;
+const probe = $('cy-probe');
+const pixel = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+pixel.canvas.width = pixel.canvas.height = 1;
+/** Resolve a CSS color expression (var(), light-dark()) to an rgba() string, for libraries that cannot read CSS. */
+function color(expr) {
+  probe.style.color = expr;
+  pixel.clearRect(0, 0, 1, 1);
+  pixel.fillStyle = getComputedStyle(probe).color;
+  pixel.fillRect(0, 0, 1, 1);
+  const [r, g, b, a] = pixel.getImageData(0, 0, 1, 1).data;
+  return `rgba(${r}, ${g}, ${b}, ${+(a / 255).toFixed(3)})`;
+}
+const tokens = () => ({
+  surface: color('var(--cy-surface)'), ink: color('var(--cy-ink)'), muted: color('var(--cy-muted)'),
+  edge: color('var(--cy-edge)'), dim: +getComputedStyle(probe).getPropertyValue('--cy-dim') || 0.22,
+  kind: Object.fromEntries(Object.keys(KINDS).map((k) => [k, color(kindVar(k))])),
+});
+const withAlpha = (rgba, a) => rgba.replace(/[\d.]+\)$/, a + ')');
+
+// Who calls whom, both ways, computed once
+const OUT = Object.fromEntries(NODES.map((n) => [n.id, EDGES.filter((e) => e[0] === n.id).map((e) => e[1])]));
+const IN  = Object.fromEntries(NODES.map((n) => [n.id, EDGES.filter((e) => e[1] === n.id).map((e) => e[0])]));
+const list = (a) => a.length ? a.join(', ') : 'nothing';
+
+function renderLegend() {
+  $('cy-legend').replaceChildren(...Object.values(KINDS).map((k) => {
+    const li = document.createElement('li'), i = document.createElement('i');
+    i.dataset.shape = k.shape; i.style.setProperty('--swatch', kindVar(Object.keys(KINDS).find((x) => KINDS[x] === k)));
+    li.append(i, k.label);
+    return li;
+  }));
+}
+
+/** Table view: every node and every edge, readable without the picture. */
+function renderTable() {
+  const cell = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+  const row = (tag, cells) => { const tr = document.createElement('tr'); tr.append(...cells.map((c, j) => cell(j === 0 ? 'th' : tag, c))); return tr; };
+  const thead = document.createElement('thead'), tbody = document.createElement('tbody');
+  thead.append(row('th', ['Service', 'Kind', 'Calls', 'Called by']));
+  tbody.append(...NODES.map((n) => row('td', [n.id, KINDS[n.kind].label, list(OUT[n.id]).replace('nothing', '–'), list(IN[n.id]).replace('nothing', '–')])));
+  $('cy-data').replaceChildren(thead, tbody);
+}
+
+/** Chosen service: the status line says it in words, the picture dims the rest. `pick(id)` is the one entry point
+ *  for the select, a click on a node and the pin, so all three stay in step. */
+let chosen = '';
+function pick(id) {
+  chosen = id || '';
+  $('cy-pick').value = chosen;
+  $('cy-status').textContent = chosen
+    ? `${chosen} calls ${list(OUT[chosen])}. It is called by ${list(IN[chosen])}.`
+    : 'Pick a service to see what it calls and what calls it.';
+  highlight(chosen);
+}
+
+const NAME = 'Directed graph of twelve services: Web and Mobile call API; API calls Auth, Billing, Search, Queue and Cache; Queue feeds Worker. The same connections are in the table below.';
+
+/** Wire the page once: legend, select, table, layout switch. `draw(layout)` builds the graph; `highlight(id)` dims the rest. */
+function start(draw) {
+  renderLegend(); renderTable();
+  $('cy-plot').setAttribute('aria-label', NAME);
+  const sel = $('cy-pick');
+  sel.replaceChildren(new Option('Nothing', ''), ...NODES.map((n) => new Option(n.id, n.id)));
+  sel.addEventListener('change', () => pick(sel.value));
+  for (const radio of document.querySelectorAll('input[name=variant]')) radio.addEventListener('change', () => { draw(radio.value); pick(chosen); });
+  draw('force');
+}
+
+// ---- The library part ----
+let cy = null;
+const SHAPE = { client: 'ellipse', service: 'round-rectangle', data: 'diamond' };
+// Cytoscape ships layouts by name. cose is its force-directed one; breadthfirst gives the layers.
+const LAYOUTS = {
+  force:  { name: 'cose', animate: false, randomize: true, padding: 28, nodeRepulsion: () => 4500, idealEdgeLength: () => 55, gravity: 1.5 },
+  circle: { name: 'circle', animate: false, padding: 28 },
+  layers: { name: 'breadthfirst', directed: true, roots: ['Web', 'Mobile'], animate: false, padding: 28 },
+};
+
+function draw(layout) {
+  const c = tokens();
+  cy?.destroy();
+  cy = cytoscape({
+    container: $('cy-plot'),
+    elements: [
+      ...NODES.map((n) => ({ data: { id: n.id, kind: n.kind } })),
+      ...EDGES.map(([source, target]) => ({ data: { id: `${source}>${target}`, source, target } })),
+    ],
+    style: [
+      { selector: 'node', style: { label: 'data(id)', width: 18, height: 18, 'border-width': 2, 'border-color': c.surface,
+          'text-valign': 'bottom', 'text-margin-y': 5, color: c.ink, 'font-size': 12, 'font-family': 'system-ui, sans-serif',
+          'text-background-color': c.surface, 'text-background-opacity': 0.85, 'text-background-padding': 1 } },
+      ...Object.keys(KINDS).map((k) => ({ selector: `node[kind = "${k}"]`, style: { 'background-color': c.kind[k], shape: SHAPE[k] } })),
+      { selector: 'edge', style: { width: 1.5, 'line-color': c.edge, 'target-arrow-color': c.edge, 'target-arrow-shape': 'triangle', 'arrow-scale': 0.9, 'curve-style': 'bezier' } },
+      { selector: '.dim', style: { opacity: c.dim } },
+    ],
+    layout: LAYOUTS[layout],
+    userZoomingEnabled: false, userPanningEnabled: false, boxSelectionEnabled: false,   // a report graph should not be panned by accident
+  });
+  cy.on('tap', (e) => pick(e.target === cy ? '' : e.target.isNode() ? e.target.id() : chosen));
+  cy.on('mouseover', 'node', () => { $('cy-plot').style.cursor = 'pointer'; });
+  cy.on('mouseout', 'node', () => { $('cy-plot').style.cursor = ''; });
+}
+
+/** Dim everything outside the chosen node's closed neighborhood (the node, its neighbors and the edges between). */
+function highlight(id) {
+  cy.batch(() => {
+    cy.elements().removeClass('dim');
+    if (id) cy.elements().not(cy.getElementById(id).closedNeighborhood()).addClass('dim');
+  });
+}
+
+start(draw);
+pick('');
+// The canvas does not follow its box, so refit when the box changes.
+new ResizeObserver(() => { cy?.resize(); cy?.fit(undefined, 28); }).observe($('cy-plot'));
+</script>
+
+<script type="text/plain" data-demo="pin">
+{
+  // Choose API in the picker, the way a keyboard user would
+  const sel = document.getElementById('cy-pick');
+  sel.value = 'API';
+  sel.dispatchEvent(new Event('change', { bubbles: true }));
+}
+</script>
+
+<!-- ======================================================================
+     PAGE
+     ====================================================================== -->
+<main>
+  <div class="page">
+    <header class="page-header" data-auto></header>
+
+    <section data-preview data-height="640" data-hint="Click a service to dim everything it is not connected to. Switch the layout, then open “View as table”."></section>
+
+    <section class="ruled">
+      <h2>Anatomy</h2>
+      <table class="kv"><tbody>
+        <tr><th>Elements</th><td>Nodes and edges as <code>{ data }</code> objects. An edge names its <code>source</code> and <code>target</code>. Node kind is a data field the stylesheet selects on.</td></tr>
+        <tr><th>Stylesheet</th><td>An array of selector and style pairs, close to CSS: <code>node[kind = "data"]</code> sets the color and the diamond shape, <code>.dim</code> sets the fade.</td></tr>
+        <tr><th>Layout</th><td>Named and configured: <code>cose</code> for force, <code>circle</code>, <code>breadthfirst</code> for layers. Each runs once and sets positions.</td></tr>
+        <tr><th>Events</th><td><code>cy.on('tap', …)</code> for the node or the background; the target says which.</td></tr>
+        <tr><th>Labels</th><td>Drawn by the canvas, under each node, on a surface-colored backing so an edge never runs through a name.</td></tr>
+        <tr><th>Legend</th><td>Page markup. The swatch repeats each kind’s shape, so color is never the only signal.</td></tr>
+        <tr><th>Service picker</th><td>A native <code>&lt;select&gt;</code>. It is the keyboard and screen reader route to what a click on a node does.</td></tr>
+        <tr><th>Status line</th><td>A polite live region that says in words what the chosen service calls and what calls it.</td></tr>
+        <tr><th>Table view</th><td>A <code>&lt;details&gt;</code> with every service, its kind, and its connections both ways.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-spec>
+      <h2>Specs</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Behavior</h2>
+      <table class="kv"><tbody>
+        <tr><th>Layouts</th><td>Force is <code>cose</code>, started from random positions, so each load looks a little different. Circle and layers are fixed. Layers are <code>breadthfirst</code> from the two client nodes.</td></tr>
+        <tr><th>Neighborhood</th><td>The dimming uses <code>closedNeighborhood()</code>, the node together with its neighbors and the edges between, and classes in the stylesheet.</td></tr>
+        <tr><th>Zoom and pan</th><td>Off. Cytoscape allows both by default; a graph in a report should stay where it was put. Nodes can still be dragged.</td></tr>
+        <tr><th>Colors</th><td>The stylesheet takes color strings, not CSS variables, so the page resolves each token before drawing.</td></tr>
+        <tr><th>Resize</th><td>A <code>ResizeObserver</code> calls <code>resize()</code> and <code>fit()</code>.</td></tr>
+        <tr><th>Weight</th><td>444 KB (139 KB gzipped), with the analysis functions and the renderer in one file.</td></tr>
+        <tr><th>Choosing a service</th><td>Click a node or use the select. Everything not connected to it fades to 22% and the status line names its connections. Choosing “Nothing” or clicking the background clears it.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section class="ruled" data-code>
+      <h2>Code</h2>
+    </section>
+
+    <section class="ruled">
+      <h2>Accessibility</h2>
+      <table class="kv">
+        <thead><tr><th>Part</th><th>Does</th></tr></thead>
+        <tbody>
+        <tr><th>Name</th><td>The canvas is a bitmap, so the container is <code>role="img"</code> with a label that describes the graph. Nodes are not elements and take no focus.</td></tr>
+        <tr><th>Picker and status</th><td>Native select, with the result spoken through a polite live region.</td></tr>
+        <tr><th>Table view</th><td>The real alternative: every node and every connection, in plain text.</td></tr>
+        <tr><th>Layout switch</th><td>Radios in a fieldset with a legend. Arrow keys move between options.</td></tr>
+      </tbody>
+      </table>
+      <ul>
+        <li>Orange and aqua are below 3:1 against white. Each kind is also a shape, named in the legend and in the table, so no meaning rests on color alone.</li>
+        <li>A canvas graph can be made accessible only from outside it. The picker, the status line and the table are the whole accessible interface, and the picture follows them.</li>
+      </ul>
+    </section>
+
+    <section class="ruled prose" data-sources>
+      <h2>Sources</h2>
+    </section>
+  </div>
+</main>
+</body>
+</html>
